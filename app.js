@@ -1449,7 +1449,6 @@ var createScene = async function () {
                                                 fileInfo.set('name', random_name + '.glb');
                                                 fileInfo.set('owner_name', Parse.User.current().get("username"));
                                                 //Will change it to server time later
-                                                fileInfo.set('date', Date.now());
                                                 fileInfo.set('file', dFile);
                                                 fileInfo.set('thumbnail', ximg);
                                                 fileInfo.set('url', cc);

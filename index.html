@@ -899,10 +899,10 @@
 					const p_results = await public_courses.find();
 					p_results.forEach(results => {
 						cere.innerHTML = '<div class="courside"></div> <div class="mirrorer" onfocus="validategame();">' +
-							'<img class="courseximg" src="' + results.thumbnail + '"/>' +
-							'<div class="courseinfo">' + results.owner_name + '</div></div>' +
-							'<div class="oler"><button class="namecc">' + results.name + '</button><button class="favcc"></button></div>';
-						cere.onclick = check(results.url);
+							'<img class="courseximg" src="' + results.get('thumbnail') + '"/>' +
+							'<div class="courseinfo">' + results.get('owner_name') + '</div></div>' +
+							'<div class="oler"><button class="namecc">' + results.get('name') + '</button><button class="favcc"></button></div>';
+						cere.onclick = check(results.get('url'));
 
 						if (userself) ge("usergames").appendChild(cere);
 						else ge("cgames").appendChild(cere);
