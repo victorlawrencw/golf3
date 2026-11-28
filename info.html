@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GOLF3 - ALL INFO</title>
+    <link rel="stylesheet" href="prefont.css" type="text/css">
+	<link href="styles.css" type="text/css" rel="stylesheet" />
+</head>
+<body style="overflow: scroll;">
+    <div >
+    <div id="topsection"></div>
+    <div id="midsection">
+        <h1 style="background-color: var(--blue);">HOW TO MAKE COURSES :) <div class="blocky" style="background-color: var(--blue);"></div></h1>
+        <p style="font-size: 19px;">Use any 3D modeling application of your choice, and follow these naming protocols when you are done with the models.</p>
+        <p>*REQUIRED</p>
+        <h2><span class="rheads" style="background-color: var(--green);"></span> NAMING PROTOCOLS</h2>
+        <p><b>COURSE*</b>: This will be the main course or 'ground' where the ball will be played... simple right? All you have to do is name the mesh 'course' or group all the course meshes together and name the holder node <b style="color:var(--pink);">'course'</b>.</p>
+        <p><b>START*</b>: The starting point of your ball, where your ball is placed at the beginning, the size of this mesh determines the size of the ball in the game.</p>
+        <p><b>END*</b>: When the ball hits the mesh named 'end', The game will mark it as a win, This can be in whatever shape and size you want, in the game the 'end' mesh is invisible, and lacks physics interaction.</p>
+        <p><b style="border: none; border-bottom: 2px solid var(--green);">ONLY THESE THREE MESHES ARE REQUIRED^</b></p>
+
+        <p><b class="x">KICKS</b>: This mesh determines the numbers of times the ball can be played, it is disposed on import and only the data is used. Numbers of plays is written at the front of kicks e.g 'Kicks4', 4 kicks for the game. DEFAULT is 3.</p>
+        <p><b class="x">CUSTOM</b>: A custom mesh that holds both restitution and friction defined by creator of the mesh. Follow 'Custom+mass+restitution+friction' to name them. The numbers must be written from 0-9. e.g 'custom257'.</p>
+        <p><b class="x">EXPLOSIVE</b>: An explosive mesh, think of it like old school TNTs, if the mesh hits this ball, it explodes... this has not been tested yet</p>
+
+        <h2>THAT'S ALL FOR NOW, STAY TUNED FOR MORE MESH TYPES</h2>
+
+        <h1 id="abbou" style="margin-top: 50px; background-color: var(--green);">ABOUT GOLF3 <div class="blocky" style="background-color: var(--green);"></div></h1>
+        <h2><span class="rheads" style="background-color: var(--orange);"></span> CREDITS</h2>
+        <div style="text-align: center;">
+        <p>Inspired by the mini-golf game made by <B style="font-weight: 500; background-color: var(--orange); color: black; padding-left: 5px; padding-right: 5px;">Mathais Elgaard</B> in FANCADE</p>
+        <P>UI inspiration from FANCADE[Martin Magni]</P>
+        <p>Fonts from freefonts.com</p>
+        <p>Sounds and Music: Free assets from PIXABAY</p>
+        <p>Default course by ME</p>
+        <p>Beta testers: BUMBLE(Joseph), Eni(TOBIAS)</p>
+    </div>
+    <h2><span class="rheads" style="background-color: var(--blue);"></span> How it is made(summary)  </h2>
+    <p>Used BabylonJS for the 3D rendering, Havok as the physics(inbuilt to the 3d engine), The rest was mostly all me, the Logos and designs, I despise bootstrap-like web designs, looks generic.
+        Wrote the whole game in pure javascript, web interface in pure html and css. No extra design libraries. Found it to be much fun to write the game in such a way. Thanks for your time reading this and perhaps playing the game. Flew so many hurdles to ship out this pathetic game, but I am proud I wrote it all myself.
+    </p>
+    </div>
+</div>
+</body>
+</html>

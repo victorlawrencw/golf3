@@ -451,7 +451,7 @@ var createScene = async function () {
         if (gM("start") == null || gM("end") == null || gM("course") == null) {
             //IF YOU DIDN'T LABEL A START OR A END FOR THE GOLF COURSE
             let ydw = showToast('No GAME... your import does not contain a start,end, or a course', 1, 5000, function () {
-                ydw = showToast('<a href="https://google.com/learncourses">Wanna learn to make a basic course</a>', 1, 5000)
+                ydw = showToast('<a href="info.html">Wanna learn to make a basic course</a>', 1, 5000)
             });
             ydw.style.right = "auto";
             ydw.style.left = "10px";

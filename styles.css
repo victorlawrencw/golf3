@@ -300,6 +300,36 @@ html, body {
 #tclogo{
     scale: 1.6;
 }
+#midsection{
+    overflow: scroll;
+    padding: 10px;
+    font-family: ddt;
+}
+#midsection p{
+    word-wrap: break-word;
+}
+#midsection p b{
+    border-bottom: 2px solid var(--pink);
+}
+#midsection p b.x{
+    border: none;
+    border-bottom: 2px solid var(--yellow);
+}
+#midsection h1{
+    text-align: end;
+}
+.rheads{
+    width: 6px;
+    height: 6px;
+    display: inline-block;
+    border-radius: 100%;
+}
+.blocky{
+    width: 20px;
+    height: 20px;
+    display: inline-block;
+    margin-left: 20px;
+}
 #settings{
     width:250px;
     right:0;
