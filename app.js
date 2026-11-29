@@ -196,7 +196,7 @@ var createScene = async function () {
     altBallMat.baseColor = new BABYLON.Color3(.98, .98, .98);
 
     var watermat = new BABYLON.StandardMaterial('water', scene);
-    watermat.diffuseColor = new BABYLON.Color3(/*.3,.4,.9*/0.68, 0.85, 0.90);
+    watermat.diffuseColor = new BABYLON.Color3(/*.3,.4,.9*/0.53, 0.81, 0.92);
     watermat.specularColor = new BABYLON.Color3(0, 0, 0);
     watermat.specularPower = 0.2;
     watermat.backfaceCulling = false;
