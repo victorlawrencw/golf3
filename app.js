@@ -1492,6 +1492,9 @@ async function fullreset() {
             scene.getMeshByUniqueId(im).dispose()
         }
     });
+    gM("boxx").dispose();
+    gM('inpointer').dispose();
+    gM('disk_putt').dispose();
     gM('holder').dispose()
 }
 
