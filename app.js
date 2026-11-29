@@ -531,7 +531,7 @@ var createScene = async function () {
         let startbbx = (gM("start").getBoundingInfo().boundingBox.extendSize.y * gM("start").scaling.y);
         startsize = startbbx;
 
-        if (gM("start") == null || gM("end") == null || gM("course") == null) {
+        if (task.loadedMeshes.indexOf("start") == -1 || task.loadedMeshes.indexOf("end") == -1 || task.loadedMeshes.indexOf("course") == -1) {
             //IF YOU DIDN'T LABEL A START OR A END FOR THE GOLF COURSE
             let ydw = showToast('No GAME... your import does not contain a start,end, or a course', 1, 5000, function () {
                 ydw.innerHTML = '<a href="info.html">Wanna learn to make a basic course</a>', 1, 5000
@@ -584,7 +584,7 @@ var createScene = async function () {
 
             //camera.radius = bbxz;
             camera.lowerBetaLimit = 0.1;
-            camera.upperBetaLimit = Math.PI/3.5;
+            camera.upperBetaLimit = Math.PI/3;
 
             snapcam.radius = bbxz;
             snapcam.lowerRadiusLimit = bbxz - (bbxz * 0.25);
