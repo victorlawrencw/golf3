@@ -500,8 +500,8 @@ var createScene = async function () {
             helper.ground.position.y = min.y
 
             //camera.radius = bbxz;
-            //camera.lowerRadiusLimit = bbxz-(bbxz*0.25);
-            //camera.upperRadiusLimit = bbxz+(bbxz*0.25);
+            camera.lowerBetaLimit = 0.1;
+            camera.upperBetaLimit = Math.PI/4;
 
             snapcam.radius = bbxz;
             snapcam.lowerRadiusLimit = bbxz - (bbxz * 0.25);
