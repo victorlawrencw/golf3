@@ -79,7 +79,7 @@ var createScene = async function () {
     // };
 
     let helper = scene.createDefaultEnvironment({ enableGroundShadow: true, skyboxSize: 300 });
-    helper.setMainColor(new BABYLON.Color3(0.53, 0.81, 0.92));
+    helper.setMainColor(new BABYLON.Color3((0.1, 0.61, 0.9));
     helper.ground.position.y = -2;
 
     let skybox = scene.getMeshByName("BackgroundSkybox");
@@ -196,7 +196,7 @@ var createScene = async function () {
     altBallMat.baseColor = new BABYLON.Color3(.98, .98, .98);
 
     var watermat = new BABYLON.StandardMaterial('water', scene);
-    watermat.diffuseColor = new BABYLON.Color3(0.53, 0.81, 0.97);
+    watermat.diffuseColor = new BABYLON.Color3(0.1, 0.61, 0.9);
     watermat.specularColor = new BABYLON.Color3(0, 0, 0);
     watermat.specularPower = 0.2;
     watermat.backfaceCulling = false;
@@ -376,9 +376,9 @@ var createScene = async function () {
         box.material = mat;
 
         // 2. Patch Settings
-        const numPatches = 4;      // Number of groups
+        const numPatches = 10;      // Number of groups
         const boxesPerPatch = 5;   // Boxes per group
-        const fieldSize = 40;       // Total area size
+        const fieldSize = 90;       // Total area size
         const patchRadius = 2.0;    // Size of each patch
 
         const matrices = [];
