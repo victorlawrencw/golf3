@@ -78,9 +78,9 @@ var createScene = async function () {
     //timesstep
     // };
 
-    let helper = scene.createDefaultEnvironment({ enableGroundShadow: true, skyboxSize: 100 });
+    let helper = scene.createDefaultEnvironment({ enableGroundShadow: true, skyboxSize: 300 });
     helper.setMainColor(new BABYLON.Color3(0.53, 0.81, 0.92));
-    helper.ground.position.y = -1;
+    helper.ground.position.y = -2;
 
     let skybox = scene.getMeshByName("BackgroundSkybox");
     //skybox.scaling = new BABYLON.Vector3(10, 1, 10);
