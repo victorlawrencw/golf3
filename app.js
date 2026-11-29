@@ -1480,7 +1480,7 @@ async function fullreset() {
     scene.onBeforeRenderObservable.remove(rend);
     importedmeshes.forEach(function (im) {
         if (scene.getMeshByUniqueId(im) != null) {
-            scene.getMeshByUniqueId(im).dispose();
+            
             const tmesh = scene.getMeshByUniqueId(im);
             if (tmesh.physicsBody) {
                 if (tmesh.physicsBody.shape) {
@@ -1489,6 +1489,7 @@ async function fullreset() {
                 tmesh.physicsBody.dispose();
                 tmesh.physicsBody = null;
             }
+            scene.getMeshByUniqueId(im).dispose()
         }
     });
     gM('holder').dispose()
