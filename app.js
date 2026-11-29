@@ -79,7 +79,7 @@ var createScene = async function () {
     // };
 
     let helper = scene.createDefaultEnvironment({ enableGroundShadow: true, skyboxSize: 100 });
-    helper.setMainColor(new BABYLON.Color3(0.9, 0.9, 0.9));
+    helper.setMainColor(new BABYLON.Color3(0.53, 0.81, 0.92));
     helper.ground.position.y = -1;
 
     let skybox = scene.getMeshByName("BackgroundSkybox");
@@ -1520,9 +1520,9 @@ var createScene = async function () {
         let maxspeed = 0;
         let auttr = setInterval(function () {
             console.log(maxspeed)
-            if (camera.autoRotationBehavior.idleRotationSpeed == 0) { camera.autoRotationBehavior.idleRotationSpeed = 0.1; camera.useAutoRotationBehavior = false; return clearInterval(auttr) }
+            if (camera.autoRotationBehavior.idleRotationSpeed <= 0) { camera.autoRotationBehavior.idleRotationSpeed = 0.1; camera.useAutoRotationBehavior = false; return clearInterval(auttr) }
 
-            camera.autoRotationBehavior.idleRotationSpeed = camera.autoRotationBehavior.idleRotationSpeed + maxspeed;
+            camera.autoRotationBehavior.idleRotationSpeed = camera.autoRotationBehavior.idleRotationSpeed + (maxspeed);
             maxspeed -= 0.005;
         }, 20)
     }
