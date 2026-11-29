@@ -534,7 +534,7 @@ var createScene = async function () {
         let checkerx = []
 
         task.loadedMeshes.forEach((nmesh) => {
-            checkerx.push((nmesh.name).toLowerCase());
+            checkerx.push(((nmesh.name).toLowerCase()).slice(0, 6));
         });
 
         console.log(checkerx)
