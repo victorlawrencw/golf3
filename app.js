@@ -1517,10 +1517,8 @@ var createScene = async function () {
         }, 200);
         sessionStorage.setItem('start time', Date.now());
         //transition the rotation speed.
-        let maxspeed = 0;
         let auttr = setInterval(function () {
-            console.log(maxspeed)
-            if (camera.autoRotationBehavior.idleRotationSpeed <= 0) { camera.useAutoRotationBehavior = false; camera.autoRotationBehavior.idleRotationSpeed = 0.1; return clearInterval(auttr) }
+            if (camera.autoRotationBehavior.idleRotationSpeed <= 0) { camera.useAutoRotationBehavior = false; camera.autoRotationBehavior.idleRotationSpeed = 0.1; clearInterval(auttr); return }
 
             camera.autoRotationBehavior.idleRotationSpeed -= 0.005;
         }, 20)
