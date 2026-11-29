@@ -1523,7 +1523,7 @@ var createScene = async function () {
             if (camera.autoRotationBehavior.idleRotationSpeed == 0) { camera.autoRotationBehavior.idleRotationSpeed = 0.1; camera.useAutoRotationBehavior = false; return clearInterval(auttr) }
 
             camera.autoRotationBehavior.idleRotationSpeed = camera.autoRotationBehavior.idleRotationSpeed + maxspeed;
-            maxspeed += 0.005;
+            maxspeed -= 0.005;
         }, 20)
     }
 
