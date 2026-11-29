@@ -471,6 +471,7 @@ var createScene = async function () {
 
     function deconstruct(){
         const cdde = BABYLON.MeshBuilder.CreateBox('decon', {size:startsize}, scene);
+        cdde.position = gM('ball').position;
         const mmatrix = [];
 
         for(let y = 0; y<4; y++){
@@ -488,7 +489,7 @@ var createScene = async function () {
 
         //NOW ANIMATE
         let intr = setInterval(() => {
-            cdde.position.z+=0.05
+            cdde.position.y+=0.05
         }, 20);
 
         setTimeout(function(){clearInterval(intr); cdde.dispose()}, 900)
@@ -583,7 +584,7 @@ var createScene = async function () {
 
             //camera.radius = bbxz;
             camera.lowerBetaLimit = 0.1;
-            camera.upperBetaLimit = Math.PI/4;
+            camera.upperBetaLimit = Math.PI/4.6;
 
             snapcam.radius = bbxz;
             snapcam.lowerRadiusLimit = bbxz - (bbxz * 0.25);
