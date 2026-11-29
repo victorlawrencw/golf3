@@ -359,6 +359,58 @@ var createScene = async function () {
 
     }
 
+    function genclouds(){
+                //main holder
+        const invish = BABYLON.MeshBuilder.CreateBox('cloudHolder', { width: 500, depth: 500, height: 0.5 }, scene);
+        invish.isVisible = false;
+
+        const box = BABYLON.MeshBuilder.CreateBox("box", { width: 0.4, height: 0.9, depth: 0.4 }, scene);
+        box.setPivotMatrix(BABYLON.Matrix.Translation(0, 0.5, 0), false);
+
+        box.parent = invish;
+
+        const mat = new BABYLON.StandardMaterial("mat", scene);
+        mat.diffuseColor = new BABYLON.Color3(0.2, 0.7, 0.3); // Solid green
+        mat.specularColor = new BABYLON.Color3(0,0,0);
+        mat.specularPower = 0.2;
+        box.material = mat;
+
+        // 2. Patch Settings
+        const numPatches = 16;      // Number of groups
+        const boxesPerPatch = 6;   // Boxes per group
+        const fieldSize = 90;       // Total area size
+        const patchRadius = 3.0;    // Size of each patch
+
+        const matrices = [];
+
+        // 3. Generate Patches
+        for (let p = 0; p < numPatches; p++) {
+            // Pick a random center for this patch
+            const patchX = (Math.random() - 0.5) * fieldSize;
+            const patchZ = (Math.random() - 0.5) * fieldSize;
+
+            for (let b = 0; b < boxesPerPatch; b++) {
+                // Random offset inside a circle around the patch center
+                const angle = Math.random() * Math.PI * 2;
+                const dist = Math.random() * patchRadius;
+
+                const x = patchX + Math.cos(angle) * dist;
+                const z = patchZ + Math.sin(angle) * dist;
+                const height = 0.3 + Math.random() * 0.8; // Random height between 1 and 3.5
+
+                // Create transform matrix (Scale, No Rotation, Position)
+                const matrix = BABYLON.Matrix.Compose(
+                    new BABYLON.Vector3(0.2, height, 0.2),
+                    BABYLON.Quaternion.Identity(),
+                    new BABYLON.Vector3(x, 0, z)
+                );
+
+                matrices.push(matrix);
+            }
+        }
+        invish.position = new BABYLON.Vector3(0, 100, 0);
+        //the cloud will be animated and move. parent mesh should move itself
+    }
 
     function genBoxes() {
         //main holder
@@ -377,7 +429,7 @@ var createScene = async function () {
         box.material = mat;
 
         // 2. Patch Settings
-        const numPatches = 10;      // Number of groups
+        const numPatches = 16;      // Number of groups
         const boxesPerPatch = 6;   // Boxes per group
         const fieldSize = 90;       // Total area size
         const patchRadius = 3.0;    // Size of each patch
@@ -413,6 +465,33 @@ var createScene = async function () {
         // 4. Render all boxes in one draw call
         box.thinInstanceAdd(matrices);
 
+
+    }
+
+    function deconstruct(){
+        const cdde = BABYLON.MeshBuilder.CreateBox('decon', {size:0.1}, scene);
+        const mmatrix = [];
+
+        for(let y = 0; y<4; y++){
+            const x =(Math.random())+0.05;
+            const z= (Math.random())+0.09;
+
+        const mattr = BABYLON.Matrix.Compose(
+            new BABYLON.Vector3(0.5,0.5,0.5),
+            BABYLON.Quaternion.Identity(),
+            new BABYLON.Vector3(x, 0, z)
+        )
+        mmatrix.push(mattr);
+    }
+        cdde.thinInstanceAdd(mmatrix);
+
+        //NOW ANIMATE
+        let intr = setInterval(() => {
+            cdde.position.z+=0.05
+        }, 20);
+
+        setTimeout(function(){clearInterval(intr); cdde.dispose()}, 900)
+        //THEN SCATTER IT AND DISPOSE
 
     }
 
@@ -1046,6 +1125,11 @@ var createScene = async function () {
 
 
                 if (ball.intersectsMesh(water, true) && kicked != 0) {
+                    //dispose the ball first... or rather make it invisible
+                    ball.isVisible = false;
+                    //then play weirdish animation for it
+                    const depos = ball.position;
+                    deconstruct();
                     //THE BALL WILL BE PUT IN THE PREVIOUS POSITION
                     setTimeout(
                         function () {
@@ -1055,6 +1139,7 @@ var createScene = async function () {
                             ball.position.x = lastpos.x;
                             ball.position.y = lastpos.y;
                             ball.position.z = lastpos.z;
+                            ball.isVisible = true;
                             showToast("Ball Revived", 2, 2000);
                             //PLAY minus 1 kinda sound
 
