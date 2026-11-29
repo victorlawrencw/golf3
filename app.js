@@ -584,11 +584,12 @@ var createScene = async function () {
 
             //camera.radius = bbxz;
             camera.lowerBetaLimit = 0.1;
-            camera.upperBetaLimit = Math.PI/4.6;
+            camera.upperBetaLimit = Math.PI/3.5;
 
             snapcam.radius = bbxz;
             snapcam.lowerRadiusLimit = bbxz - (bbxz * 0.25);
             snapcam.upperRadiusLimit = bbxz + (bbxz * 0.25);
+
             if (gM('ball') == null) {
                 switch (gshape) {
                     case null:
