@@ -378,7 +378,7 @@ var createScene = async function () {
         // 2. Patch Settings
         const numPatches = 4;      // Number of groups
         const boxesPerPatch = 5;   // Boxes per group
-        const fieldSize = 15;       // Total area size
+        const fieldSize = 40;       // Total area size
         const patchRadius = 2.0;    // Size of each patch
 
         const matrices = [];
