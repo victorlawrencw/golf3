@@ -196,7 +196,7 @@ var createScene = async function () {
     altBallMat.baseColor = new BABYLON.Color3(.98, .98, .98);
 
     var watermat = new BABYLON.StandardMaterial('water', scene);
-    watermat.diffuseColor = new BABYLON.Color3(/*.3,.4,.9*/0.1, 0.1, 0.8);
+    watermat.diffuseColor = new BABYLON.Color3(/*.3,.4,.9*/0.68, 0.85, 0.90);
     watermat.specularColor = new BABYLON.Color3(0, 0, 0);
     watermat.specularPower = 0.2;
     watermat.backfaceCulling = false;
@@ -488,10 +488,15 @@ var createScene = async function () {
 
             //THE WATER IS RIGHT BELOW THE COURSE, ONCE THE BALL HITS THE MESH IT WILL RESET THE BALL... while the helper ground will show the shadow. this setup will increase performance
             wateragg = new BABYLON.PhysicsAggregate(water, BABYLON.PhysicsShapeType.BOX, { restitution: 0, friction: 15, mass: 0 }, scene);
+
+            const { min } = gM('course').getHierarchyBoundingVectors(true);
+//rootNode.position.y -= min.y;
+
+
             wateragg.body.setPrestepType(BABYLON.PhysicsPrestepType.TELEPORT);
-            water.position.y = (gM('course').getBoundingInfo().boundingBox.extendSize.y * -1);
-            gM('grassHolder').position.y = (gM('course').getBoundingInfo().boundingBox.extendSize.y * -1);
-            helper.ground.position.y = (gM('course').getBoundingInfo().boundingBox.extendSize.y * -1);
+            water.position.y = min.y
+            gM('grassHolder').position.y = min.y
+            helper.ground.position.y = min.y
 
             //camera.radius = bbxz;
             //camera.lowerRadiusLimit = bbxz-(bbxz*0.25);
@@ -1514,9 +1519,10 @@ var createScene = async function () {
         //transition the rotation speed.
         let maxspeed = 0;
         let auttr = setInterval(function () {
+            console.log(maxspeed)
             if (camera.autoRotationBehavior.idleRotationSpeed == 0) { camera.autoRotationBehavior.idleRotationSpeed = 0.1; camera.useAutoRotationBehavior = false; return clearInterval(auttr) }
 
-            camera.autoRotationBehavior.idleRotationSpeed = camera.autoRotationBehavior.idleRotationSpeed - maxspeed;
+            camera.autoRotationBehavior.idleRotationSpeed = camera.autoRotationBehavior.idleRotationSpeed + maxspeed;
             maxspeed += 0.005;
         }, 20)
     }
