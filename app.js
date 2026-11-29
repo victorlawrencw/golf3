@@ -21,6 +21,7 @@ let importedmeshes = [];
 let rend;
 let failsafe = 0;
 let startloc;
+let startsize;
 let threshholdz = [[], [], [], [], []];
 
 const color1 = new BABYLON.Color3(0.1, 0.9, 0.1);//green
@@ -469,12 +470,12 @@ var createScene = async function () {
     }
 
     function deconstruct(){
-        const cdde = BABYLON.MeshBuilder.CreateBox('decon', {size:0.1}, scene);
+        const cdde = BABYLON.MeshBuilder.CreateBox('decon', {size:startsize}, scene);
         const mmatrix = [];
 
         for(let y = 0; y<4; y++){
-            const x =(Math.random())+0.05;
-            const z= (Math.random())+0.09;
+            const x =(Math.random()*0.1)+0.05;
+            const z= (Math.random()*0.1)+0.09;
 
         const mattr = BABYLON.Matrix.Compose(
             new BABYLON.Vector3(0.5,0.5,0.5),
@@ -527,6 +528,7 @@ var createScene = async function () {
 
 
         let startbbx = (gM("start").getBoundingInfo().boundingBox.extendSize.y * gM("start").scaling.y);
+        startsize = startbbx;
 
         if (gM("start") == null || gM("end") == null || gM("course") == null) {
             //IF YOU DIDN'T LABEL A START OR A END FOR THE GOLF COURSE
