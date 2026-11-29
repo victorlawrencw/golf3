@@ -66,7 +66,7 @@ var createScene = async function () {
 
     // Scene
     let scene = new BABYLON.Scene(engine);
-    scene.clearColor = new BABYLON.Color3(0.7, 0.7, 0.7);
+    scene.clearColor = new BABYLON.Color3(0.1, 0.61, 0.9);
     scene.collisionsEnabled = true;
 
     const hvk = await HavokPhysics();
@@ -79,7 +79,7 @@ var createScene = async function () {
     // };
 
     let helper = scene.createDefaultEnvironment({ enableGroundShadow: true, skyboxSize: 300 });
-    helper.setMainColor(new BABYLON.Color3((0.1, 0.61, 0.9));
+    helper.setMainColor(new BABYLON.Color3(0.1, 0.61, 0.9));
     helper.ground.position.y = -2;
 
     let skybox = scene.getMeshByName("BackgroundSkybox");
