@@ -360,8 +360,8 @@ var createScene = async function () {
 
     }
 
-    function genclouds(){
-                //main holder
+    function genclouds() {
+        //main holder
         const invish = BABYLON.MeshBuilder.CreateBox('cloudHolder', { width: 500, depth: 500, height: 0.5 }, scene);
         invish.isVisible = false;
 
@@ -372,7 +372,7 @@ var createScene = async function () {
 
         const mat = new BABYLON.StandardMaterial("mat", scene);
         mat.diffuseColor = new BABYLON.Color3(0.2, 0.7, 0.3); // Solid green
-        mat.specularColor = new BABYLON.Color3(0,0,0);
+        mat.specularColor = new BABYLON.Color3(0, 0, 0);
         mat.specularPower = 0.2;
         box.material = mat;
 
@@ -425,7 +425,7 @@ var createScene = async function () {
 
         const mat = new BABYLON.StandardMaterial("mat", scene);
         mat.diffuseColor = new BABYLON.Color3(0.2, 0.7, 0.3); // Solid green
-        mat.specularColor = new BABYLON.Color3(0,0,0);
+        mat.specularColor = new BABYLON.Color3(0, 0, 0);
         mat.specularPower = 0.2;
         box.material = mat;
 
@@ -469,30 +469,30 @@ var createScene = async function () {
 
     }
 
-    function deconstruct(){
-        const cdde = BABYLON.MeshBuilder.CreateBox('decon', {size:startsize}, scene);
+    function deconstruct() {
+        const cdde = BABYLON.MeshBuilder.CreateBox('decon', { size: startsize }, scene);
         cdde.position = gM('ball').position;
         const mmatrix = [];
 
-        for(let y = 0; y<4; y++){
-            const x =(Math.random()*0.1)+0.05;
-            const z= (Math.random()*0.1)+0.09;
+        for (let y = 0; y < 4; y++) {
+            const x = (Math.random() * 0.1) + 0.05;
+            const z = (Math.random() * 0.1) + 0.09;
 
-        const mattr = BABYLON.Matrix.Compose(
-            new BABYLON.Vector3(0.5,0.5,0.5),
-            BABYLON.Quaternion.Identity(),
-            new BABYLON.Vector3(x, 0, z)
-        )
-        mmatrix.push(mattr);
-    }
+            const mattr = BABYLON.Matrix.Compose(
+                new BABYLON.Vector3(0.5, 0.5, 0.5),
+                BABYLON.Quaternion.Identity(),
+                new BABYLON.Vector3(x, 0, z)
+            )
+            mmatrix.push(mattr);
+        }
         cdde.thinInstanceAdd(mmatrix);
 
         //NOW ANIMATE
         let intr = setInterval(() => {
-            cdde.position.y+=0.05
+            cdde.position.y += 0.05
         }, 20);
 
-        setTimeout(function(){clearInterval(intr); cdde.dispose()}, 900)
+        setTimeout(function () { clearInterval(intr); cdde.dispose() }, 900)
         //THEN SCATTER IT AND DISPOSE
 
     }
@@ -545,7 +545,7 @@ var createScene = async function () {
             ge("play").disabled = false;
             ge("pauseb").disabled = false;
             ge("captureb").disabled = false;
-            
+
             let bbx;
             let bby;
             let bbz;
@@ -574,7 +574,7 @@ var createScene = async function () {
             wateragg = new BABYLON.PhysicsAggregate(water, BABYLON.PhysicsShapeType.BOX, { restitution: 0, friction: 15, mass: 0 }, scene);
 
             const { min } = gM('course').getHierarchyBoundingVectors(true);
-//rootNode.position.y -= min.y;
+            //rootNode.position.y -= min.y;
 
 
             wateragg.body.setPrestepType(BABYLON.PhysicsPrestepType.TELEPORT);
@@ -584,7 +584,7 @@ var createScene = async function () {
 
             //camera.radius = bbxz;
             camera.lowerBetaLimit = 0.1;
-            camera.upperBetaLimit = Math.PI/3;
+            camera.upperBetaLimit = Math.PI / 3;
 
             snapcam.radius = bbxz;
             snapcam.lowerRadiusLimit = bbxz - (bbxz * 0.25);
@@ -1471,7 +1471,17 @@ var createScene = async function () {
         failsafe = 1;
         scene.onBeforeRenderObservable.remove(rend);
         importedmeshes.forEach(function (im) {
-            if (scene.getMeshByUniqueId(im) != null) scene.getMeshByUniqueId(im).dispose();
+            if (scene.getMeshByUniqueId(im) != null) {
+                scene.getMeshByUniqueId(im).dispose();
+                const tmesh = scene.getMeshByUniqueId(im);
+                if (tmesh.physicsBody) {
+                    if (tmesh.physicsBody.shape) {
+                        tmesh.physicsBody.shape.dispose();
+                    }
+                    tmesh.physicsBody.dispose();
+                    tmesh.physicsBody = null;
+                }
+            }
         });
         gM('holder').dispose()
     }
@@ -1595,7 +1605,7 @@ var createScene = async function () {
         }
         else if (keyn == "escape") {
             //a back button of some sort... but mainly for in-pause.
-            if (ge("menu").style.display == 'false') ge('play').click() ;
+            if (ge("menu").style.display == 'false') ge('play').click();
         }
     });
 
