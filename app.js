@@ -1520,10 +1520,9 @@ var createScene = async function () {
         let maxspeed = 0;
         let auttr = setInterval(function () {
             console.log(maxspeed)
-            if (camera.autoRotationBehavior.idleRotationSpeed <= 0) { camera.autoRotationBehavior.idleRotationSpeed = 0.1; camera.useAutoRotationBehavior = false; return clearInterval(auttr) }
+            if (camera.autoRotationBehavior.idleRotationSpeed <= 0) { camera.useAutoRotationBehavior = false; camera.autoRotationBehavior.idleRotationSpeed = 0.1; return clearInterval(auttr) }
 
-            camera.autoRotationBehavior.idleRotationSpeed = camera.autoRotationBehavior.idleRotationSpeed + (maxspeed);
-            maxspeed -= 0.005;
+            camera.autoRotationBehavior.idleRotationSpeed -= 0.005;
         }, 20)
     }
 
