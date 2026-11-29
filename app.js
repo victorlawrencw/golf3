@@ -196,7 +196,7 @@ var createScene = async function () {
     altBallMat.baseColor = new BABYLON.Color3(.98, .98, .98);
 
     var watermat = new BABYLON.StandardMaterial('water', scene);
-    watermat.diffuseColor = new BABYLON.Color3(/*.3,.4,.9*/0.53, 0.81, 0.92);
+    watermat.diffuseColor = new BABYLON.Color3(0.53, 0.81, 0.97);
     watermat.specularColor = new BABYLON.Color3(0, 0, 0);
     watermat.specularPower = 0.2;
     watermat.backfaceCulling = false;
@@ -1517,7 +1517,7 @@ var createScene = async function () {
         sessionStorage.setItem('start time', Date.now());
         //transition the rotation speed.
         let auttr = setInterval(function () {
-            if (camera.autoRotationBehavior.idleRotationSpeed <= 0) { camera.useAutoRotationBehavior = false; camera.autoRotationBehavior.idleRotationSpeed = 0.1; clearInterval(auttr); return }
+            if (camera.autoRotationBehavior.idleRotationSpeed <= 0) { camera.autoRotationBehavior.idleRotationSpeed = 0.1; camera.useAutoRotationBehavior = false; clearInterval(auttr); return }
 
             camera.autoRotationBehavior.idleRotationSpeed -= 0.005;
         }, 20)
