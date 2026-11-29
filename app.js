@@ -1497,12 +1497,12 @@ var createScene = async function () {
         let keyc = opk.keyCode;
         let keyn = opk.key;
         if (keyn == "control") {
-            //i dont know wtf to use this for yet.
+            //i dont know wtf to use this for yet.//
 
         }
         else if (keyn == "escape") {
             //a back button of some sort... but mainly for in-pause.
-            if (ge("menu").style.display == false) pauseGame(1);
+            if (ge("menu").style.display == 'false') ge('play').click() ;
         }
     });
 
