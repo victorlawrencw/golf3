@@ -212,6 +212,7 @@ var createScene = async function () {
     //water.scaling = new BABYLON.Vector3(10, .001, 10);
     water.position.y = 0;
     water.material = watermat;
+    water.receiveShadows = true;
 
 
     const shadowGenerator = new BABYLON.ShadowGenerator(2048, elight);
@@ -678,7 +679,7 @@ var createScene = async function () {
 
                                     shadowGenerator.forceBackFacesOnly = true;
 
-                                    //shadowGenerator.addShadowCaster(coursex);
+                                    shadowGenerator.addShadowCaster(coursex);
                                     coursex.receiveShadows = true;
                                 }
                                 else {/*load normal material*/ }
@@ -701,6 +702,8 @@ var createScene = async function () {
                                     if (childMesh.getTotalVertices() > 0) {
                                         const childShape = new BABYLON.PhysicsShapeConvexHull(childMesh, scene);
                                         containerShape.addChildFromParent(parentNode, childShape, childMesh);
+                                        shadowGenerator.addShadowCaster(childMesh);
+                                        childMesh.receiveShadows = true;
                                         BABYLON.Tags.AddTagsTo(childMesh, 'courseCHILD')
                                     }
                                 });
