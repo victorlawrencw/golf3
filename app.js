@@ -23,6 +23,7 @@ let failsafe = 0;
 let startloc;
 let startsize;
 let threshholdz = [[], [], [], [], []];
+let unq1;
 
 const color1 = new BABYLON.Color3(0.1, 0.9, 0.1);//green
 const color2 = new BABYLON.Color3(0.9, 0.9, 0.1);//yellow
@@ -571,11 +572,12 @@ var createScene = async function () {
 
 
         xyz = 0;
+        let bbxz;
         if (bbx > bbz) {
-            var bbxz = bbx + (gM("course").scaling.x * 0)
+            bbxz = bbx + (gM("course").scaling.x * 0)
         }
         else {
-            var bbxz = bbz + (gM("course").scaling.z * 0)
+            bbxz = bbz + (gM("course").scaling.z * 0)
         }
 
         //THE WATER IS RIGHT BELOW THE COURSE, ONCE THE BALL HITS THE MESH IT WILL RESET THE BALL... while the helper ground will show the shadow. this setup will increase performance
@@ -758,16 +760,11 @@ var createScene = async function () {
                             if (coursex.material.name == '__GLTFLoader._default' || scene.getMaterialByName("__GLTFLoader._default")) {
                                 let newdefault = new BABYLON.StandardMaterial("newdefault", scene);
 
-                                /*newdefault.specularColor = (.3,.3,.3);
-                                newdefault.specularPower = 1;
-                                newdefault.ambientColor = new BABYLON.Color3(0.9,0.1,0.1);
-                                newdefault.diffuseColor=new BABYLON.Color3(1,1,1);*/
-
                                 newdefault.specularColor = new BABYLON.Color3(.3, .3, .3);
                                 newdefault.specularPower = 1;
                                 newdefault.ambientColor = new BABYLON.Color3(.1, .1, .1);
                                 newdefault.diffuseColor = new BABYLON.Color3(.9, .9, .9);
-                                coursex.material = newdefault;
+                                //coursex.material = newdefault;
 
                                 shadowGenerator.forceBackFacesOnly = true;
 
@@ -1164,6 +1161,9 @@ var createScene = async function () {
                 stoppedx = true;
 
                 scene.getPhysicsEngine().setSubTimeStep(1000 / 120);
+                //verify uniqueID, Prevent duplication
+                scene.getMeshByUniqueId(unq1);
+                (gT('holders')).some((target) => ball.intersectsMesh(target, true));
 
                 if (position_disk.isVisible == false || pulling_disk.isVisible == false) {
 
@@ -1495,8 +1495,18 @@ async function fullreset() {
     gM("boxx").dispose();
     gM('inpointer').dispose();
     gM('disc_putt').dispose();
-    gM('holder').dispose()
+    gM('holder').getScene()?.removeMesh(gM('holder'), true);
+    gM('holder').dispose(false, true);
+    stoppedx = false;
 }
+
+scene.onNewMeshAddedObservable.add((mesh) => {
+    if (mesh.isDisposed()) {
+        scene.removeMesh(mesh, true);
+        console.warn(`Blocked disposed mesh "${mesh.name}" (ID: ${mesh.uniqueId}) from re-entering the scene.`);
+    }
+});
+
 
 assetsManager.onProgress = function (remaining, totalC) {
     let percentage = ((totalC - remaining) / totalC) * 100;
