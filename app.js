@@ -1496,14 +1496,13 @@ async function fullreset() {
     gM("boxx").dispose();
     gM('inpointer').dispose();
     gM('disc_putt').dispose();
-    gM('holder').getScene()?.removeMesh(gM('holder'), true);
-    //gM('holder').dispose(false, true);
+    gM('holder').dispose(false, true);
     stoppedx = false;
 }
 
 scene.onNewMeshAddedObservable.add((mesh) => {
     if (mesh.isDisposed()) {
-        scene.removeMesh(mesh, true);
+        gM('disc_putt').dispose();
         console.warn(`Blocked disposed mesh "${mesh.name}" (ID: ${mesh.uniqueId}) from re-entering the scene.`);
     }
 });
