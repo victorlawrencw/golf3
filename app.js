@@ -1494,7 +1494,7 @@ async function fullreset() {
     });
     gM("boxx").dispose();
     gM('inpointer').dispose();
-    gM('disk_putt').dispose();
+    gM('disc_putt').dispose();
     gM('holder').dispose()
 }
 
