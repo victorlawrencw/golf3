@@ -1508,7 +1508,7 @@ scene.onNewMeshAddedObservable.add((mesh) => {
         console.trace('main cause');
         unq1 = mesh.uniqueId;
         
-        queueMicrotask(()=>{scene.getMeshByUniqueId(unq1).dispose()})
+        queueMicrotask(()=>{scene.removeMesh(mesh, true);})
     }
 });
 
