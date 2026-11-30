@@ -1135,7 +1135,7 @@ var createScene = async function () {
             const hitAny = taggedMeshes.some((target) => ball.intersectsMesh(target, true));
 
             if(unq1 == null||unq1 == undefined){}
-            else{scene.getMeshByUniqueId(unq1).dispose()}
+            else{if(scene.getMeshByUniqueId(unq1).isDisposed() == false)scene.getMeshByUniqueId(unq1).dispose()}
 
             if (ball.intersectsMesh(water, true) && kicked != 0) {
                 //dispose the ball first... or rather make it invisible
