@@ -1502,7 +1502,7 @@ async function fullreset() {
 
 scene.onNewMeshAddedObservable.add((mesh) => {
     if (mesh.isDisposed()) {
-        gM('disc_putt').dispose();
+        mesh.dispose();
         console.warn(`Blocked disposed mesh "${mesh.name}" (ID: ${mesh.uniqueId}) from re-entering the scene.`);
     }
 });
