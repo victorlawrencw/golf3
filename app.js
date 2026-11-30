@@ -1159,7 +1159,7 @@ var createScene = async function () {
                     }, 1000
                 )
             }
-            else if (t_v < 0.05 && hitAny/* && actt==false*/) {
+            else if (t_v < 0.05 && hitAny&&actt==false) {
                 //ALLOW DRAG FUNCTION...
                 stoppedx = true;
 
@@ -1237,16 +1237,10 @@ var createScene = async function () {
             if (distance <= 4) {
 
                 if (putted == "Classic") {
-                    //position_disk.isVisible = true;
-                    //position_disk.dispose();
+                    position_disk.isVisible = true;
+                    position_disk.dispose();
+                    //THIS WHOLE SECTION NEEDS A REVAMP
 
-                    position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 8, radius: distance * 0.95, arc: distance / 2, sideOrientation: 2 }, scene);
-                    position_disk.parent = pulling_disk;
-                    position_disk.material = shadowmat;
-                    position_disk.enableEdgesRendering();
-                    position_disk.edgesWidth = 2 / startbbx;
-                    position_disk.isPickable = false;
-                    position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
                     position_disk.rotation.z = Math.PI / 2;
 
                     for (var pn = 0; pn < 5; pn++) {//DIFFERENCE IS JUST 1... THIS SHOULD BE SIMPLE TO USE
@@ -1352,6 +1346,8 @@ var createScene = async function () {
             shadower.isVisible = false;
         }
     }
+
+    
     scene.onPointerMove = function () {
         var pickResultx = scene.pick(scene.pointerX, scene.pointerY);
         if (actt == true) {

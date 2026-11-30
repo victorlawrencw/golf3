@@ -614,3 +614,13 @@ function altyy(runx) {
                 });
             	
 */
+
+                    position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 8, radius: distance * 0.95, arc: distance / 2, sideOrientation: 2 }, scene);
+                    position_disk.parent = pulling_disk;
+
+                    
+                    position_disk.material = shadowmat;
+                    position_disk.enableEdgesRendering();
+                    position_disk.edgesWidth = 2 / startbbx;
+                    position_disk.isPickable = false;
+                    position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
