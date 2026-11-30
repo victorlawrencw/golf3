@@ -1240,7 +1240,7 @@ var createScene = async function () {
                     //position_disk.isVisible = true;
                     //position_disk.dispose();
 
-                    let position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 8, radius: distance * 0.95, arc: distance / 2, sideOrientation: 2 }, scene);
+                    position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 8, radius: distance * 0.95, arc: distance / 2, sideOrientation: 2 }, scene);
                     position_disk.parent = pulling_disk;
                     position_disk.material = shadowmat;
                     position_disk.enableEdgesRendering();
