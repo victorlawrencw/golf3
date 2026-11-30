@@ -1165,8 +1165,8 @@ var createScene = async function () {
 
                 scene.getPhysicsEngine().setSubTimeStep(1000 / 120);
                 //verify uniqueID, Prevent duplication
-                scene.getMeshByUniqueId(unq1);
-                (gT('holders')).some((target) => ball.intersectsMesh(target, true));
+                //scene.getMeshByUniqueId(unq1);
+                //(gT('holders')).some((target) => ball.intersectsMesh(target, true));
 
                 if (position_disk.isVisible == false || pulling_disk.isVisible == false) {
 
@@ -1505,8 +1505,10 @@ async function fullreset() {
 scene.onNewMeshAddedObservable.add((mesh) => {
     if (mesh.isDisposed()) {
         console.warn(`Blocked disposed mesh "${mesh.name}" (ID: ${mesh.uniqueId}) from re-entering the scene.`);
+        console.trace('main cause');
         unq1 = mesh.uniqueId;
-        scene.getMeshByUniqueId(unq1).dispose();
+        
+        queueMicrotask(()=>{scene.getMeshByUniqueId(unq1).dispose()})
     }
 });
 
