@@ -863,6 +863,7 @@ var createScene = async function () {
                 game_mat.emissiveColor = new BABYLON.Color3(.9, 0.45, 0.45);
                 game_mat.metallic = 0.02;
                 game_mat.roughness = 0.9;
+                game_mat.alpha = 1;
 
                 m.position = m.position;
                 m.enableEdgesRendering(0.007);
@@ -1496,7 +1497,7 @@ async function fullreset() {
     gM('inpointer').dispose();
     gM('disc_putt').dispose();
     gM('holder').getScene()?.removeMesh(gM('holder'), true);
-    gM('holder').dispose(false, true);
+    //gM('holder').dispose(false, true);
     stoppedx = false;
 }
 
