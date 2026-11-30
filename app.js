@@ -1238,7 +1238,6 @@ var createScene = async function () {
 
                 if (putted == "Classic") {
                     position_disk.isVisible = true;
-                    position_disk.dispose();
                     //THIS WHOLE SECTION NEEDS A REVAMP
 
                     position_disk.rotation.z = Math.PI / 2;
@@ -1347,7 +1346,7 @@ var createScene = async function () {
         }
     }
 
-    
+
     scene.onPointerMove = function () {
         var pickResultx = scene.pick(scene.pointerX, scene.pointerY);
         if (actt == true) {
