@@ -987,7 +987,7 @@ var createScene = async function () {
 
     }
 
-    var actt;
+    var actt=false;
     let pauses = [];
     let pausetime;
 
@@ -1153,6 +1153,7 @@ var createScene = async function () {
                         ball.position.y = lastpos.y;
                         ball.position.z = lastpos.z;
                         ball.isVisible = true;
+                        
                         showToast("Ball Revived", 2, 2000);
                         //PLAY minus 1 kinda sound
 
