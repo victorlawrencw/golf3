@@ -1134,8 +1134,8 @@ var createScene = async function () {
             const taggedMeshes = gT('courseCHILD');
             const hitAny = taggedMeshes.some((target) => ball.intersectsMesh(target, true));
 
-            if(unq1 == null||unq1 == undefined){}
-            else{if(scene.getMeshByUniqueId(unq1).isDisposed() == false)scene.getMeshByUniqueId(unq1).dispose()}
+           // if(unq1 == null||unq1 == undefined){}
+            //else{if(scene.getMeshByUniqueId(unq1).isDisposed() == false)scene.getMeshByUniqueId(unq1).dispose()}
 
             if (ball.intersectsMesh(water, true) && kicked != 0) {
                 //dispose the ball first... or rather make it invisible
@@ -1504,9 +1504,9 @@ async function fullreset() {
 
 scene.onNewMeshAddedObservable.add((mesh) => {
     if (mesh.isDisposed()) {
-        unq1 = mesh.uniqueId;
-        mesh.dispose();
         console.warn(`Blocked disposed mesh "${mesh.name}" (ID: ${mesh.uniqueId}) from re-entering the scene.`);
+        unq1 = mesh.uniqueId;
+        scene.getMeshByUniqueId(unq1).dispose();
     }
 });
 
