@@ -624,3 +624,128 @@ function altyy(runx) {
                     position_disk.edgesWidth = 2 / startbbx;
                     position_disk.isPickable = false;
                     position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
+
+
+                    
+                position_disk.isVisible = true;
+                position_disk.dispose();
+                position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 8, radius: startbbx * 5, sideOrientation: 2 }, scene);
+                position_disk.parent = pulling_disk;
+                position_disk.material = shadowmat;
+                position_disk.enableEdgesRendering();
+                position_disk.edgesWidth = 2 / startbbx;
+                position_disk.isPickable = false;
+                position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
+                position_disk.rotation.z = Math.PI / 2;
+
+
+                position_disk.isVisible == false || pulling_disk.isVisible == false
+
+
+
+                
+                    position_disk.dispose();
+                    position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 8, radius: startbbx * 5, sideOrientation: 2 }, scene);
+                    position_disk.parent = pulling_disk;
+                    position_disk.material = shadowmat;
+                    position_disk.enableEdgesRendering();
+                    position_disk.edgesWidth = 2 / startbbx;
+                    position_disk.isPickable = false;
+                    position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
+                    position_disk.rotation.z = Math.PI / 2;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                    // 1. Create a standard full disc once
+const disc = BABYLON.MeshBuilder.CreateDisc("radialFill", { radius: 1, tessellation: 64 }, scene);
+
+// 2. Define a simple radial fill ShaderMaterial
+BABYLON.Effect.ShadersStore["radialFillVertexShader"] = `
+  precision highp float;
+  attribute vec3 position;
+  attribute vec2 uv;
+  uniform mat4 worldViewProjection;
+  varying vec2 vUV;
+  void main(void) {
+    vUV = uv;
+    gl_Position = worldViewProjection * vec4(position, 1.0);
+  }
+`;
+
+BABYLON.Effect.ShadersStore["radialFillFragmentShader"] = `
+  precision highp float;
+  varying vec2 vUV;
+  uniform float fill; // 0.0 to 1.0
+  uniform vec3 color;
+  void main(void) {
+    // Center UVs from [0, 1] to [-1, 1]
+    vec2 centered = vUV * 2.0 - 1.0;
+    // Angle normalized to [0.0, 1.0] starting from the right (+X)
+    float angle = fract(atan(centered.y, centered.x) / 6.2831853);
+    if (angle > fill) {
+      discard;
+    }
+    gl_FragColor = vec4(color, 1.0);
+  }
+`;
+
+const fillMat = new BABYLON.ShaderMaterial("fillMat", scene, "radialFill", {
+  attributes: ["position", "uv"],
+  uniforms: ["worldViewProjection", "fill", "color"],
+});
+
+fillMat.setColor3("color", new BABYLON.Color3(0.2, 0.8, 0.4));
+fillMat.setFloat("fill", 0.0);
+disc.material = fillMat;
+
+// 3. Animate the uniform smoothly in the render loop
+let progress = 0;
+scene.onBeforeRenderObservable.add(() => {
+  progress = (progress + 0.005) % 1.0;
+  fillMat.setFloat("fill", progress);
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -205,7 +205,7 @@ var createScene = async function () {
     watermat.alpha = 1;
 
     var shadowmat = new BABYLON.StandardMaterial('shadow', scene);
-    shadowmat.diffuseColor = new BABYLON.Color3(.1, .1, .1);
+    shadowmat.diffuseColor = new BABYLON.Color3(.2, .2, .2);//this shadow mat will change colors if the put type is set to 'fill' type(upcoming type)
     shadowmat.specularColor = new BABYLON.Color3(0, 0, 0);
     shadowmat.specularPower = 0.05;
     shadowmat.alpha = 0.2;
@@ -322,7 +322,8 @@ var createScene = async function () {
         //0-4 both the boxes and the distance
         //let me write it mathematically and plainly first... this is still hard to understand
 
-        for (let nmx = 0; nmx < 5; nmx++) {
+if(putted == 'Boxes'){
+    for (let nmx = 0; nmx < 5; nmx++) {
             //for each putt box. if nmx = 0; 0x4
             let echx = gM('putt' + (nmx).toString());
             let echb = echx.material;
@@ -357,8 +358,26 @@ var createScene = async function () {
 
 
         }
+    }
+    else if(putted == "Classic"){
+        //I forgot what classic is again...
+    }
+    else if(putted == "Fill"){
+        //for fill, fill up the circle and change its color
+          // Clamp progress between 0 and 1
+  const t = Math.max(0, Math.min(1, progress));
 
+  // Hue in degrees: 120 = Green, 60 = Yellow, 0 = Red
+  const hue = (1 - t) * 120;
+  const saturation = 1.0;
+  const value = 1.0;
 
+  alpha = 0.9;
+
+  // Convert HSV to Color3, then attach alpha for Color4
+  const rgb = BABYLON.Color3.FromHSV(hue, saturation, value);
+  scene.getMaterialByName('cupMat').setColor4('bgcolor', new BABYLON.Color4(rgb.r, rgb.g, rgb.b, alpha));
+    }
     }
 
     function genclouds() {
@@ -914,11 +933,75 @@ var createScene = async function () {
     position_disk.material = shadowmat;
 
     var pulling_disk = BABYLON.MeshBuilder.CreateDisc('holder', { tessellation: 8, radius: 100 }, scene);
-    pulling_disk.material = pullmat;
+    //pulling_disk.material = pullmat;
     pulling_disk.rotation.x = Math.PI / 2;
     pulling_disk.position.z = -0.1;
     pulling_disk.position = ball.position;
     position_disk.parent = pulling_disk;
+
+// 2. Vertex Shader
+BABYLON.Effect.ShadersStore["cupFillVertexShader"] = `
+  precision highp float;
+  attribute vec3 position;
+  attribute vec2 uv;
+  uniform mat4 worldViewProjection;
+  varying vec2 vUV;
+  void main(void) {
+    vUV = uv;
+    gl_Position = worldViewProjection * vec4(position, 1.0);
+  }
+`;
+
+// 3. Fragment Shader (Updated to vec4)
+BABYLON.Effect.ShadersStore["cupFillFragmentShader"] = `
+  precision highp float;
+  varying vec2 vUV;
+  uniform float fill;         // 0.0 (empty) to 1.0 (full)
+  uniform float time;         // Surface ripple animation
+  uniform vec4 fillColor;     // Changed from vec3 to vec4
+  uniform vec4 bgColor;       // Changed from vec3 to vec4
+
+  void main(void) {
+    // Subtle sine wave at the liquid surface
+    float wave = sin(vUV.x * 10.0 + time * 4.0) * 0.015;
+    float activeWave = wave * smoothstep(0.0, 0.05, fill) * (1.0 - smoothstep(0.95, 1.0, fill));
+    float surfaceLevel = fill + activeWave;
+
+    // Anti-aliased horizontal cutoff
+    float edge = smoothstep(surfaceLevel - 0.005, surfaceLevel + 0.005, vUV.y);
+    
+    // Mix full RGBA values directly
+    gl_FragColor = mix(fillColor, bgColor, edge);
+  }
+`;
+
+// 4. Enable needAlphaBlending for alpha support
+const cupMat = new BABYLON.ShaderMaterial("cupMat", scene, "cupFill", {
+  attributes: ["position", "uv"],
+  uniforms: ["worldViewProjection", "fill", "time", "fillColor", "bgColor"],
+  needAlphaBlending: true,
+});
+
+// 5. Set Color4 values (R, G, B, A)
+cupMat.setColor4("fillColor", new BABYLON.Color4(0.15, 0.65, 0.95, 0.9));  // Semi-transparent blue
+cupMat.setColor4("bgColor", new BABYLON.Color4(0.15, 0.15, 0.18, 0.2));    // Faint glass backing (use alpha 0.0 for invisible)
+cupMat.setFloat("fill", 0.0);
+cupMat.setFloat("time", 0.0);
+
+// 6. Animate in the render loop
+/*
+let progress = 0;
+let elapsed = 0;
+scene.onBeforeRenderObservable.add(() => {
+  const dt = scene.getEngine().getDeltaTime() * 0.001;
+  elapsed += dt;
+  progress = (progress + dt * 0.25) % 1.0;
+
+  cupMat.setFloat("fill", progress);
+  cupMat.setFloat("time", elapsed);
+});*/
+
+position_disk.material = cupMat;
 
     if (putted == "Shadow") {
         shadower.parent = pulling_disk;
@@ -1169,26 +1252,28 @@ var createScene = async function () {
                 //scene.getMeshByUniqueId(unq1);
                 //(gT('holders')).some((target) => ball.intersectsMesh(target, true));
 
-                if (position_disk.isVisible == false || pulling_disk.isVisible == false) {
+                if (putted == "Classic") {
 
-                    position_disk.isVisible = true;
                     pulling_disk.isVisible = true;
                     gM('inpointer').isVisible = true;
                     inmat.alpha = 0;
 
-                    position_disk.dispose();
-                    position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 8, radius: startbbx * 5, sideOrientation: 2 }, scene);
-                    position_disk.parent = pulling_disk;
-                    position_disk.material = shadowmat;
-                    position_disk.enableEdgesRendering();
-                    position_disk.edgesWidth = 2 / startbbx;
-                    position_disk.isPickable = false;
-                    position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
-                    position_disk.rotation.z = Math.PI / 2;
+
+                    //removed code here
                     for (var pn = 0; pn < 5; pn++) {
                         gM("putt" + pn.toString()).isVisible = true;
                         //gM("putt"+pn.toString()).position.z=0*(0.18*(pn+1));
                     }
+                }
+                else if(putted== "Boxes"){
+                    for (var pn = 0; pn < 5; pn++) {
+                        gM("putt" + pn.toString()).isVisible = true;
+                    }
+                }
+                else if(putted == 'Fill'){
+                    //all reset to base self
+                    position_disk.isVisible = true;
+                    cupMat.setFloat("fill", 0.0);
                 }
 
             }
@@ -1242,19 +1327,27 @@ var createScene = async function () {
                     //THIS WHOLE SECTION NEEDS A REVAMP
 
                     position_disk.rotation.z = Math.PI / 2;
+                    position_disk.scaling.setAll(distance * 0.95);
 
                     for (var pn = 0; pn < 5; pn++) {//DIFFERENCE IS JUST 1... THIS SHOULD BE SIMPLE TO USE
                         gM("putt" + pn.toString()).isVisible = true;
                         gM("putt" + pn.toString()).position.z = distance * (0.18 * (pn + 1));
                     }
+                    if(position_disk.isVisible == false && spect.isVisible == false){position_disk.isVisible = true; spect.isVisible = true}
                     //This can be used for the pull instead of spect mesh
                 }
                 else if (putted == "Boxes") {
+                    if(spect.isVisible == false){position_disk.isVisible = false; spect.isVisible = true}
                     for (var pn = 0; pn < 5; pn++) {
                         gM("putt" + pn.toString()).isVisible = true;
                         gM("putt" + pn.toString()).position.z = distance * (0.18 * (pn + 1));
                         //IF PN = 0; 0+1=1; X0.18=0.18//MAX IS 3.6(z).  EACH MUST HAVE SAME MAX AS THE FURTHEST
                     }
+                }
+                else if(putted == 'Fill'){
+                    //d
+                    if(position_disk.isVisible == true && spect.isVisible == true){position_disk.isVisible = false; spect.isVisible = false}
+                    cupMat.setFloat("fill", (distance/4))
                 }
                 else {
                     shadower.position.z = distance * 0.8;
@@ -1305,7 +1398,9 @@ var createScene = async function () {
             if (strr > 3.5) { scene.getPhysicsEngine().setSubTimeStep(1000 / 60) }
             //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
             ball.physicsBody.applyImpulse(strr, ball.getAbsolutePosition());
-            position_disk.dispose();
+            //position_disk.dispose();
+            position_disk.isVisible = false;
+
             gM("inpointer").position = new BABYLON.Vector3(0, 0, 0);
             //playsound('puckhit');
             kicked++;
@@ -1324,17 +1419,7 @@ var createScene = async function () {
 
                 }
                 inmat.alpha = 0;
-
-                position_disk.isVisible = true;
-                position_disk.dispose();
-                position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 8, radius: startbbx * 5, sideOrientation: 2 }, scene);
-                position_disk.parent = pulling_disk;
-                position_disk.material = shadowmat;
-                position_disk.enableEdgesRendering();
-                position_disk.edgesWidth = 2 / startbbx;
-                position_disk.isPickable = false;
-                position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
-                position_disk.rotation.z = Math.PI / 2;
+                //removed code here
             }
         }
         for (var pn = 0; pn < 5; pn++) {
