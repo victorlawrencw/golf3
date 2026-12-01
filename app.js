@@ -365,7 +365,7 @@ if(putted == 'Boxes'){
     else if(putted == "Fill"){
         //for fill, fill up the circle and change its color
           // Clamp progress between 0 and 1
-  const t = Math.max(0, Math.min(1, progress));
+  const t = Math.max(0, Math.min(1, (val/4)));
 
   // Hue in degrees: 120 = Green, 60 = Yellow, 0 = Red
   const hue = (1 - t) * 120;
@@ -376,7 +376,7 @@ if(putted == 'Boxes'){
 
   // Convert HSV to Color3, then attach alpha for Color4
   const rgb = BABYLON.Color3.FromHSV(hue, saturation, value);
-  scene.getMaterialByName('cupMat').setColor4('bgcolor', new BABYLON.Color4(rgb.r, rgb.g, rgb.b, alpha));
+  scene.getMaterialByName('cupMat').setColor4('fillColor', new BABYLON.Color4(rgb.r, rgb.g, rgb.b, alpha));
     }
     }
 
