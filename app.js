@@ -922,7 +922,7 @@ if(putted == 'Boxes'){
     pullmat.alpha = 0;
 
     var inmat = new BABYLON.StandardMaterial("nullx", scene);
-    inmat.diffuseColor = new BABYLON.Color3(1, 0, 0);
+    inmat.diffuseColor = new BABYLON.Color3(0.8, 0.1, 0.2);
 
     var position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 8, radius: startbbx * 5 }, scene);
     //position_disk.rotation.x = Math.PI/2;
@@ -1043,7 +1043,7 @@ position_disk.material = cupMat;
         }
     }
 
-    var inpointer = BABYLON.MeshBuilder.CreateBox("inpointer", { size: 0.2 }, scene);
+    var inpointer = BABYLON.MeshBuilder.CreateBox("inpointer", { size: 0.13 }, scene);
     inpointer.parent = pulling_disk;
     inpointer.isPickable = false;
     inpointer.material = inmat;
@@ -1249,14 +1249,12 @@ position_disk.material = cupMat;
 
                 scene.getPhysicsEngine().setSubTimeStep(1000 / 120);
                 //verify uniqueID, Prevent duplication
-                //scene.getMeshByUniqueId(unq1);
-                //(gT('holders')).some((target) => ball.intersectsMesh(target, true));
 
                 if (putted == "Classic") {
 
                     pulling_disk.isVisible = true;
                     gM('inpointer').isVisible = true;
-                    inmat.alpha = 0;
+                    inmat.alpha = 1;
 
 
                     //removed code here

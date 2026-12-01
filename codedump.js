@@ -749,3 +749,6 @@ scene.onBeforeRenderObservable.add(() => {
 
 
 
+
+                //scene.getMeshByUniqueId(unq1);
+                //(gT('holders')).some((target) => ball.intersectsMesh(target, true));
