@@ -1239,7 +1239,7 @@ var createScene = async function () {
                                     camera.lockedTarget = ball;
                                 }).onAnimationEnd();
 
-                            }, 300)
+                            }, 100)
 
                             showToast("Ball Revived", 2, 2000);
                             //PLAY minus 1 kinda sound
