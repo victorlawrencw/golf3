@@ -364,7 +364,6 @@ if(putted == 'Boxes'){
     }
     else if(putted == "Fill"){
         //for fill, fill up the circle and change its color
-          // Clamp progress between 0 and 1
   const t = Math.max(0, Math.min(1, (val/4)));
 
   // Hue in degrees: 120 = Green, 60 = Yellow, 0 = Red
@@ -376,7 +375,7 @@ if(putted == 'Boxes'){
 
   // Convert HSV to Color3, then attach alpha for Color4
   const rgb = BABYLON.Color3.FromHSV(hue, saturation, value);
-  scene.getMaterialByName('cupMat').setColor4('fillColor', new BABYLON.Color4(rgb.r, rgb.g, rgb.b, alpha));
+  scene.getMaterialByName('fillMat').setColor4('fillColor', new BABYLON.Color4(rgb.r, rgb.g, rgb.b, alpha));
     }
     }
 
@@ -976,32 +975,17 @@ BABYLON.Effect.ShadersStore["cupFillFragmentShader"] = `
 `;
 
 // 4. Enable needAlphaBlending for alpha support
-const cupMat = new BABYLON.ShaderMaterial("cupMat", scene, "cupFill", {
+const fillMat = new BABYLON.ShaderMaterial("fillMat", scene, "cupFill", {
   attributes: ["position", "uv"],
   uniforms: ["worldViewProjection", "fill", "time", "fillColor", "bgColor"],
   needAlphaBlending: true,
 });
 
 // 5. Set Color4 values (R, G, B, A)
-cupMat.setColor4("fillColor", new BABYLON.Color4(0.15, 0.65, 0.95, 0.9));  // Semi-transparent blue
-cupMat.setColor4("bgColor", new BABYLON.Color4(0.15, 0.15, 0.18, 0.2));    // Faint glass backing (use alpha 0.0 for invisible)
-cupMat.setFloat("fill", 0.0);
-cupMat.setFloat("time", 0.0);
-
-// 6. Animate in the render loop
-/*
-let progress = 0;
-let elapsed = 0;
-scene.onBeforeRenderObservable.add(() => {
-  const dt = scene.getEngine().getDeltaTime() * 0.001;
-  elapsed += dt;
-  progress = (progress + dt * 0.25) % 1.0;
-
-  cupMat.setFloat("fill", progress);
-  cupMat.setFloat("time", elapsed);
-});*/
-
-position_disk.material = cupMat;
+fillMat.setColor4("fillColor", new BABYLON.Color4(0.15, 0.65, 0.95, 0.9));  // Semi-transparent blue
+fillMat.setColor4("bgColor", new BABYLON.Color4(0.15, 0.15, 0.18, 0.2));    // Faint glass backing (use alpha 0.0 for invisible)
+fillMat.setFloat("fill", 0.0);
+position_disk.material = fillMat;
 
     if (putted == "Shadow") {
         shadower.parent = pulling_disk;
@@ -1271,7 +1255,7 @@ position_disk.material = cupMat;
                 else if(putted == 'Fill'){
                     //all reset to base self
                     position_disk.isVisible = true;
-                    cupMat.setFloat("fill", 0.0);
+                    fillMat.setFloat("fill", 0.0);
                 }
 
             }
@@ -1345,7 +1329,7 @@ position_disk.material = cupMat;
                 else if(putted == 'Fill'){
                     //d
                     if(position_disk.isVisible == true && spect.isVisible == true){position_disk.isVisible = false; spect.isVisible = false}
-                    cupMat.setFloat("fill", (distance/4))
+                    fillMat.setFloat("fill", (distance/4))
                 }
                 else {
                     shadower.position.z = distance * 0.8;
