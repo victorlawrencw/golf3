@@ -575,6 +575,7 @@
 			<!--PROLLY GONNA PUT A SIMPLE NOTIFICAION SCREEN OR SOME COOL STUFF HERE. IT WOULD BE COOL AS FUCK-->
 			<button id="resumer" class="mssb">RESUME</button>
 			<button id="sndop" class="mssb" onclick="settingsswitch('sound', 'sndop');">SOUND: OFF</button>
+			<button id="puth" class="mssb" onclick="let newPutt2 = toggler(ge('xyzz3').innerHTML, puttz); ge('xyzz3').innerHTML = newPutt2; ls.setItem('puttz', newPutt2); putted = ls.getItem('puttz'); changedputt()">PUTT<span>: </span><span id="xyzz3"></span></button>
 			<button class="mssb" id="homer">MAIN MENU</button>
 		</div>
 		<div id="bottomM" class="panels" style="flex-flow: row-reverse; gap: 10px; font-family: dd; font-size: 19px;">
@@ -716,6 +717,7 @@
 		ge("xyzz").innerHTML = gshape;
 
 		ge("xyzz2").innerHTML = putted;
+		ge('xyzz3').innerHTML = putted;
 
 		async function exormin() {
 			//this is the load more button(+10 courses)

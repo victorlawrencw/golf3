@@ -892,6 +892,10 @@ button{cursor: pointer;}
     background-color: var(--green);
 
 }
+#puth:hover{
+    border-bottom-color:var(--orange);
+    background-color: var(--orange);
+}
 #gameplay-info{
     display: flex;
     flex-direction: row;
