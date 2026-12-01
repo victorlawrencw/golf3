@@ -57,6 +57,42 @@ function scaleCeilingDecimal(x, max = 3.6, steepness = 0.05) {
 var createDefaultEngine = function () { return new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true, disableWebGL2Support: false }); };
 var createScene = async function () {
 
+BABYLON.Effect.ShadersStore["cupFillVertexShader"] = `
+  precision highp float;
+  attribute vec3 position;
+  attribute vec2 uv;
+  uniform mat4 worldViewProjection;
+  varying vec2 vUV;
+  void main(void) {
+    vUV = uv;
+    gl_Position = worldViewProjection * vec4(position, 1.0);
+  }
+`;
+
+BABYLON.Effect.ShadersStore["cupFillFragmentShader"] = `
+  precision highp float;
+  varying vec2 vUV;
+  uniform float fill;         // 0.0 (empty) to 1.0 (full)
+  uniform float time;         // Surface ripple animation
+  uniform vec4 fillColor;     // Changed from vec3 to vec4
+  uniform vec4 bgColor;       // Changed from vec3 to vec4
+
+  void main(void) {
+    // Subtle sine wave at the liquid surface
+    float wave = sin(vUV.x * 10.0 + time * 4.0) * 0.015;
+    float activeWave = wave * smoothstep(0.0, 0.05, fill) * (1.0 - smoothstep(0.95, 1.0, fill));
+    float surfaceLevel = fill + activeWave;
+
+    // Anti-aliased horizontal cutoff
+    float edge = smoothstep(surfaceLevel - 0.005, surfaceLevel + 0.005, vUV.y);
+    
+    // Mix full RGBA values directly
+    gl_FragColor = mix(fillColor, bgColor, edge);
+  }
+`;
+
+
+
     BABYLON.SceneLoader.ShowLoadingScreen = false;
     engine.enableOfflineSupport = false;
     const phs = { mass: 0.3, restitution: 0.1, friction: 40 };
@@ -937,42 +973,8 @@ if(putted == 'Boxes'){
     pulling_disk.position.z = -0.1;
     pulling_disk.position = ball.position;
     position_disk.parent = pulling_disk;
+    pulling_disk.isVisible = false;
 
-// 2. Vertex Shader
-BABYLON.Effect.ShadersStore["cupFillVertexShader"] = `
-  precision highp float;
-  attribute vec3 position;
-  attribute vec2 uv;
-  uniform mat4 worldViewProjection;
-  varying vec2 vUV;
-  void main(void) {
-    vUV = uv;
-    gl_Position = worldViewProjection * vec4(position, 1.0);
-  }
-`;
-
-// 3. Fragment Shader (Updated to vec4)
-BABYLON.Effect.ShadersStore["cupFillFragmentShader"] = `
-  precision highp float;
-  varying vec2 vUV;
-  uniform float fill;         // 0.0 (empty) to 1.0 (full)
-  uniform float time;         // Surface ripple animation
-  uniform vec4 fillColor;     // Changed from vec3 to vec4
-  uniform vec4 bgColor;       // Changed from vec3 to vec4
-
-  void main(void) {
-    // Subtle sine wave at the liquid surface
-    float wave = sin(vUV.x * 10.0 + time * 4.0) * 0.015;
-    float activeWave = wave * smoothstep(0.0, 0.05, fill) * (1.0 - smoothstep(0.95, 1.0, fill));
-    float surfaceLevel = fill + activeWave;
-
-    // Anti-aliased horizontal cutoff
-    float edge = smoothstep(surfaceLevel - 0.005, surfaceLevel + 0.005, vUV.y);
-    
-    // Mix full RGBA values directly
-    gl_FragColor = mix(fillColor, bgColor, edge);
-  }
-`;
 
 // 4. Enable needAlphaBlending for alpha support
 const fillMat = new BABYLON.ShaderMaterial("fillMat", scene, "cupFill", {
@@ -1236,7 +1238,7 @@ position_disk.material = fillMat;
 
                 if (putted == "Classic") {
 
-                    pulling_disk.isVisible = true;
+                    pulling_disk.isEnabled(true);
                     gM('inpointer').isVisible = true;
                     inmat.alpha = 1;
 
@@ -1263,7 +1265,7 @@ position_disk.material = fillMat;
                 stoppedx = false;
                 (camera.radius) + t_v;
 
-                pulling_disk.isVisible = false;
+                pulling_disk.isEnabled(false)
                 position_disk.isVisible = false;
                 gM('inpointer').isVisible = false;
 
