@@ -959,21 +959,25 @@ if(putted == 'Boxes'){
     var inmat = new BABYLON.StandardMaterial("nullx", scene);
     inmat.diffuseColor = new BABYLON.Color3(0.8, 0.1, 0.2);
 
+    var blmat = new BABYLON.StandardMaterial("nullx", scene);
+    blmat.diffuseColor = new BABYLON.Color3(0.8, 0.1, 0.2);
+    blmat.alpha = 0;
+
     var position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 8, radius: startbbx * 5 }, scene);
     //position_disk.rotation.x = Math.PI/2;
     position_disk.enableEdgesRendering();
     position_disk.edgesWidth = 2 / startbbx;
     position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
     //position_disk.isVisible=false;
-    position_disk.material = shadowmat;
+    //position_disk.material = shadowmat;
 
     var pulling_disk = BABYLON.MeshBuilder.CreateDisc('holder', { tessellation: 8, radius: 100 }, scene);
-    //pulling_disk.material = pullmat;
+    pulling_disk.material = pullmat;
     pulling_disk.rotation.x = Math.PI / 2;
     pulling_disk.position.z = -0.1;
     pulling_disk.position = ball.position;
     position_disk.parent = pulling_disk;
-    pulling_disk.isVisible = false;
+    pulling_disk.material = blmat;
 
 
 // 4. Enable needAlphaBlending for alpha support
@@ -1238,7 +1242,7 @@ position_disk.material = fillMat;
 
                 if (putted == "Classic") {
 
-                    pulling_disk.isEnabled(true);
+                    if(pulling_disk.isEnabled() == false)pulling_disk.isEnabled(true);
                     gM('inpointer').isVisible = true;
                     inmat.alpha = 1;
 
