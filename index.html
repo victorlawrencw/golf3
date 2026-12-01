@@ -431,7 +431,7 @@
 						onclick="let newBall = toggler(ge('xyzz').innerHTML, shapez); ge('xyzz').innerHTML = newBall; ls.setItem('golf_shape', newBall); gshape = ls.getItem('golf_shape')"
 						class="blended">Ball<span>: </span><span id="xyzz"></span></button>
 					<button title="design of the digital putt" id="putt"
-						onclick="let newPutt = toggler(ge('xyzz2').innerHTML, puttz); ge('xyzz2').innerHTML = newPutt; ls.setItem('puttz', newPutt); putted = ls.getItem('puttz')"
+						onclick="let newPutt = toggler(ge('xyzz2').innerHTML, puttz); ge('xyzz2').innerHTML = newPutt; ls.setItem('puttz', newPutt); putted = ls.getItem('puttz'); changedputt()"
 						class="blended">Putt<span>: </span><span id="xyzz2"></span></button>
 					<button title="glsl shader post process... for fun: coming soon" id="postProcess"
 						onclick="showToast('You Sure?', 2, 10000, function(){ge('pp?').style.display='block'; sdrtt()})"

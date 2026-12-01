@@ -1242,25 +1242,27 @@ position_disk.material = fillMat;
 
                 if (putted == "Classic") {
 
-                    if(pulling_disk.isEnabled() == false)pulling_disk.isEnabled(true);
+                    if(pulling_disk.isEnabled() == false){pulling_disk.isEnabled(true); position_disk.isVisible = true}
                     gM('inpointer').isVisible = true;
+                    position_disk.scaling.setAll(1);
                     inmat.alpha = 1;
 
 
                     //removed code here
                     for (var pn = 0; pn < 5; pn++) {
                         gM("putt" + pn.toString()).isVisible = true;
-                        //gM("putt"+pn.toString()).position.z=0*(0.18*(pn+1));
                     }
                 }
                 else if(putted== "Boxes"){
+                    if(pulling_disk.isEnabled() == false) pulling_disk.isEnabled(true);
+
                     for (var pn = 0; pn < 5; pn++) {
                         gM("putt" + pn.toString()).isVisible = true;
                     }
                 }
                 else if(putted == 'Fill'){
                     //all reset to base self
-                    position_disk.isVisible = true;
+                    if(pulling_disk.isEnabled() == false){pulling_disk.isEnabled(true); position_disk.isVisible = true}
                     fillMat.setFloat("fill", 0.0);
                 }
 
@@ -1269,13 +1271,14 @@ position_disk.material = fillMat;
                 stoppedx = false;
                 (camera.radius) + t_v;
 
-                pulling_disk.isEnabled(false)
+                pulling_disk.isEnabled(false);
                 position_disk.isVisible = false;
                 gM('inpointer').isVisible = false;
-
+                
+                if(putted == 'Classic' || putted == 'Boxes'){
                 for (var pn = 0; pn < 5; pn++) {
                     gM("putt" + pn.toString()).isVisible = false;
-                }
+                }}
                 //console.log('is movin'+t_v);
             }
 
@@ -1293,8 +1296,32 @@ position_disk.material = fillMat;
         }
         castRay();
 
+        //check if the putt was chamged on the menu or the pause
+
     });
 
+    function changedputt(){
+        if(putted == 'Classic'){
+            //the boxes and the stuffs here
+             position_disk.isVisible = true;
+             for (var pn = 0; pn < 5; pn++) {
+                    gM("putt" + pn.toString()).isVisible = true;
+            }
+             fillMat.setFloat("fill", 0.0);
+        }
+        else if(putted == 'Boxes'){
+            position_disk.isVisible = false;
+            for (var pn = 0; pn < 5; pn++) {
+                    gM("putt" + pn.toString()).isVisible = true;
+            }
+        }
+        else if(putted == 'Fill'){
+            position_disk.isVisible = true;
+            for (var pn = 0; pn < 5; pn++) {
+                    gM("putt" + pn.toString()).isVisible = false;
+            }
+        }
+    }
     //NORMALIZE PICKER POSITION.
     function mousemovef() {
         var pickResult = scene.pick(scene.pointerX, scene.pointerY);
