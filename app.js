@@ -57,7 +57,7 @@ function scaleCeilingDecimal(x, max = 3.6, steepness = 0.05) {
 var createDefaultEngine = function () { return new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true, disableWebGL2Support: false }); };
 var createScene = async function () {
 
-BABYLON.Effect.ShadersStore["cupFillVertexShader"] = `
+    BABYLON.Effect.ShadersStore["cupFillVertexShader"] = `
   precision highp float;
   attribute vec3 position;
   attribute vec2 uv;
@@ -69,7 +69,7 @@ BABYLON.Effect.ShadersStore["cupFillVertexShader"] = `
   }
 `;
 
-BABYLON.Effect.ShadersStore["cupFillFragmentShader"] = `
+    BABYLON.Effect.ShadersStore["cupFillFragmentShader"] = `
   precision highp float;
   varying vec2 vUV;
   uniform float fill;         // 0.0 (empty) to 1.0 (full)
@@ -91,6 +91,9 @@ BABYLON.Effect.ShadersStore["cupFillFragmentShader"] = `
   }
 `;
 
+
+    const ease = new BABYLON.CubicEase();
+    ease.setEasingMode(BABYLON.EasingFunction.EASINGMODE_EASEINOUT);
 
 
     BABYLON.SceneLoader.ShowLoadingScreen = false;
@@ -358,61 +361,61 @@ BABYLON.Effect.ShadersStore["cupFillFragmentShader"] = `
         //0-4 both the boxes and the distance
         //let me write it mathematically and plainly first... this is still hard to understand
 
-if(putted == 'Boxes'){
-    for (let nmx = 0; nmx < 5; nmx++) {
-            //for each putt box. if nmx = 0; 0x4
-            let echx = gM('putt' + (nmx).toString());
-            let echb = echx.material;
-            let zpos = echx.position.z;
+        if (putted == 'Boxes') {
+            for (let nmx = 0; nmx < 5; nmx++) {
+                //for each putt box. if nmx = 0; 0x4
+                let echx = gM('putt' + (nmx).toString());
+                let echb = echx.material;
+                let zpos = echx.position.z;
 
-            //it will be runx x distance so it will apply to those below when pulled completely
-            //threshhold for all of them is different as well
-            //SEEMS I WILL SCRAP THIS FOR A MORE DETERMINED NO-MATHS APPROACH. Would just get Z of the boxes and process appropriately
-            //const scaled = scaleAndClamp(zpos);
-            const scd = scaleCeilingDecimal(zpos, val); //moves closer to the val hehe
-            //console.log(scd);
-            if (scd) {
-                if (scd >= 2.9) {
-                    //green
-                    echb.diffuseColor = givenColor.color1;
-                    return
+                //it will be runx x distance so it will apply to those below when pulled completely
+                //threshhold for all of them is different as well
+                //SEEMS I WILL SCRAP THIS FOR A MORE DETERMINED NO-MATHS APPROACH. Would just get Z of the boxes and process appropriately
+                //const scaled = scaleAndClamp(zpos);
+                const scd = scaleCeilingDecimal(zpos, val); //moves closer to the val hehe
+                //console.log(scd);
+                if (scd) {
+                    if (scd >= 2.9) {
+                        //green
+                        echb.diffuseColor = givenColor.color1;
+                        return
+                    }
+                    else if (scd >= 1 && scd < 2.9) {
+                        //yellow
+                        echb.diffuseColor = givenColor.color2;
+                        return
+                    }
+                    else if (scd < 1) {
+                        //red
+                        echb.diffuseColor = givenColor.color3
+                        return;
+                    }
+                    else {
+                        echb.diffuseColor = new BABYLON.Color3(1, 1, 1)
+                    }
                 }
-                else if (scd >= 1 && scd < 2.9) {
-                    //yellow
-                    echb.diffuseColor = givenColor.color2;
-                    return
-                }
-                else if (scd < 1) {
-                    //red
-                    echb.diffuseColor = givenColor.color3
-                    return;
-                }
-                else {
-                    echb.diffuseColor = new BABYLON.Color3(1, 1, 1)
-                }
+
+
             }
-
-
         }
-    }
-    else if(putted == "Classic"){
-        //I forgot what classic is again...
-    }
-    else if(putted == "Fill"){
-        //for fill, fill up the circle and change its color
-  const t = Math.max(0, Math.min(1, (val/4)));
+        else if (putted == "Classic") {
+            //I forgot what classic is again...
+        }
+        else if (putted == "Fill") {
+            //for fill, fill up the circle and change its color
+            const t = Math.max(0, Math.min(1, (val / 4)));
 
-  // Hue in degrees: 120 = Green, 60 = Yellow, 0 = Red
-  const hue = (1 - t) * 120;
-  const saturation = 1.0;
-  const value = 1.0;
+            // Hue in degrees: 120 = Green, 60 = Yellow, 0 = Red
+            const hue = (1 - t) * 120;
+            const saturation = 1.0;
+            const value = 1.0;
 
-  alpha = 0.9;
+            alpha = 0.9;
 
-  // Convert HSV to Color3, then attach alpha for Color4
-  const rgb = BABYLON.Color3.FromHSV(hue, saturation, value);
-  scene.getMaterialByName('fillMat').setColor4('fillColor', new BABYLON.Color4(rgb.r, rgb.g, rgb.b, alpha));
-    }
+            // Convert HSV to Color3, then attach alpha for Color4
+            const rgb = BABYLON.Color3.FromHSV(hue, saturation, value);
+            scene.getMaterialByName('fillMat').setColor4('fillColor', new BABYLON.Color4(rgb.r, rgb.g, rgb.b, alpha));
+        }
     }
 
     function genclouds() {
@@ -594,1271 +597,1283 @@ if(putted == 'Boxes'){
 
         console.log(checkerx)
 
-    if (checkerx.indexOf("start") == -1 || checkerx.indexOf("end") == -1 || checkerx.indexOf("course") == -1) {
-        //IF YOU DIDN'T LABEL A START OR A END FOR THE GOLF COURSE
-        let ydw = showToast('No GAME... your import does not contain a start,end, or a course', 1, 5000, function () {
-            ydw.innerHTML = '<a href="info.html">Wanna learn to make a basic course</a>', 1, 5000
-        });
-        ydw.style.right = "auto";
-        ydw.style.left = "10px";
-        console.error("No GAME : your game has no start or finish marked, watch BASIC GOLF course modeling on <a src='https://'>https</a>");
-        return;
-    }
-    else {
-        ge("play").disabled = false;
-        ge("pauseb").disabled = false;
-        ge("captureb").disabled = false;
-
-        let bbx;
-        let bby;
-        let bbz;
-
-        if (scene.getNodeByName("course").getChildMeshes().length == 0) {
-            bbx = gM("course").getBoundingInfo().boundingBox.maximumWorld.x;
-            bby = gM("course").getBoundingInfo().boundingBox.maximumWorld.y;
-            bbz = gM("course").getBoundingInfo().boundingBox.maximumWorld.z;
+        if (checkerx.indexOf("start") == -1 || checkerx.indexOf("end") == -1 || checkerx.indexOf("course") == -1) {
+            //IF YOU DIDN'T LABEL A START OR A END FOR THE GOLF COURSE
+            let ydw = showToast('No GAME... your import does not contain a start,end, or a course', 1, 5000, function () {
+                ydw.innerHTML = '<a href="info.html">Wanna learn to make a basic course</a>', 1, 5000
+            });
+            ydw.style.right = "auto";
+            ydw.style.left = "10px";
+            console.error("No GAME : your game has no start or finish marked, watch BASIC GOLF course modeling on <a src='https://'>https</a>");
+            return;
         }
         else {
-            bbx = gM("course").getBoundingInfo().boundingBox.maximumWorld.x;
-            bby = gM("course").getBoundingInfo().boundingBox.maximumWorld.y;
-            bbz = gM("course").getBoundingInfo().boundingBox.maximumWorld.z;
-        }
-
-
-        xyz = 0;
-        let bbxz;
-        if (bbx > bbz) {
-            bbxz = bbx + (gM("course").scaling.x * 0)
-        }
-        else {
-            bbxz = bbz + (gM("course").scaling.z * 0)
-        }
-
-        //THE WATER IS RIGHT BELOW THE COURSE, ONCE THE BALL HITS THE MESH IT WILL RESET THE BALL... while the helper ground will show the shadow. this setup will increase performance
-        wateragg = new BABYLON.PhysicsAggregate(water, BABYLON.PhysicsShapeType.BOX, { restitution: 0, friction: 15, mass: 0 }, scene);
-
-        const { min } = gM('course').getHierarchyBoundingVectors(true);
-        //rootNode.position.y -= min.y;
-
-
-        wateragg.body.setPrestepType(BABYLON.PhysicsPrestepType.TELEPORT);
-        water.position.y = min.y
-        gM('grassHolder').position.y = min.y
-        helper.ground.position.y = min.y
-
-        //camera.radius = bbxz;
-        camera.lowerBetaLimit = 0.1;
-        camera.upperBetaLimit = Math.PI / 3;
-
-        snapcam.radius = bbxz;
-        snapcam.lowerRadiusLimit = bbxz - (bbxz * 0.25);
-        snapcam.upperRadiusLimit = bbxz + (bbxz * 0.25);
-
-        if (gM('ball') == null) {
-            switch (gshape) {
-                case null:
-                    ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: startbbx, subdivisions: 4, flat: true }, scene);
-                    new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
-                    break;
-                case "Box":
-                    ball = BABYLON.MeshBuilder.CreateBox("ball", { size: (startbbx * 2) }, scene);
-                    new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.BOX, phs, scene);
-                    break;
-                case "Cylinder":
-                    ball = BABYLON.MeshBuilder.CreateCylinder("ball", { diameter: (startbbx * 2), tessalation: 3, height: (startbbx * 0.2) }, scene);
-                    new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.CYLINDER, phs, scene);
-                    break;
-                case "Sphere":
-                    ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: (startbbx), subdivisions: 1, flat: true }, scene);
-                    new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
-                    break;
-            }
-
-            let trail = new BABYLON.TrailMesh('trail', ball, scene, startbbx, 20, true);
-
-            let trailM = new BABYLON.StandardMaterial('trailm', scene);
-            trailM.diffuseColor = new BABYLON.Color3(0.8, 0.7, 0.7); //A PERFECT GRAY!
-            trailM.alpha = 0.08; //SWEET IN THE MIDDLE
-
-            ball.enableEdgesRendering(0.99);
-            ball.edgesColor = new BABYLON.Color4(0.2, 0.2, 0.2, 0.5);
-            ball.edgesWidth = 0.7;
-
-            ball.material = ballmat;
-            trail.material = trailM;
-            ball.checkCollisions = true;
-
-            ball.isPickable = false;
-            shadowGenerator.addShadowCaster(ball);
-
-            camera.lockedTarget = ball
-        }
-        else {
-            //get unique id and dispose appropriate meshes
-            await fullreset();
-            importedmeshes = [];
-        }
-        //scene.debugLayer.show();
-
-        gM("start").isVisible = false;
-        gM("end").isVisible = true;
-
-
-        startloc = (gM("start").getAbsolutePosition());
-
-        for (let ms = 0; ms < task.loadedMeshes.length; ms++) {
-            setTimeout(function () {
-                //WILL DEFINATELY ATTEND TO THIS LATER!
-                let m = task.loadedMeshes[ms];
-                let mname = m.name.toLowerCase();
-                importedmeshes.push(m.uniqueId)
-
-                //ALL EXPLOSIVES WILL BE VISIBLE, and They give out a radial explosion
-                //The variable are as follows: radius(0-9), strength(0-9) and Countdown(0-9) eg explosive34 ... the origin equals the position of the explosive itself
-                //This will also include some normal variables... not realy important
-                if (mname.indexOf("explosive") > -1) {
-                    {
-                        //EXPLOSIVES with countdown
-                        let iom = mname.indexOf("explosive");
-                        let explosivex = m;
-                        let origin = explosivex.position;
-                        let radius = 2;
-                        let strength = 3;
-                        let cdx = 0;
-                        if (mname.length > iom + 9) radius = Number(mname.slice(iom + 9, iom + 10));
-                        if (mname.length > iom + 10) strength = Number(mname.slice(iom + 10, iom + 11)) * 0.1;
-                        if (mname.length > iom + 11) cdx = Number(mname.slice(iom + 11, iom + 12)) * 0.1;
-
-
-                        const expag = new BABYLON.PhysicsAggregate(explosivex, BABYLON.PhysicsShapeType.MESH, { mass: 1, restitution: 0, friction: 0 }, scene);
-                        expag.setCollisionCallbackEnabled(true);
-                        (m.physicsBody.getCollisionObservable).add(function (collision) {
-                            //if it collided against ball, it will explode
-                            if (collision.collidedAgainst.transformNode.name == 'ball') { explode(origin, strength, radius, cdx) }
-                        })
-                    }
-                }
-                else if (mname.indexOf("glass") > -1) {
-                    //The imported GLASS will be replaced by SPS or PCS with its corresponding shape - this one might be hard
-                }
-
-                else if (mname.indexOf("bouncer") > -1) {
-                    {
-                        let iom = mname.indexOf("bouncer");
-                        let bouncerx = m;
-                        let restitution = 3;
-                        if (mname.length > iom + 7) restitution = Number(mname.slice(iom + 7, iom + 8)) * 0.1;
-                        new BABYLON.PhysicsAggregate(bouncerx, BABYLON.PhysicsShapeType.MESH, { mass: 1, restitution: restitution, friction: 0 }, scene)
-                    }
-                }
-
-                else if (mname.indexOf("custom") > -1) {
-                    {
-                        let iom = mname.indexOf("custom");
-                        //Will be executed in the order of MASS, RESTITUTION, FRICTION --- MASS is required
-                        let mass = Number(mname.slice(iom + 6, iom + 7)) * 0.1;
-                        let restitution = 0;
-                        let friction = 0.5;
-                        if (mname.length > iom + 7) restitution = Number(mname.slice(iom + 7, iom + 8)) * 0.1
-                        if (mname.length > iom + 8) friction = Number(mname.slice(iom + 8, iom + 9)) * 0.1
-                        new BABYLON.PhysicsAggregate(bouncerx, BABYLON.PhysicsShapeType.CONVEXHULL, { mass: mass, restitution: restitution, friction: friction }, scene)
-                    }
-                }
-                else if (mname.indexOf("start") > -1) {
-                    {
-                        ball.physicsBody.disablePreStep = false;
-                        //Starting point
-                        let startpoint = m.position;
-
-
-                        sessionStorage.setItem('checkpoint', JSON.stringify(rvec(startloc)));
-                        ball.position = startloc;
-
-                        m.dispose();
-                    }
-                }
-                else if (mname.indexOf("end") > -1) {
-                    {
-                        //Sets a new finish point
-                        finishPoint = m;
-                        m.material.alpha = 0;
-                        m.isVisible = false;
-                        m.visibility = 0
-                    }
-                }
-                else if (mname == "water") {
-                    let water = m;
-                }
-                else if (mname.indexOf("course") > -1) {
-                    {
-                        let iom = mname.indexOf("course");
-                        let coursex = m;
-
-                        let restitution = 0;
-                        let friction = 400;
-                        coursex.isPickable = false;
-                        if (mname.length > iom + 7) restitution = Number(mname.slice(iom + 7, iom + 8)) * 0.1;
-                        if (mname.length > iom + 8) friction = Number(mname.slice(iom + 8, iom + 9)) * 0.1;
-                        let basephy = { restitution: restitution, friction: friction };
-
-                        if (m.getChildMeshes().length == 0) {
-                            //HE HAS NO CHILD... CHILDLESS.... Cant make a good joke out of this
-
-                            //const baseShape = new BABYLON.PhysicsBody(coursex, BABYLON.PhysicsMotionType.DYNAMIC, false, scene);
-                            //baseShape.setMassProperties({ mass: 0 });
-                            //baseShape.material = basephy;
-
-                            const aggrecou = new BABYLON.PhysicsAggregate(coursex, BABYLON.PhysicsShapeType.MESH, basephy, scene);
-                            BABYLON.Tags.AddTagsTo(coursex, 'courseCHILD');
-
-                            if (coursex.material.name == '__GLTFLoader._default' || scene.getMaterialByName("__GLTFLoader._default")) {
-                                let newdefault = new BABYLON.StandardMaterial("newdefault", scene);
-
-                                newdefault.specularColor = new BABYLON.Color3(.3, .3, .3);
-                                newdefault.specularPower = 1;
-                                newdefault.ambientColor = new BABYLON.Color3(.1, .1, .1);
-                                newdefault.diffuseColor = new BABYLON.Color3(.9, .9, .9);
-                                //coursex.material = newdefault;
-
-                                shadowGenerator.forceBackFacesOnly = true;
-
-                                shadowGenerator.addShadowCaster(coursex);
-                                coursex.receiveShadows = true;
-                            }
-                            else {/*load normal material*/ }
-
-                        }
-                        else {
-                            //if it does have child meshes inside it
-                            const parentNode = coursex;
-
-                            const parentBody = new BABYLON.PhysicsBody(
-                                parentNode,
-                                BABYLON.PhysicsMotionType.DYNAMIC,
-                                false,
-                                scene
-                            );
-
-                            const containerShape = new BABYLON.PhysicsShapeContainer(scene);
-
-                            parentNode.getChildMeshes().forEach((childMesh) => {
-                                if (childMesh.getTotalVertices() > 0) {
-                                    const childShape = new BABYLON.PhysicsShapeConvexHull(childMesh, scene);
-                                    containerShape.addChildFromParent(parentNode, childShape, childMesh);
-                                    shadowGenerator.addShadowCaster(childMesh);
-                                    childMesh.receiveShadows = true;
-                                    BABYLON.Tags.AddTagsTo(childMesh, 'courseCHILD')
-                                }
-                            });
-
-                            //Assigning the compound shape and mass to the parent body
-                            parentBody.shape = containerShape;
-                            parentBody.shape.material = basephy;
-                            parentBody.setMassProperties({ mass: 0 });
-                        }
-
-
-
-                        ball.physicsBody.disablePreStep = true;
-                        ball.physicsBody.setLinearVelocity(new BABYLON.Vector3(0, 0, 0));
-
-                        //CHECK IF BALL COLLIDES WITH PHYSICAL MATERIAL TO PLAY SOUND
-                        ball.physicsBody.setCollisionCallbackEnabled(true);
-                        ball.physicsBody.getCollisionObservable().add(function (collision) {
-                            //if it collided against the course itself
-                            if ((collision.collidedAgainst.transformNode.name).indexOf('course') > -1) {
-                                let ioxd = BABYLON.Vector3.Distance(ball.physicsBody.getLinearVelocity(), BABYLON.Vector3.Zero());
-                                //USE THE IMPULSE TO CALCULATE HOW LOUD THE SOUND WILL BE.
-                                //max v is 1;
-                                if (ioxd > 5) {
-                                    //ballhit.setVolume(1*baseVOL);
-                                    //ballhit.play();
-                                }
-                                else {
-                                    //ballhit.setVolume((ioxd*5*baseVOL));
-                                    //identifier... function for alerting the user of the ball hit... some sort of assurance when sound is disabled.
-                                }
-                            }
-
-                        });
-
-                    }
-                }
-                else if (mname.indexOf("kicks") > -1) {
-                    sessionStorage.setItem('kicks', mname.slice(5));
-                    ge('infoblock').innerHTML = '';
-
-                    //ADDS ALL THE KICKS INDICATORS
-                    const knum = parseInt(mname.slice(5));
-                    for (let opx = 0; opx < knum; opx++) {
-                        let dud = document.createElement('button');
-                        dud.className = 'buttons duds';
-                        ge('infoblock').appendChild(dud);
-                    }
-                    checkkicks();
-                    m.dispose()
-                }
-                else if (mname == "deco") {
-                    //DECO
-                    //WILL BE USED LATER
-
-                }
-                else if (mname == "background") {
-                    {
-                        let mybackground = String(mname.slice(10));
-                        if (mybackground.startsWith('#') == false) { mybackground = "#" + mybackground }
-                        scene.clearColor = BABYLON.Color3.FromHexString(mybackground);
-                        m.dispose();
-                    }
-                }
-
-                if (m.isVisible == true) { }
-                let game_mat = scene.getMaterialByName("__GLTFLoader._default");
-                game_mat.emissiveColor = new BABYLON.Color3(.9, 0.45, 0.45);
-                game_mat.metallic = 0.02;
-                game_mat.roughness = 0.9;
-                game_mat.alpha = 1;
-
-                m.position = m.position;
-                m.enableEdgesRendering(0.007);
-                m.edgesColor = new BABYLON.Color4(0.2, 0.2, 0.2, 0.5);
-                m.edgesWidth = 1;
-
-                if (ms == (task.loadedMeshes.length - 1) && failsafe == 1) {
-                    //this is the last mesh or node in the loaded task..
-                    scene.physicsEnabled = true;
-                    failsafe = 0;
-                }
-                if (ms == (task.loadedMeshes.length - 1)) finishedsetup()
-
-            }, 10);
-        }
-    }
-
-
-
-    ge('resetball').onclick = function () {
-        let resetpos = JSON.parse(sessionStorage.getItem('checkpoint'));
-        let bal = gM('ball');
-        bal.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
-        bal.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
-
-        bal.position.x = resetpos.x;
-        bal.position.y = resetpos.y;
-        bal.position.z = resetpos.z;
-        showToast('Ball reset', 1, 3000)
-    }
-    ge('fullscreen').onclick = function () {
-        engine.switchFullscreen(true)
-        showToast('fullscreen-ed', 1, 2000);
-    }
-
-    var pullmat = new BABYLON.StandardMaterial("null", scene);
-    pullmat.alpha = 0;
-
-    var inmat = new BABYLON.StandardMaterial("nullx", scene);
-    inmat.diffuseColor = new BABYLON.Color3(0.8, 0.1, 0.2);
-
-    var blmat = new BABYLON.StandardMaterial("nullx", scene);
-    blmat.diffuseColor = new BABYLON.Color3(0.8, 0.1, 0.2);
-    blmat.alpha = 0;
-
-    var position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 8, radius: startbbx * 5 }, scene);
-    //position_disk.rotation.x = Math.PI/2;
-    position_disk.enableEdgesRendering();
-    position_disk.edgesWidth = 2 / startbbx;
-    position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
-    //position_disk.isVisible=false;
-    //position_disk.material = shadowmat;
-
-    var pulling_disk = BABYLON.MeshBuilder.CreateDisc('holder', { tessellation: 8, radius: 100 }, scene);
-    pulling_disk.material = pullmat;
-    pulling_disk.rotation.x = Math.PI / 2;
-    pulling_disk.position.z = -0.1;
-    pulling_disk.position = ball.position;
-    position_disk.parent = pulling_disk;
-    pulling_disk.material = blmat;
-
-
-// 4. Enable needAlphaBlending for alpha support
-const fillMat = new BABYLON.ShaderMaterial("fillMat", scene, "cupFill", {
-  attributes: ["position", "uv"],
-  uniforms: ["worldViewProjection", "fill", "time", "fillColor", "bgColor"],
-  needAlphaBlending: true,
-});
-
-// 5. Set Color4 values (R, G, B, A)
-fillMat.setColor4("fillColor", new BABYLON.Color4(0.15, 0.65, 0.95, 0.9));  // Semi-transparent blue
-fillMat.setColor4("bgColor", new BABYLON.Color4(0.15, 0.15, 0.18, 0.2));    // Faint glass backing (use alpha 0.0 for invisible)
-fillMat.setFloat("fill", 0.0);
-position_disk.material = fillMat;
-
-    if (putted == "Shadow") {
-        shadower.parent = pulling_disk;
-        shadower.material = pullmat;
-    }
-
-    function call4thaputt(action) {
-        //check for selected puth type and assign the appropriate playing stuffs
-        switch (ls.getItem('puttz')) {
-            case "Classic": {
-                for (var x = 0; x < 5; x++) {
-                    var putt = BABYLON.MeshBuilder.CreateBox("putt" + x.toString(), { size: 0.07, flat: true, updatable: false }, scene);
-                    putt.material = matt;
-                    putt.isVisible = false;
-                    putt.isPickable = false;
-                    putt.parent = spect;
-                    putt.scaling.x = 1.7;
-                    putt.scaling.z = 1.7;
-                    putt.scaling.y = 0.9;
-                }
-            };
-            case "Boxes": {
-                for (var x = 0; x < 5; x++) {
-                    var putt = BABYLON.MeshBuilder.CreateBox("putt" + x.toString(), { size: 0.07, flat: true, updatable: false }, scene);
-                    putt.material = matt;
-                    putt.isVisible = false;
-                    putt.isPickable = false;
-                    putt.parent = spect;
-                    putt.scaling.x = 1.7;
-                    putt.scaling.z = 1.7;
-                    putt.scaling.y = 0.9;
-                }
-            };
-            case "Simple": {
-                //THIS WILL HAVE MORE COLOR VARIANTS THAN OTHERS. green-yellow-orange--redish orange-red
-
-            };
-                break;
-        }
-    }
-
-    var inpointer = BABYLON.MeshBuilder.CreateBox("inpointer", { size: 0.13 }, scene);
-    inpointer.parent = pulling_disk;
-    inpointer.isPickable = false;
-    inpointer.material = inmat;
-    inpointer.isVisible = false;
-
-    var spect = BABYLON.MeshBuilder.CreateBox("boxx", { size: 0.1 }, scene);
-    spect.material = pullmat;
-    spect.isPickable = false;
-    spect.position = ball.position;
-
-    if (em == "false") {
-        for (var x = 0; x < 5; x++) {
-            var putt = BABYLON.MeshBuilder.CreateBox("putt" + x.toString(), { size: 0.07, flat: true, updatable: false }, scene);
-            putt.material = matt;
-            putt.isVisible = false;
-            putt.isPickable = false;
-            putt.parent = spect;
-            putt.scaling.x = 1.7;
-            putt.scaling.z = 1.7;
-            putt.scaling.y = 0.9;
-        }
-    }
-    else {
-
-    }
-
-    var actt=false;
-    let pauses = [];
-    let pausetime;
-
-    {
-        if (stoppedx == 1 && Parse.User.current()) {
-
-            const games = Parse.Object.extend('games');
-            //start the time immediately
-            const current_game = new games();
-
-            current_game.set("uniqueC", random_name);
-            current_game.set("won", false);
-            current_game.set("pauses", pauses);
-            current_game.save()
-        }
-        else if (stoppedx && !Parse.User.current()) {
-            ls.setItem("Time", Date.now());
-        }
-    }
-
-
-    for (let y = 0; y < pauses.length; y++) {
-        pausetime += pauses[y];
-    }
-
-
-
-
-
-    ball.physicsBody.setLinearVelocity(new BABYLON.Vector3(0, 0, 0));
-    ball.physicsBody.linearDamping = 15;
-    ball.physicsBody.angularDamping = 15;
-
-
-
-
-
-    /*BABYLON.Tools.CreateScreenshot(engine, camera, {width:1920, height:1080}, function(img){
-        console.log('screeenshot created');
-
-    }, 'image/png', true);*/
-
-
-
-    {
-        if (ls.getItem('sound') == "false") {
-            //audioEngine.volume = 0
-        }
-        else {
-            //audioEngine.volume = 1
-        }
-    }
-
-
-
-    /****** SPECIAL SECTION ******/
-    scene.onBeforeRenderObservable.add(() => {
-        if (failsafe == 1) return
-        else if (failsafe == 0 && scene.physicsEnabled == false) scene.physicsEnabled = true;
-
-        let bv = ball.physicsBody.getLinearVelocity();
-        let t_v = BABYLON.Vector3.Distance(bv, BABYLON.Vector3.Zero());
-
-        let getkicks = parseInt(sessionStorage.getItem('kicks'));
-        if (kicked != 0 && getkicks == 0 && ball.intersectsPoint(gM("end").position, true) == false && t_v < 0.05 && xyz == 0) {
-            //USER LOST
-            //ge("loseimage").style.display = "block";
-            ge('losewinin').innerHTML = "YOU LOSE";
-            ge('losewinin').style.color = "var(--pink)";
-            camera.useAutoRotationBehavior = true;
-
-            showToast('YOU LOST, BRO!', 2, 5000);
-            ge("won").style.display = "flex";
-            //Calculate finish time
-            const stt = parseInt(sessionStorage.getItem('start time'));
-            const endtime = ((Date.now() - stt) / 1000).toFixed(2);
-
-
-            ge('wintime').innerHTML = 'Time : ' + endtime + 's';
-            xyz = 1
-
-            //Save to SERVER if user is logged in!
-            if (Parse.User.current()) {
-                const levels = Parse.Object.extend("record");
-                const lve = new levels();
-                lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'lost' }).then((levels) => {
-                    console.log('saved info');
-                },
-                    (error) => {
-                        console.log(error)
-                    }
-                );
-            }
-
-        }
-
-        else if (ball.intersectsPoint(gM("end").position, true) == true && xyz == 0) {
-            showToast('WINNNNNNNN!', 2, 5000);
-            //USER WIN
-            //Calculate finish time
-            const stt = parseInt(sessionStorage.getItem('start time'));
-            const endtime = ((Date.now() - stt) / 1000).toFixed(2);
-
-            //ge("won").style.display = "block";
-            //ge("winimage").style.display = "block";
-            ge('losewinin').innerHTML = "YOU WIN";
-            ge('losewinin').style.color = "var(-green)";
-            camera.useAutoRotationBehavior = true;
-
-
-            ge('wintime').innerHTML = 'Time :- ' + endtime + ' seconds';
-
-            //GET AND SET DATA FOR WIN ON SERVER SIDE AND CLIENT SIDE
-            /*let dB = JSON.parse(ls.getItem('dB'));
-            if (dB.levels.findIndex(d => d.link == courseloc) == -1) { dB.levels.push({ link: courseloc, score: stoppedx, finishTime: finishTime }) }
-            else {
-                dB.levels.find(d => d.link == courseloc) = { link: courseloc, score: stoppedx, finishTime: finishTime }
-            }
-            ls.setItem('dB', JSON.stringify(dB));*/
-            xyz = 1;
-
-            //ask if user wants to replay or go to menu to load a new course
-
-
-            //Save to SERVER if user is logged in!
-            if (Parse.User.current()) {
-                const levels = Parse.Object.extend("record");
-                const lve = new levels();
-                lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'won' }).then((levels) => {
-                    console.log('saved info');
-                },
-                    (error) => {
-                        console.log(error)
-                    }
-                );
-            }
-        }
-        else {
-            //NO WIN YET                                            
-
-
-            //let this calc the difference in position of the ball.
-            let lastpos = JSON.parse(sessionStorage.getItem('checkpoint'));
-            const taggedMeshes = gT('courseCHILD');
-            const hitAny = taggedMeshes.some((target) => ball.intersectsMesh(target, true));
-
-           // if(unq1 == null||unq1 == undefined){}
-            //else{if(scene.getMeshByUniqueId(unq1).isDisposed() == false)scene.getMeshByUniqueId(unq1).dispose()}
-
-            if (ball.intersectsMesh(water, true) && kicked != 0) {
-                //dispose the ball first... or rather make it invisible
-                ball.isVisible = false;
-                //then play weirdish animation for it
-                const depos = ball.position;
-                deconstruct();
-                //THE BALL WILL BE PUT IN THE PREVIOUS POSITION
-                setTimeout(
-                    function () {
-                        ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
-                        ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
-
-                        ball.position.x = lastpos.x;
-                        ball.position.y = lastpos.y;
-                        ball.position.z = lastpos.z;
-                        ball.isVisible = true;
-                        
-                        showToast("Ball Revived", 2, 2000);
-                        //PLAY minus 1 kinda sound
-
-                    }, 1000
-                )
-            }
-            else if (t_v < 0.05 && hitAny&&actt==false) {
-                //ALLOW DRAG FUNCTION...
-                stoppedx = true;
-
-                scene.getPhysicsEngine().setSubTimeStep(1000 / 120);
-                //verify uniqueID, Prevent duplication
-
-                if (putted == "Classic") {
-
-                    if(pulling_disk.isEnabled() == false){pulling_disk.isEnabled(true); position_disk.isVisible = true}
-                    gM('inpointer').isVisible = true;
-                    position_disk.scaling.setAll(1);
-                    inmat.alpha = 1;
-
-
-                    //removed code here
-                    for (var pn = 0; pn < 5; pn++) {
-                        gM("putt" + pn.toString()).isVisible = true;
-                    }
-                }
-                else if(putted== "Boxes"){
-                    if(pulling_disk.isEnabled() == false) pulling_disk.isEnabled(true);
-
-                    for (var pn = 0; pn < 5; pn++) {
-                        gM("putt" + pn.toString()).isVisible = true;
-                    }
-                }
-                else if(putted == 'Fill'){
-                    //all reset to base self
-                    if(pulling_disk.isEnabled() == false){pulling_disk.isEnabled(true); position_disk.isVisible = true}
-                    fillMat.setFloat("fill", 0.0);
-                }
-
-            }
-            else if (t_v > 0.1) {
-                stoppedx = false;
-                (camera.radius) + t_v;
-
-                pulling_disk.isEnabled(false);
-                position_disk.isVisible = false;
-                gM('inpointer').isVisible = false;
-                
-                if(putted == 'Classic' || putted == 'Boxes'){
-                for (var pn = 0; pn < 5; pn++) {
-                    gM("putt" + pn.toString()).isVisible = false;
-                }}
-                //console.log('is movin'+t_v);
-            }
-
-            if (t_v < 5 && t_v > 0.1) {
-                //slows the ball more when it is slow
-                const anlv = ball.physicsBody.getAngularVelocity();
-                ball.physicsBody.setAngularVelocity(anlv.scale(0.92));
-            }
-        }
-
-        pulling_disk.position = ball.position.add(new BABYLON.Vector3(0, -0.1, 0));
-        spect.position = ball.position;
-        if (putted == "Shadow") {
-            shadower.position.y = ball.position.y;
-        }
-        castRay();
-
-        //check if the putt was chamged on the menu or the pause
-
-    });
-
-    function changedputt(){
-        if(putted == 'Classic'){
-            //the boxes and the stuffs here
-             position_disk.isVisible = true;
-             for (var pn = 0; pn < 5; pn++) {
-                    gM("putt" + pn.toString()).isVisible = true;
-            }
-             fillMat.setFloat("fill", 0.0);
-        }
-        else if(putted == 'Boxes'){
-            position_disk.isVisible = false;
-            for (var pn = 0; pn < 5; pn++) {
-                    gM("putt" + pn.toString()).isVisible = true;
-            }
-        }
-        else if(putted == 'Fill'){
-            position_disk.isVisible = true;
-            for (var pn = 0; pn < 5; pn++) {
-                    gM("putt" + pn.toString()).isVisible = false;
-            }
-        }
-    }
-    //NORMALIZE PICKER POSITION.
-    function mousemovef() {
-        var pickResult = scene.pick(scene.pointerX, scene.pointerY);
-        var distance = BABYLON.Vector3.Distance(pickResult.pickedPoint, pulling_disk.position);
-
-        var diffX = pickResult.pickedPoint.x - pulling_disk.position.x;
-        var diffY = pickResult.pickedPoint.z - pulling_disk.position.z;
-
-        pulling_disk.rotation.y = Math.atan2(diffX, diffY);
-        spect.rotation.y = Math.atan2(diffX, diffY);
-        tension(distance, gM("putt4").position.z);
-
-        if (pickResult.hit) {
-            if (distance <= 4) {
-
-                if (putted == "Classic") {
-                    position_disk.isVisible = true;
-                    //THIS WHOLE SECTION NEEDS A REVAMP
-
-                    position_disk.rotation.z = Math.PI / 2;
-                    position_disk.scaling.setAll(distance * 0.95);
-
-                    for (var pn = 0; pn < 5; pn++) {//DIFFERENCE IS JUST 1... THIS SHOULD BE SIMPLE TO USE
-                        gM("putt" + pn.toString()).isVisible = true;
-                        gM("putt" + pn.toString()).position.z = distance * (0.18 * (pn + 1));
-                    }
-                    if(position_disk.isVisible == false && spect.isVisible == false){position_disk.isVisible = true; spect.isVisible = true}
-                    //This can be used for the pull instead of spect mesh
-                }
-                else if (putted == "Boxes") {
-                    if(spect.isVisible == false){position_disk.isVisible = false; spect.isVisible = true}
-                    for (var pn = 0; pn < 5; pn++) {
-                        gM("putt" + pn.toString()).isVisible = true;
-                        gM("putt" + pn.toString()).position.z = distance * (0.18 * (pn + 1));
-                        //IF PN = 0; 0+1=1; X0.18=0.18//MAX IS 3.6(z).  EACH MUST HAVE SAME MAX AS THE FURTHEST
-                    }
-                }
-                else if(putted == 'Fill'){
-                    //d
-                    if(position_disk.isVisible == true && spect.isVisible == true){position_disk.isVisible = false; spect.isVisible = false}
-                    fillMat.setFloat("fill", (distance/4))
-                }
-                else {
-                    shadower.position.z = distance * 0.8;
-                    shadower.scaling.scaleInPlace(1 + (distance * 0.5))
-                }
-                const pullpos = gM("putt4").position.z
-
-                //sessionStorage.setItem('pull', pullpos);
-                //console.log(pickResult.pickedPoint);    
+            ge("play").disabled = false;
+            ge("pauseb").disabled = false;
+            ge("captureb").disabled = false;
+
+            let bbx;
+            let bby;
+            let bbz;
+
+            if (scene.getNodeByName("course").getChildMeshes().length == 0) {
+                bbx = gM("course").getBoundingInfo().boundingBox.maximumWorld.x;
+                bby = gM("course").getBoundingInfo().boundingBox.maximumWorld.y;
+                bbz = gM("course").getBoundingInfo().boundingBox.maximumWorld.z;
             }
             else {
-                //strr = new BABYLON.Vector3().divide(new BABYLON.Vector3(2,2,2)).negate();
+                bbx = gM("course").getBoundingInfo().boundingBox.maximumWorld.x;
+                bby = gM("course").getBoundingInfo().boundingBox.maximumWorld.y;
+                bbz = gM("course").getBoundingInfo().boundingBox.maximumWorld.z;
             }
-            //ball.position.normalize();
-            pickResult.pickedPoint.subtract(ball.position);
-            inpointer.setAbsolutePosition(pickResult.pickedPoint);
-            //inpointer.position.y=distance;
-            //all i have to do is set a limit
-            let xtrr = inpointer.getAbsolutePosition();
-            let pull = pickResult.pickedPoint.subtract(ball.position);
 
-            strr = BABYLON.Vector3.Clamp(ball.position.subtract(xtrr).multiply(new BABYLON.Vector3(1, 0, 1)), 0.01, 4);
-            inmat.alpha = 1;
-        }
-    }
 
-    scene.onPointerDown = function () {
-        if (scene.pick(scene.pointerX, scene.pointerY).hit == true) {
-            if (BABYLON.Vector3.Distance(scene.pick(scene.pointerX, scene.pointerY).pickedPoint, ball.position) < 1) {
-                actt = true;
+            xyz = 0;
+            let bbxz;
+            if (bbx > bbz) {
+                bbxz = bbx + (gM("course").scaling.x * 0)
             }
-        }
-    }
-    scene.onPointerUp = upolo;
+            else {
+                bbxz = bbz + (gM("course").scaling.z * 0)
+            }
 
-    function upolo(t_v) {
+            //THE WATER IS RIGHT BELOW THE COURSE, ONCE THE BALL HITS THE MESH IT WILL RESET THE BALL... while the helper ground will show the shadow. this setup will increase performance
+            wateragg = new BABYLON.PhysicsAggregate(water, BABYLON.PhysicsShapeType.BOX, { restitution: 0, friction: 15, mass: 0 }, scene);
 
-        actt = false;
-        var thx = scene.pick(scene.pointerX, scene.pointerY);
-        var thxc = thx.hit;
+            const { min } = gM('course').getHierarchyBoundingVectors(true);
+            //rootNode.position.y -= min.y;
 
-        //stoppedx++;
-        camera.attachControl(canvas, true);
-        if (gM("putt4").position.z > 0.5) {
-            //set as new checkpoint as well :)
-            let newpos = rvec(ball.position);
-            sessionStorage.setItem('checkpoint', JSON.stringify(newpos));
-            if (strr > 3.5) { scene.getPhysicsEngine().setSubTimeStep(1000 / 60) }
-            //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
-            ball.physicsBody.applyImpulse(strr, ball.getAbsolutePosition());
-            //position_disk.dispose();
-            position_disk.isVisible = false;
 
-            gM("inpointer").position = new BABYLON.Vector3(0, 0, 0);
-            //playsound('puckhit');
-            kicked++;
-            sessionStorage.setItem('kicks', parseInt(sessionStorage.getItem('kicks')) - 1);
-            //now we remove one indicator
-            ge('infoblock').childNodes[0].remove();
-            document.getElementById('kicked').innerHTML = 'played ' + kicked + ' times';
-            checkkicks()
-        }
-        else {
-            //PULL THRESHOLD IS NOT REACHED
-            if (thxc == true) {
-                //call4thaputt();
-                if (t_v) {
-                    //make a pulling disk
+            wateragg.body.setPrestepType(BABYLON.PhysicsPrestepType.TELEPORT);
+            water.position.y = min.y
+            gM('grassHolder').position.y = min.y
+            helper.ground.position.y = min.y
 
+            //camera.radius = bbxz;
+            camera.lowerBetaLimit = 0.1;
+            camera.upperBetaLimit = Math.PI / 3;
+
+            snapcam.radius = bbxz;
+            snapcam.lowerRadiusLimit = bbxz - (bbxz * 0.25);
+            snapcam.upperRadiusLimit = bbxz + (bbxz * 0.25);
+
+            if (gM('ball') == null) {
+                switch (gshape) {
+                    case null:
+                        ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: startbbx, subdivisions: 4, flat: true }, scene);
+                        new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
+                        break;
+                    case "Box":
+                        ball = BABYLON.MeshBuilder.CreateBox("ball", { size: (startbbx * 2) }, scene);
+                        new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.BOX, phs, scene);
+                        break;
+                    case "Cylinder":
+                        ball = BABYLON.MeshBuilder.CreateCylinder("ball", { diameter: (startbbx * 2), tessalation: 3, height: (startbbx * 0.2) }, scene);
+                        new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.CYLINDER, phs, scene);
+                        break;
+                    case "Sphere":
+                        ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: (startbbx), subdivisions: 1, flat: true }, scene);
+                        new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
+                        break;
                 }
-                inmat.alpha = 0;
-                //removed code here
+
+                let trail = new BABYLON.TrailMesh('trail', ball, scene, startbbx, 20, true);
+
+
+                let trailM = new BABYLON.StandardMaterial('trailm', scene);
+                trailM.diffuseColor = new BABYLON.Color3(0.8, 0.7, 0.7); //A PERFECT GRAY!
+                trailM.alpha = 0.08; //SWEET IN THE MIDDLE
+
+                ball.enableEdgesRendering(0.99);
+                ball.edgesColor = new BABYLON.Color4(0.2, 0.2, 0.2, 0.5);
+                ball.edgesWidth = 0.7;
+
+                ball.material = ballmat;
+                trail.material = trailM;
+                ball.checkCollisions = true;
+
+                ball.isPickable = false;
+                shadowGenerator.addShadowCaster(ball);
+
+                camera.lockedTarget = ball;
             }
-        }
-        for (var pn = 0; pn < 5; pn++) {
-            gM("putt" + pn.toString()).position.z = 0;
-            gM("putt" + pn.toString()).isVisible = false;
-        }
-
-        if (putted == "Shadow") {
-            shadower.isVisible = false;
-        }
-    }
-
-
-    scene.onPointerMove = function () {
-        var pickResultx = scene.pick(scene.pointerX, scene.pointerY);
-        if (actt == true) {
-            var distancex = BABYLON.Vector3.Distance(pickResultx.pickedPoint, pulling_disk.position);
-            if (distancex < 30) setTimeout(function () { camera.detachControl(canvas); mousemovef() }, 0);
-        }
-        else { }
-    }
-    scene.setGravity = new BABYLON.Vector3(0, -9.8, 0);
-
-    function vecToLocal(vector, mesh) {
-        var m = mesh.getWorldMatrix();
-        var v = BABYLON.Vector3.TransformCoordinates(vector, m);
-        return v;
-    }
-
-    function castRay() {
-        var origin = pulling_disk.position;
-
-        var forward = new BABYLON.Vector3(0, 0, 1);
-        forward = vecToLocal(forward, pulling_disk);
-
-        var direction = forward.subtract(origin);
-        direction = BABYLON.Vector3.Normalize(direction);
-
-        var length = 100;
-
-        var ray = new BABYLON.Ray(origin, direction, length);
-
-        var hit = scene.pickWithRay(ray);
-
-        if (hit.pickedMesh) {
-            //hit.pickedMesh.scaling.y += 0.01;
-        }
-    }
-
-});
-
-assetsManager.onTaskErrorObservable.add(function (task) {
-    console.log('task failed', task.errorObject.message, task.errorObject.exception);
-});
-
-// Radial explosion
-function explode(origin, strength, radius, cdx) {
-    setTimeout(function (origin, strength, radius) {
-        let event = pH.applyRadialExplosionImpulse( // or .applyRadialExplosionForce
-            origin,
-            {
-                radius: radius,
-                strength: strength,
-                falloff: BABYLON.PhysicsRadialImpulseFalloff.Linear, // or BABYLON.PhysicsRadialImpulseFalloff.Constant
+            else {
+                //get unique id and dispose appropriate meshes
+                await fullreset();
+                importedmeshes = [];
             }
-        );
+            //scene.debugLayer.show();
 
-        // Debug
-        let eventData = event.getData();
-    }, cdx);
-}
+            gM("start").isVisible = false;
+            gM("end").isVisible = true;
 
 
-//LOADERS
-//CONTROLLING AN ENCLOSED CODE FROM THE OUTSIDE
-ge('large-importer').onchange = function (evt) {
-    file = (evt.target.files)[0];
-    //let fileI = new BABYLON.FilesInput(engine, null, scene);
-    //const newGame = true;
-    assetsManager.reset();
-    loadtype = 'file';
+            startloc = (gM("start").getAbsolutePosition());
 
-    //CHANGE THE ELEMENTS THERE
-    var filename = file.name;
-    ge('large-importer').style.display = 'none';
-    ge('replacer').innerHTML = filename;
-    ge('replacer').style.display = 'block';
-    //assetsManager.reset();
+            for (let ms = 0; ms < task.loadedMeshes.length; ms++) {
+                setTimeout(function () {
+                    //WILL DEFINATELY ATTEND TO THIS LATER!
+                    let m = task.loadedMeshes[ms];
+                    let mname = m.name.toLowerCase();
+                    importedmeshes.push(m.uniqueId)
 
-    var blob = new Blob([file]);
-    //console.log(blob);
-    courseloc = blob;
-
-    BABYLON.FilesInput.FilesToLoad[filename.toLowerCase()] = blob;
-    //const cou = URL.createObjectURL(file[0]);
-
-    const newCOURSE = assetsManager.addMeshTask("NEWSCENE", "", 'file:', filename);
-
-    newCOURSE.onSuccess = async function (task) {
-        console.log('mesh loaded')
-    }
-    newCOURSE.onError = function (task) {
-        console.log("tis a bust")
-    }
-    assetsManager.load();
-}
-
-document.getElementById("urlinput").onsubmit = async function (e) {
-    e.preventDefault();
-    await urlOpener();
-}
-
-async function urlOpener(urlx) {
-    let urldata;
-
-    if (urlx == undefined) urldata = document.getElementById("inputz").value;
-    else urldata = urlx;
-
-    assetsManager.reset();
-
-    let rooturl = urldata.slice(0, urldata.lastIndexOf('/'));
-    let filename = urldata.slice(urldata.lastIndexOf('/') + 1);
-    const newCOURSE = assetsManager.addMeshTask("NEWSCENE", "", rooturl, filename);
-
-    newCOURSE.onSuccess = async function (task) {
-        console.log('mesh loaded')
-    }
-    newCOURSE.onError = function (task) {
-        console.log("tis a bust");
-        showToast('Invalid Link', 2, 3000)
-    }
-
-    assetsManager.load();
-    loadtype = 'url';
-    courseloc = urldata;
-
-    loader = showToast("", 3, 100000, function () { });
-    loader.innerHTML = "URL Loading";
-}
-
-async function fullreset() {
-    failsafe = 1;
-    scene.onBeforeRenderObservable.remove(rend);
-    importedmeshes.forEach(function (im) {
-        if (scene.getMeshByUniqueId(im) != null) {
-            
-            const tmesh = scene.getMeshByUniqueId(im);
-            if (tmesh.physicsBody) {
-                if (tmesh.physicsBody.shape) {
-                    tmesh.physicsBody.shape.dispose();
-                }
-                tmesh.physicsBody.dispose();
-                tmesh.physicsBody = null;
-            }
-            scene.getMeshByUniqueId(im).dispose()
-        }
-    });
-    gM("boxx").dispose();
-    gM('inpointer').dispose();
-    gM('disc_putt').dispose();
-    gM('holder').dispose(false, true);
-    stoppedx = false;
-}
-
-scene.onNewMeshAddedObservable.add((mesh) => {
-    if (mesh.isDisposed()) {
-        console.warn(`Blocked disposed mesh "${mesh.name}" (ID: ${mesh.uniqueId}) from re-entering the scene.`);
-        console.trace('main cause');
-        unq1 = mesh.uniqueId;
-        
-        queueMicrotask(()=>{scene.removeMesh(mesh, true);})
-    }
-});
+                    //ALL EXPLOSIVES WILL BE VISIBLE, and They give out a radial explosion
+                    //The variable are as follows: radius(0-9), strength(0-9) and Countdown(0-9) eg explosive34 ... the origin equals the position of the explosive itself
+                    //This will also include some normal variables... not realy important
+                    if (mname.indexOf("explosive") > -1) {
+                        {
+                            //EXPLOSIVES with countdown
+                            let iom = mname.indexOf("explosive");
+                            let explosivex = m;
+                            let origin = explosivex.position;
+                            let radius = 2;
+                            let strength = 3;
+                            let cdx = 0;
+                            if (mname.length > iom + 9) radius = Number(mname.slice(iom + 9, iom + 10));
+                            if (mname.length > iom + 10) strength = Number(mname.slice(iom + 10, iom + 11)) * 0.1;
+                            if (mname.length > iom + 11) cdx = Number(mname.slice(iom + 11, iom + 12)) * 0.1;
 
 
-assetsManager.onProgress = function (remaining, totalC) {
-    let percentage = ((totalC - remaining) / totalC) * 100;
-    loader = showToast("", 3, 100000, function () { });
-    loader.innerHTML = loader.innerHTML + "Loading..." + percentage.toString() + "%";
-}
-
-function finishedsetup() {
-    //WHEN THE WHOLE SCENE HAS BEEN SET COMPLETELY
-    if (courseloc != 'https://golf3.onrender.com/boredApes.glb/' && loadtype == 'file') {
-        loader.innerHTML = "Capturing Preview";
-        //FAST 10 secs SCREENSHOT FOR GOLF COURSE SHOWCASE... this will be useful when other users are looking for a particular course.
-        if (gT('courseCHILD').length > 0) {
-            console.log('course exists');
-            let imgT = 0;
-            let frames = [];
-            console.log('before interval');
-            let snapper = setInterval(function () {
-                if (imgT < 10) {
-                    console.log('rendering.....');
-
-                    BABYLON.Tools.CreateScreenshot(engine, snapcam, 1600, function (gif) {
-                        frames.push(gif);
-                    });
-                    imgT++
-                }
-                else {
-                    clearInterval(snapper);
-                    console.log(frames);
-                    loader.innerHTML = "Loaded :)";
-                    setTimeout(function () { loader.click() }, 3000);
-
-
-                    //process the image and save the image with the course itself
-                    //ximg = processed gif
-                    gifshot.createGIF({
-                        images: frames,
-                        gifWidth: 800,
-                        interval: 0.5,
-                    }, function (obj) {
-                        if (!obj.error) {
-                            let nim = obj.image;
-                            console.log(nim);
-                            const splitimg = nim.split('1')[1];
-                            const thegif = new Parse.File(random_name + '.gif', { base64: nim }, 'image/gif');
-                            thegif.save().then(function () {
-                                ximg = thegif.url();
-
-
-
-                                //STORE the file on user request
-                                showToast("Save Course&quest;", 3, 5000, function () {
-                                    //maybe i should show a naming box
-                                    if (!Parse.User.current()) {
-                                        let ggv = showToast("You have to login first", 1, 3000, function () { ge('logger').click() });
-                                        ggv.style.left = '0px';
-                                    }
-                                    else {
-                                        ///const myexport = btoa(JSON.stringify(BABYLON.SceneSerializer.SerializeMesh()));
-
-                                        //const dFile = new Parse.File(random_name, {base64:myexport});
-                                        const dFile = new Parse.File(random_name, file);
-                                        let lll = showToast('Saving...', 3, 5000, function () { lll = showToast('Patience Maaaam...', 3, 10000) });
-                                        dFile.save().then(function () {
-                                            lll.remove();
-                                            cc = dFile.url();
-
-                                            // Save file reference to Parse ------ this will be read to append courses
-                                            const fileInfo = new Parse.Object('Courses');
-                                            fileInfo.set('name', random_name + '.glb');
-                                            fileInfo.set('owner_name', Parse.User.current().get("username"));
-                                            //Will change it to server time later
-                                            fileInfo.set('file', dFile);
-                                            fileInfo.set('thumbnail', ximg);
-                                            fileInfo.set('url', cc);
-
-                                            fileInfo.save();
-
-                                            var ioj = showToast('Saved. Copy link?', 1, 1000, function () { let link = dFile.url(); navigator.clipboard.writeText(link) });
-                                            ioj.style.left = '0px';
-                                            ioj.style.top = '62px';
-
-                                            ls.setItem('current_course', cc)
-                                        }, function (error) {
-                                            showToast("ERROR: Not Saved", 2, 3000);
-                                        })
-                                    }
-                                })
+                            const expag = new BABYLON.PhysicsAggregate(explosivex, BABYLON.PhysicsShapeType.MESH, { mass: 1, restitution: 0, friction: 0 }, scene);
+                            expag.setCollisionCallbackEnabled(true);
+                            (m.physicsBody.getCollisionObservable).add(function (collision) {
+                                //if it collided against ball, it will explode
+                                if (collision.collidedAgainst.transformNode.name == 'ball') { explode(origin, strength, radius, cdx) }
                             })
                         }
-                        else { console.log('error capture'); alert('error capturing course'); }
-                    });
+                    }
+                    else if (mname.indexOf("glass") > -1) {
+                        //The imported GLASS will be replaced by SPS or PCS with its corresponding shape - this one might be hard
+                    }
+
+                    else if (mname.indexOf("bouncer") > -1) {
+                        {
+                            let iom = mname.indexOf("bouncer");
+                            let bouncerx = m;
+                            let restitution = 3;
+                            if (mname.length > iom + 7) restitution = Number(mname.slice(iom + 7, iom + 8)) * 0.1;
+                            new BABYLON.PhysicsAggregate(bouncerx, BABYLON.PhysicsShapeType.MESH, { mass: 1, restitution: restitution, friction: 0 }, scene)
+                        }
+                    }
+
+                    else if (mname.indexOf("custom") > -1) {
+                        {
+                            let iom = mname.indexOf("custom");
+                            //Will be executed in the order of MASS, RESTITUTION, FRICTION --- MASS is required
+                            let mass = Number(mname.slice(iom + 6, iom + 7)) * 0.1;
+                            let restitution = 0;
+                            let friction = 0.5;
+                            if (mname.length > iom + 7) restitution = Number(mname.slice(iom + 7, iom + 8)) * 0.1
+                            if (mname.length > iom + 8) friction = Number(mname.slice(iom + 8, iom + 9)) * 0.1
+                            new BABYLON.PhysicsAggregate(bouncerx, BABYLON.PhysicsShapeType.CONVEXHULL, { mass: mass, restitution: restitution, friction: friction }, scene)
+                        }
+                    }
+                    else if (mname.indexOf("start") > -1) {
+                        {
+                            ball.physicsBody.disablePreStep = false;
+                            //Starting point
+                            let startpoint = m.position;
 
 
+                            sessionStorage.setItem('checkpoint', JSON.stringify(rvec(startloc)));
+                            ball.position = startloc;
+
+                            m.dispose();
+                        }
+                    }
+                    else if (mname.indexOf("end") > -1) {
+                        {
+                            //Sets a new finish point
+                            finishPoint = m;
+                            m.material.alpha = 0;
+                            m.isVisible = false;
+                            m.visibility = 0
+                        }
+                    }
+                    else if (mname == "water") {
+                        let water = m;
+                    }
+                    else if (mname.indexOf("course") > -1) {
+                        {
+                            let iom = mname.indexOf("course");
+                            let coursex = m;
+
+                            let restitution = 0;
+                            let friction = 400;
+                            coursex.isPickable = false;
+                            if (mname.length > iom + 7) restitution = Number(mname.slice(iom + 7, iom + 8)) * 0.1;
+                            if (mname.length > iom + 8) friction = Number(mname.slice(iom + 8, iom + 9)) * 0.1;
+                            let basephy = { restitution: restitution, friction: friction };
+
+                            if (m.getChildMeshes().length == 0) {
+                                //HE HAS NO CHILD... CHILDLESS.... Cant make a good joke out of this
+
+                                //const baseShape = new BABYLON.PhysicsBody(coursex, BABYLON.PhysicsMotionType.DYNAMIC, false, scene);
+                                //baseShape.setMassProperties({ mass: 0 });
+                                //baseShape.material = basephy;
+
+                                const aggrecou = new BABYLON.PhysicsAggregate(coursex, BABYLON.PhysicsShapeType.MESH, basephy, scene);
+                                BABYLON.Tags.AddTagsTo(coursex, 'courseCHILD');
+
+                                if (coursex.material.name == '__GLTFLoader._default' || scene.getMaterialByName("__GLTFLoader._default")) {
+                                    let newdefault = new BABYLON.StandardMaterial("newdefault", scene);
+
+                                    newdefault.specularColor = new BABYLON.Color3(.3, .3, .3);
+                                    newdefault.specularPower = 1;
+                                    newdefault.ambientColor = new BABYLON.Color3(.1, .1, .1);
+                                    newdefault.diffuseColor = new BABYLON.Color3(.9, .9, .9);
+                                    //coursex.material = newdefault;
+
+                                    shadowGenerator.forceBackFacesOnly = true;
+
+                                    shadowGenerator.addShadowCaster(coursex);
+                                    coursex.receiveShadows = true;
+                                }
+                                else {/*load normal material*/ }
+
+                            }
+                            else {
+                                //if it does have child meshes inside it
+                                const parentNode = coursex;
+
+                                const parentBody = new BABYLON.PhysicsBody(
+                                    parentNode,
+                                    BABYLON.PhysicsMotionType.DYNAMIC,
+                                    false,
+                                    scene
+                                );
+
+                                const containerShape = new BABYLON.PhysicsShapeContainer(scene);
+
+                                parentNode.getChildMeshes().forEach((childMesh) => {
+                                    if (childMesh.getTotalVertices() > 0) {
+                                        const childShape = new BABYLON.PhysicsShapeConvexHull(childMesh, scene);
+                                        containerShape.addChildFromParent(parentNode, childShape, childMesh);
+                                        shadowGenerator.addShadowCaster(childMesh);
+                                        childMesh.receiveShadows = true;
+                                        BABYLON.Tags.AddTagsTo(childMesh, 'courseCHILD')
+                                    }
+                                });
+
+                                //Assigning the compound shape and mass to the parent body
+                                parentBody.shape = containerShape;
+                                parentBody.shape.material = basephy;
+                                parentBody.setMassProperties({ mass: 0 });
+                            }
+
+
+
+                            ball.physicsBody.disablePreStep = true;
+                            ball.physicsBody.setLinearVelocity(new BABYLON.Vector3(0, 0, 0));
+
+                            //CHECK IF BALL COLLIDES WITH PHYSICAL MATERIAL TO PLAY SOUND
+                            ball.physicsBody.setCollisionCallbackEnabled(true);
+                            ball.physicsBody.getCollisionObservable().add(function (collision) {
+                                //if it collided against the course itself
+                                if ((collision.collidedAgainst.transformNode.name).indexOf('course') > -1) {
+                                    let ioxd = BABYLON.Vector3.Distance(ball.physicsBody.getLinearVelocity(), BABYLON.Vector3.Zero());
+                                    //USE THE IMPULSE TO CALCULATE HOW LOUD THE SOUND WILL BE.
+                                    //max v is 1;
+                                    if (ioxd > 5) {
+                                        //ballhit.setVolume(1*baseVOL);
+                                        //ballhit.play();
+                                    }
+                                    else {
+                                        //ballhit.setVolume((ioxd*5*baseVOL));
+                                        //identifier... function for alerting the user of the ball hit... some sort of assurance when sound is disabled.
+                                    }
+                                }
+
+                            });
+
+                        }
+                    }
+                    else if (mname.indexOf("kicks") > -1) {
+                        sessionStorage.setItem('kicks', mname.slice(5));
+                        ge('infoblock').innerHTML = '';
+
+                        //ADDS ALL THE KICKS INDICATORS
+                        const knum = parseInt(mname.slice(5));
+                        for (let opx = 0; opx < knum; opx++) {
+                            let dud = document.createElement('button');
+                            dud.className = 'buttons duds';
+                            ge('infoblock').appendChild(dud);
+                        }
+                        checkkicks();
+                        m.dispose()
+                    }
+                    else if (mname == "deco") {
+                        //DECO
+                        //WILL BE USED LATER
+
+                    }
+                    else if (mname == "background") {
+                        {
+                            let mybackground = String(mname.slice(10));
+                            if (mybackground.startsWith('#') == false) { mybackground = "#" + mybackground }
+                            scene.clearColor = BABYLON.Color3.FromHexString(mybackground);
+                            m.dispose();
+                        }
+                    }
+
+                    if (m.isVisible == true) { }
+                    let game_mat = scene.getMaterialByName("__GLTFLoader._default");
+                    game_mat.emissiveColor = new BABYLON.Color3(.9, 0.45, 0.45);
+                    game_mat.metallic = 0.02;
+                    game_mat.roughness = 0.9;
+                    game_mat.alpha = 1;
+
+                    m.position = m.position;
+                    m.enableEdgesRendering(0.007);
+                    m.edgesColor = new BABYLON.Color4(0.2, 0.2, 0.2, 0.5);
+                    m.edgesWidth = 1;
+
+                    if (ms == (task.loadedMeshes.length - 1) && failsafe == 1) {
+                        //this is the last mesh or node in the loaded task..
+                        scene.physicsEnabled = true;
+                        failsafe = 0;
+                    }
+                    if (ms == (task.loadedMeshes.length - 1)) finishedsetup()
+
+                }, 10);
+            }
+        }
+
+
+
+        ge('resetball').onclick = function () {
+            let resetpos = JSON.parse(sessionStorage.getItem('checkpoint'));
+            let bal = gM('ball');
+            bal.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
+            bal.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
+
+            bal.position.x = resetpos.x;
+            bal.position.y = resetpos.y;
+            bal.position.z = resetpos.z;
+            showToast('Ball reset', 1, 3000)
+        }
+        ge('fullscreen').onclick = function () {
+            engine.switchFullscreen(true)
+            showToast('fullscreen-ed', 1, 2000);
+        }
+
+        var pullmat = new BABYLON.StandardMaterial("null", scene);
+        pullmat.alpha = 0;
+
+        var inmat = new BABYLON.StandardMaterial("nullx", scene);
+        inmat.diffuseColor = new BABYLON.Color3(0.8, 0.1, 0.2);
+
+        var blmat = new BABYLON.StandardMaterial("nullx", scene);
+        blmat.diffuseColor = new BABYLON.Color3(0.8, 0.1, 0.2);
+        blmat.alpha = 0;
+
+        var position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 8, radius: startbbx * 5 }, scene);
+        //position_disk.rotation.x = Math.PI/2;
+        position_disk.enableEdgesRendering();
+        position_disk.edgesWidth = 2 / startbbx;
+        position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
+        //position_disk.isVisible=false;
+        //position_disk.material = shadowmat;
+
+        var pulling_disk = BABYLON.MeshBuilder.CreateDisc('holder', { tessellation: 8, radius: 100 }, scene);
+        pulling_disk.material = pullmat;
+        pulling_disk.rotation.x = Math.PI / 2;
+        pulling_disk.position.z = -0.1;
+        pulling_disk.position = ball.position;
+        position_disk.parent = pulling_disk;
+        pulling_disk.material = blmat;
+
+
+        // 4. Enable needAlphaBlending for alpha support
+        const fillMat = new BABYLON.ShaderMaterial("fillMat", scene, "cupFill", {
+            attributes: ["position", "uv"],
+            uniforms: ["worldViewProjection", "fill", "time", "fillColor", "bgColor"],
+            needAlphaBlending: true,
+        });
+
+        // 5. Set Color4 values (R, G, B, A)
+        fillMat.setColor4("fillColor", new BABYLON.Color4(0.15, 0.65, 0.95, 0.9));  // Semi-transparent blue
+        fillMat.setColor4("bgColor", new BABYLON.Color4(0.15, 0.15, 0.18, 0.2));    // Faint glass backing (use alpha 0.0 for invisible)
+        fillMat.setFloat("fill", 0.0);
+        position_disk.material = fillMat;
+
+        if (putted == "Shadow") {
+            shadower.parent = pulling_disk;
+            shadower.material = pullmat;
+        }
+
+        function call4thaputt(action) {
+            //check for selected puth type and assign the appropriate playing stuffs
+            switch (ls.getItem('puttz')) {
+                case "Classic": {
+                    for (var x = 0; x < 5; x++) {
+                        var putt = BABYLON.MeshBuilder.CreateBox("putt" + x.toString(), { size: 0.07, flat: true, updatable: false }, scene);
+                        putt.material = matt;
+                        putt.isVisible = false;
+                        putt.isPickable = false;
+                        putt.parent = spect;
+                        putt.scaling.x = 1.7;
+                        putt.scaling.z = 1.7;
+                        putt.scaling.y = 0.9;
+                    }
+                };
+                case "Boxes": {
+                    for (var x = 0; x < 5; x++) {
+                        var putt = BABYLON.MeshBuilder.CreateBox("putt" + x.toString(), { size: 0.07, flat: true, updatable: false }, scene);
+                        putt.material = matt;
+                        putt.isVisible = false;
+                        putt.isPickable = false;
+                        putt.parent = spect;
+                        putt.scaling.x = 1.7;
+                        putt.scaling.z = 1.7;
+                        putt.scaling.y = 0.9;
+                    }
+                };
+                case "Simple": {
+                    //THIS WILL HAVE MORE COLOR VARIANTS THAN OTHERS. green-yellow-orange--redish orange-red
+
+                };
+                    break;
+            }
+        }
+
+        var inpointer = BABYLON.MeshBuilder.CreateBox("inpointer", { size: 0.13 }, scene);
+        inpointer.parent = pulling_disk;
+        inpointer.isPickable = false;
+        inpointer.material = inmat;
+        inpointer.isVisible = false;
+
+        var spect = BABYLON.MeshBuilder.CreateBox("boxx", { size: 0.1 }, scene);
+        spect.material = pullmat;
+        spect.isPickable = false;
+        spect.position = ball.position;
+
+        if (em == "false") {
+            for (var x = 0; x < 5; x++) {
+                var putt = BABYLON.MeshBuilder.CreateBox("putt" + x.toString(), { size: 0.07, flat: true, updatable: false }, scene);
+                putt.material = matt;
+                putt.isVisible = false;
+                putt.isPickable = false;
+                putt.parent = spect;
+                putt.scaling.x = 1.7;
+                putt.scaling.z = 1.7;
+                putt.scaling.y = 0.9;
+            }
+        }
+        else {
+
+        }
+
+        var actt = false;
+        let pauses = [];
+        let pausetime;
+
+        {
+            if (stoppedx == 1 && Parse.User.current()) {
+
+                const games = Parse.Object.extend('games');
+                //start the time immediately
+                const current_game = new games();
+
+                current_game.set("uniqueC", random_name);
+                current_game.set("won", false);
+                current_game.set("pauses", pauses);
+                current_game.save()
+            }
+            else if (stoppedx && !Parse.User.current()) {
+                ls.setItem("Time", Date.now());
+            }
+        }
+
+
+        for (let y = 0; y < pauses.length; y++) {
+            pausetime += pauses[y];
+        }
+
+
+
+
+
+        ball.physicsBody.setLinearVelocity(new BABYLON.Vector3(0, 0, 0));
+        ball.physicsBody.linearDamping = 15;
+        ball.physicsBody.angularDamping = 15;
+
+
+
+
+
+        /*BABYLON.Tools.CreateScreenshot(engine, camera, {width:1920, height:1080}, function(img){
+            console.log('screeenshot created');
+    
+        }, 'image/png', true);*/
+
+
+
+        {
+            if (ls.getItem('sound') == "false") {
+                //audioEngine.volume = 0
+            }
+            else {
+                //audioEngine.volume = 1
+            }
+        }
+
+
+
+        /****** SPECIAL SECTION ******/
+        scene.onBeforeRenderObservable.add(() => {
+            if (failsafe == 1) return
+            else if (failsafe == 0 && scene.physicsEnabled == false) scene.physicsEnabled = true;
+
+            let bv = ball.physicsBody.getLinearVelocity();
+            let t_v = BABYLON.Vector3.Distance(bv, BABYLON.Vector3.Zero());
+
+            let getkicks = parseInt(sessionStorage.getItem('kicks'));
+            if (kicked != 0 && getkicks == 0 && ball.intersectsPoint(gM("end").position, true) == false && t_v < 0.05 && xyz == 0) {
+                //USER LOST
+                //ge("loseimage").style.display = "block";
+                ge('losewinin').innerHTML = "YOU LOSE";
+                ge('losewinin').style.color = "var(--pink)";
+                camera.useAutoRotationBehavior = true;
+
+                showToast('YOU LOST, BRO!', 2, 5000);
+                ge("won").style.display = "flex";
+                //Calculate finish time
+                const stt = parseInt(sessionStorage.getItem('start time'));
+                const endtime = ((Date.now() - stt) / 1000).toFixed(2);
+
+
+                ge('wintime').innerHTML = 'Time : ' + endtime + 's';
+                xyz = 1
+
+                //Save to SERVER if user is logged in!
+                if (Parse.User.current()) {
+                    const levels = Parse.Object.extend("record");
+                    const lve = new levels();
+                    lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'lost' }).then((levels) => {
+                        console.log('saved info');
+                    },
+                        (error) => {
+                            console.log(error)
+                        }
+                    );
                 }
 
-            }, 1000);
+            }
 
-            //ALSO SAVE THE COURSE AS WELL
+            else if (ball.intersectsPoint(gM("end").position, true) == true && xyz == 0) {
+                showToast('WINNNNNNNN!', 2, 5000);
+                //USER WIN
+                //Calculate finish time
+                const stt = parseInt(sessionStorage.getItem('start time'));
+                const endtime = ((Date.now() - stt) / 1000).toFixed(2);
+
+                //ge("won").style.display = "block";
+                //ge("winimage").style.display = "block";
+                ge('losewinin').innerHTML = "YOU WIN";
+                ge('losewinin').style.color = "var(-green)";
+                camera.useAutoRotationBehavior = true;
+
+
+                ge('wintime').innerHTML = 'Time :- ' + endtime + ' seconds';
+
+                //GET AND SET DATA FOR WIN ON SERVER SIDE AND CLIENT SIDE
+                /*let dB = JSON.parse(ls.getItem('dB'));
+                if (dB.levels.findIndex(d => d.link == courseloc) == -1) { dB.levels.push({ link: courseloc, score: stoppedx, finishTime: finishTime }) }
+                else {
+                    dB.levels.find(d => d.link == courseloc) = { link: courseloc, score: stoppedx, finishTime: finishTime }
+                }
+                ls.setItem('dB', JSON.stringify(dB));*/
+                xyz = 1;
+
+                //ask if user wants to replay or go to menu to load a new course
+
+
+                //Save to SERVER if user is logged in!
+                if (Parse.User.current()) {
+                    const levels = Parse.Object.extend("record");
+                    const lve = new levels();
+                    lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'won' }).then((levels) => {
+                        console.log('saved info');
+                    },
+                        (error) => {
+                            console.log(error)
+                        }
+                    );
+                }
+            }
+            else {
+                //NO WIN YET                                            
+
+
+                //let this calc the difference in position of the ball.
+                let lastpos = JSON.parse(sessionStorage.getItem('checkpoint'));
+                const taggedMeshes = gT('courseCHILD');
+                const hitAny = taggedMeshes.some((target) => ball.intersectsMesh(target, true));
+
+                // if(unq1 == null||unq1 == undefined){}
+                //else{if(scene.getMeshByUniqueId(unq1).isDisposed() == false)scene.getMeshByUniqueId(unq1).dispose()}
+
+                if (ball.intersectsMesh(water, true) && kicked != 0) {
+                    //dispose the ball first... or rather make it invisible +the trail
+                    ball.isVisible = false;
+                    trail.isVisible = false;
+                    camera.lockedTarget = null;
+
+                    deconstruct();
+                    //THE BALL WILL BE PUT IN THE PREVIOUS POSITION
+                    setTimeout(
+                        function () {
+                            ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
+                            ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
+
+                            ball.position.x = lastpos.x;
+                            ball.position.y = lastpos.y;
+                            ball.position.z = lastpos.z;
+                            ball.isVisible = true;
+                            setTimeout(()=>{
+                            trail.isVisible = true;
+
+                            BABYLON.Animation.CreateAndStartAnimation('camerapan', camera, 'target', 60, 30, camera.target.clone(), ball.position,
+                                BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease, ()=>{
+                                    camera.lockedTarget = ball;
+                                }).onAnimationEnd();
+
+                            }, 300)
+
+                            showToast("Ball Revived", 2, 2000);
+                            //PLAY minus 1 kinda sound
+
+                        }, 700
+                    );
+                }
+                else if (t_v < 0.05 && hitAny && actt == false) {
+                    //ALLOW DRAG FUNCTION...
+                    stoppedx = true;
+
+                    scene.getPhysicsEngine().setSubTimeStep(1000 / 120);
+                    //verify uniqueID, Prevent duplication
+
+                    if (putted == "Classic") {
+
+                        if (pulling_disk.isEnabled() == false) { pulling_disk.isEnabled(true); position_disk.isVisible = true }
+                        gM('inpointer').isVisible = true;
+                        position_disk.scaling.setAll(1);
+                        inmat.alpha = 1;
+
+
+                        //removed code here
+                        for (var pn = 0; pn < 5; pn++) {
+                            gM("putt" + pn.toString()).isVisible = true;
+                        }
+                    }
+                    else if (putted == "Boxes") {
+                        if (pulling_disk.isEnabled() == false) pulling_disk.isEnabled(true);
+
+                        for (var pn = 0; pn < 5; pn++) {
+                            gM("putt" + pn.toString()).isVisible = true;
+                        }
+                    }
+                    else if (putted == 'Fill') {
+                        //all reset to base self
+                        if (pulling_disk.isEnabled() == false) { pulling_disk.isEnabled(true); position_disk.isVisible = true }
+                        fillMat.setFloat("fill", 0.0);
+                    }
+
+                }
+                else if (t_v > 0.1) {
+                    stoppedx = false;
+                    (camera.radius) + t_v;
+
+                    pulling_disk.isEnabled(false);
+                    position_disk.isVisible = false;
+                    gM('inpointer').isVisible = false;
+
+                    if (putted == 'Classic' || putted == 'Boxes') {
+                        for (var pn = 0; pn < 5; pn++) {
+                            gM("putt" + pn.toString()).isVisible = false;
+                        }
+                    }
+                    //console.log('is movin'+t_v);
+                }
+
+                if (t_v < 5 && t_v > 0.1) {
+                    //slows the ball more when it is slow
+                    const anlv = ball.physicsBody.getAngularVelocity();
+                    ball.physicsBody.setAngularVelocity(anlv.scale(0.92));
+                }
+            }
+
+            pulling_disk.position = ball.position.add(new BABYLON.Vector3(0, -0.1, 0));
+            spect.position = ball.position;
+            if (putted == "Shadow") {
+                shadower.position.y = ball.position.y;
+            }
+            castRay();
+
+            //check if the putt was chamged on the menu or the pause
+
+        });
+
+        function changedputt() {
+            if (putted == 'Classic') {
+                //the boxes and the stuffs here
+                position_disk.isVisible = true;
+                for (var pn = 0; pn < 5; pn++) {
+                    gM("putt" + pn.toString()).isVisible = true;
+                }
+                fillMat.setFloat("fill", 0.0);
+            }
+            else if (putted == 'Boxes') {
+                position_disk.isVisible = false;
+                for (var pn = 0; pn < 5; pn++) {
+                    gM("putt" + pn.toString()).isVisible = true;
+                }
+            }
+            else if (putted == 'Fill') {
+                position_disk.isVisible = true;
+                for (var pn = 0; pn < 5; pn++) {
+                    gM("putt" + pn.toString()).isVisible = false;
+                }
+            }
+        }
+        //NORMALIZE PICKER POSITION.
+        function mousemovef() {
+            var pickResult = scene.pick(scene.pointerX, scene.pointerY);
+            var distance = BABYLON.Vector3.Distance(pickResult.pickedPoint, pulling_disk.position);
+
+            var diffX = pickResult.pickedPoint.x - pulling_disk.position.x;
+            var diffY = pickResult.pickedPoint.z - pulling_disk.position.z;
+
+            pulling_disk.rotation.y = Math.atan2(diffX, diffY);
+            spect.rotation.y = Math.atan2(diffX, diffY);
+            tension(distance, gM("putt4").position.z);
+
+            if (pickResult.hit) {
+                if (distance <= 4) {
+
+                    if (putted == "Classic") {
+                        position_disk.isVisible = true;
+                        //THIS WHOLE SECTION NEEDS A REVAMP
+
+                        position_disk.rotation.z = Math.PI / 2;
+                        position_disk.scaling.setAll(distance * 0.95);
+
+                        for (var pn = 0; pn < 5; pn++) {//DIFFERENCE IS JUST 1... THIS SHOULD BE SIMPLE TO USE
+                            gM("putt" + pn.toString()).isVisible = true;
+                            gM("putt" + pn.toString()).position.z = distance * (0.18 * (pn + 1));
+                        }
+                        if (position_disk.isVisible == false && spect.isVisible == false) { position_disk.isVisible = true; spect.isVisible = true }
+                        //This can be used for the pull instead of spect mesh
+                    }
+                    else if (putted == "Boxes") {
+                        if (spect.isVisible == false) { position_disk.isVisible = false; spect.isVisible = true }
+                        for (var pn = 0; pn < 5; pn++) {
+                            gM("putt" + pn.toString()).isVisible = true;
+                            gM("putt" + pn.toString()).position.z = distance * (0.18 * (pn + 1));
+                            //IF PN = 0; 0+1=1; X0.18=0.18//MAX IS 3.6(z).  EACH MUST HAVE SAME MAX AS THE FURTHEST
+                        }
+                    }
+                    else if (putted == 'Fill') {
+                        //d
+                        if (position_disk.isVisible == true && spect.isVisible == true) { position_disk.isVisible = false; spect.isVisible = false }
+                        fillMat.setFloat("fill", (distance / 4))
+                    }
+                    else {
+                        shadower.position.z = distance * 0.8;
+                        shadower.scaling.scaleInPlace(1 + (distance * 0.5))
+                    }
+                    const pullpos = gM("putt4").position.z
+
+                    //sessionStorage.setItem('pull', pullpos);
+                    //console.log(pickResult.pickedPoint);    
+                }
+                else {
+                    //strr = new BABYLON.Vector3().divide(new BABYLON.Vector3(2,2,2)).negate();
+                }
+                //ball.position.normalize();
+                pickResult.pickedPoint.subtract(ball.position);
+                inpointer.setAbsolutePosition(pickResult.pickedPoint);
+                //inpointer.position.y=distance;
+                //all i have to do is set a limit
+                let xtrr = inpointer.getAbsolutePosition();
+                let pull = pickResult.pickedPoint.subtract(ball.position);
+
+                strr = BABYLON.Vector3.Clamp(ball.position.subtract(xtrr).multiply(new BABYLON.Vector3(1, 0, 1)), 0.01, 4);
+                inmat.alpha = 1;
+            }
+        }
+
+        scene.onPointerDown = function () {
+            if (scene.pick(scene.pointerX, scene.pointerY).hit == true) {
+                if (BABYLON.Vector3.Distance(scene.pick(scene.pointerX, scene.pointerY).pickedPoint, ball.position) < 1) {
+                    actt = true;
+                }
+            }
+        }
+        scene.onPointerUp = upolo;
+
+        function upolo(t_v) {
+
+            actt = false;
+            var thx = scene.pick(scene.pointerX, scene.pointerY);
+            var thxc = thx.hit;
+
+            //stoppedx++;
+            camera.attachControl(canvas, true);
+            if (gM("putt4").position.z > 0.5) {
+                //set as new checkpoint as well :)
+                let newpos = rvec(ball.position);
+                sessionStorage.setItem('checkpoint', JSON.stringify(newpos));
+                if (strr > 3.5) { scene.getPhysicsEngine().setSubTimeStep(1000 / 60) }
+                //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
+                ball.physicsBody.applyImpulse(strr, ball.getAbsolutePosition());
+                //position_disk.dispose();
+                position_disk.isVisible = false;
+
+                gM("inpointer").position = new BABYLON.Vector3(0, 0, 0);
+                //playsound('puckhit');
+                kicked++;
+                sessionStorage.setItem('kicks', parseInt(sessionStorage.getItem('kicks')) - 1);
+                //now we remove one indicator
+                ge('infoblock').childNodes[0].remove();
+                document.getElementById('kicked').innerHTML = 'played ' + kicked + ' times';
+                checkkicks()
+            }
+            else {
+                //PULL THRESHOLD IS NOT REACHED
+                if (thxc == true) {
+                    //call4thaputt();
+                    if (t_v) {
+                        //make a pulling disk
+
+                    }
+                    inmat.alpha = 0;
+                    //removed code here
+                }
+            }
+            for (var pn = 0; pn < 5; pn++) {
+                gM("putt" + pn.toString()).position.z = 0;
+                gM("putt" + pn.toString()).isVisible = false;
+            }
+
+            if (putted == "Shadow") {
+                shadower.isVisible = false;
+            }
+        }
+
+
+        scene.onPointerMove = function () {
+            var pickResultx = scene.pick(scene.pointerX, scene.pointerY);
+            if (actt == true) {
+                var distancex = BABYLON.Vector3.Distance(pickResultx.pickedPoint, pulling_disk.position);
+                if (distancex < 30) setTimeout(function () { camera.detachControl(canvas); mousemovef() }, 0);
+            }
+            else { }
+        }
+        scene.setGravity = new BABYLON.Vector3(0, -9.8, 0);
+
+        function vecToLocal(vector, mesh) {
+            var m = mesh.getWorldMatrix();
+            var v = BABYLON.Vector3.TransformCoordinates(vector, m);
+            return v;
+        }
+
+        function castRay() {
+            var origin = pulling_disk.position;
+
+            var forward = new BABYLON.Vector3(0, 0, 1);
+            forward = vecToLocal(forward, pulling_disk);
+
+            var direction = forward.subtract(origin);
+            direction = BABYLON.Vector3.Normalize(direction);
+
+            var length = 100;
+
+            var ray = new BABYLON.Ray(origin, direction, length);
+
+            var hit = scene.pickWithRay(ray);
+
+            if (hit.pickedMesh) {
+                //hit.pickedMesh.scaling.y += 0.01;
+            }
+        }
+
+    });
+
+    assetsManager.onTaskErrorObservable.add(function (task) {
+        console.log('task failed', task.errorObject.message, task.errorObject.exception);
+    });
+
+    // Radial explosion
+    function explode(origin, strength, radius, cdx) {
+        setTimeout(function (origin, strength, radius) {
+            let event = pH.applyRadialExplosionImpulse( // or .applyRadialExplosionForce
+                origin,
+                {
+                    radius: radius,
+                    strength: strength,
+                    falloff: BABYLON.PhysicsRadialImpulseFalloff.Linear, // or BABYLON.PhysicsRadialImpulseFalloff.Constant
+                }
+            );
+
+            // Debug
+            let eventData = event.getData();
+        }, cdx);
+    }
+
+
+    //LOADERS
+    //CONTROLLING AN ENCLOSED CODE FROM THE OUTSIDE
+    ge('large-importer').onchange = function (evt) {
+        file = (evt.target.files)[0];
+        //let fileI = new BABYLON.FilesInput(engine, null, scene);
+        //const newGame = true;
+        assetsManager.reset();
+        loadtype = 'file';
+
+        //CHANGE THE ELEMENTS THERE
+        var filename = file.name;
+        ge('large-importer').style.display = 'none';
+        ge('replacer').innerHTML = filename;
+        ge('replacer').style.display = 'block';
+        //assetsManager.reset();
+
+        var blob = new Blob([file]);
+        //console.log(blob);
+        courseloc = blob;
+
+        BABYLON.FilesInput.FilesToLoad[filename.toLowerCase()] = blob;
+        //const cou = URL.createObjectURL(file[0]);
+
+        const newCOURSE = assetsManager.addMeshTask("NEWSCENE", "", 'file:', filename);
+
+        newCOURSE.onSuccess = async function (task) {
+            console.log('mesh loaded')
+        }
+        newCOURSE.onError = function (task) {
+            console.log("tis a bust")
+        }
+        assetsManager.load();
+    }
+
+    document.getElementById("urlinput").onsubmit = async function (e) {
+        e.preventDefault();
+        await urlOpener();
+    }
+
+    async function urlOpener(urlx) {
+        let urldata;
+
+        if (urlx == undefined) urldata = document.getElementById("inputz").value;
+        else urldata = urlx;
+
+        assetsManager.reset();
+
+        let rooturl = urldata.slice(0, urldata.lastIndexOf('/'));
+        let filename = urldata.slice(urldata.lastIndexOf('/') + 1);
+        const newCOURSE = assetsManager.addMeshTask("NEWSCENE", "", rooturl, filename);
+
+        newCOURSE.onSuccess = async function (task) {
+            console.log('mesh loaded')
+        }
+        newCOURSE.onError = function (task) {
+            console.log("tis a bust");
+            showToast('Invalid Link', 2, 3000)
+        }
+
+        assetsManager.load();
+        loadtype = 'url';
+        courseloc = urldata;
+
+        loader = showToast("", 3, 100000, function () { });
+        loader.innerHTML = "URL Loading";
+    }
+
+    async function fullreset() {
+        failsafe = 1;
+        scene.onBeforeRenderObservable.remove(rend);
+        importedmeshes.forEach(function (im) {
+            if (scene.getMeshByUniqueId(im) != null) {
+
+                const tmesh = scene.getMeshByUniqueId(im);
+                if (tmesh.physicsBody) {
+                    if (tmesh.physicsBody.shape) {
+                        tmesh.physicsBody.shape.dispose();
+                    }
+                    tmesh.physicsBody.dispose();
+                    tmesh.physicsBody = null;
+                }
+                scene.getMeshByUniqueId(im).dispose()
+            }
+        });
+        gM("boxx").dispose();
+        gM('inpointer').dispose();
+        gM('disc_putt').dispose();
+        gM('holder').dispose(false, true);
+        stoppedx = false;
+    }
+
+    scene.onNewMeshAddedObservable.add((mesh) => {
+        if (mesh.isDisposed()) {
+            console.warn(`Blocked disposed mesh "${mesh.name}" (ID: ${mesh.uniqueId}) from re-entering the scene.`);
+            console.trace('main cause');
+            unq1 = mesh.uniqueId;
+
+            queueMicrotask(() => { scene.removeMesh(mesh, true); })
+        }
+    });
+
+
+    assetsManager.onProgress = function (remaining, totalC) {
+        let percentage = ((totalC - remaining) / totalC) * 100;
+        loader = showToast("", 3, 100000, function () { });
+        loader.innerHTML = loader.innerHTML + "Loading..." + percentage.toString() + "%";
+    }
+
+    function finishedsetup() {
+        //WHEN THE WHOLE SCENE HAS BEEN SET COMPLETELY
+        if (courseloc != 'https://golf3.onrender.com/boredApes.glb/' && loadtype == 'file') {
+            loader.innerHTML = "Capturing Preview";
+            //FAST 10 secs SCREENSHOT FOR GOLF COURSE SHOWCASE... this will be useful when other users are looking for a particular course.
+            if (gT('courseCHILD').length > 0) {
+                console.log('course exists');
+                let imgT = 0;
+                let frames = [];
+                console.log('before interval');
+                let snapper = setInterval(function () {
+                    if (imgT < 10) {
+                        console.log('rendering.....');
+
+                        BABYLON.Tools.CreateScreenshot(engine, snapcam, 1600, function (gif) {
+                            frames.push(gif);
+                        });
+                        imgT++
+                    }
+                    else {
+                        clearInterval(snapper);
+                        console.log(frames);
+                        loader.innerHTML = "Loaded :)";
+                        setTimeout(function () { loader.click() }, 3000);
+
+
+                        //process the image and save the image with the course itself
+                        //ximg = processed gif
+                        gifshot.createGIF({
+                            images: frames,
+                            gifWidth: 800,
+                            interval: 0.5,
+                        }, function (obj) {
+                            if (!obj.error) {
+                                let nim = obj.image;
+                                console.log(nim);
+                                const splitimg = nim.split('1')[1];
+                                const thegif = new Parse.File(random_name + '.gif', { base64: nim }, 'image/gif');
+                                thegif.save().then(function () {
+                                    ximg = thegif.url();
+
+
+
+                                    //STORE the file on user request
+                                    showToast("Save Course&quest;", 3, 5000, function () {
+                                        //maybe i should show a naming box
+                                        if (!Parse.User.current()) {
+                                            let ggv = showToast("You have to login first", 1, 3000, function () { ge('logger').click() });
+                                            ggv.style.left = '0px';
+                                        }
+                                        else {
+                                            ///const myexport = btoa(JSON.stringify(BABYLON.SceneSerializer.SerializeMesh()));
+
+                                            //const dFile = new Parse.File(random_name, {base64:myexport});
+                                            const dFile = new Parse.File(random_name, file);
+                                            let lll = showToast('Saving...', 3, 5000, function () { lll = showToast('Patience Maaaam...', 3, 10000) });
+                                            dFile.save().then(function () {
+                                                lll.remove();
+                                                cc = dFile.url();
+
+                                                // Save file reference to Parse ------ this will be read to append courses
+                                                const fileInfo = new Parse.Object('Courses');
+                                                fileInfo.set('name', random_name + '.glb');
+                                                fileInfo.set('owner_name', Parse.User.current().get("username"));
+                                                //Will change it to server time later
+                                                fileInfo.set('file', dFile);
+                                                fileInfo.set('thumbnail', ximg);
+                                                fileInfo.set('url', cc);
+
+                                                fileInfo.save();
+
+                                                var ioj = showToast('Saved. Copy link?', 1, 1000, function () { let link = dFile.url(); navigator.clipboard.writeText(link) });
+                                                ioj.style.left = '0px';
+                                                ioj.style.top = '62px';
+
+                                                ls.setItem('current_course', cc)
+                                            }, function (error) {
+                                                showToast("ERROR: Not Saved", 2, 3000);
+                                            })
+                                        }
+                                    })
+                                })
+                            }
+                            else { console.log('error capture'); alert('error capturing course'); }
+                        });
+
+
+                    }
+
+                }, 1000);
+
+                //ALSO SAVE THE COURSE AS WELL
+
+            }
+        }
+        else {
+            loader.click();
+        }
+
+
+    }
+
+
+    document.addEventListener("keydown", function (opk) {
+        let keyc = opk.keyCode;
+        let keyn = opk.key;
+        if (keyn == "control") {
+            //i dont know wtf to use this for yet.//
 
         }
-    }
-    else {
-        loader.click();
-    }
-
-
-}
-
-
-document.addEventListener("keydown", function (opk) {
-    let keyc = opk.keyCode;
-    let keyn = opk.key;
-    if (keyn == "control") {
-        //i dont know wtf to use this for yet.//
-
-    }
-    else if (keyn == "escape") {
-        //a back button of some sort... but mainly for in-pause.
-        if (ge("menu").style.display == 'false') ge('play').click();
-    }
-});
-
-
-///////PLAY BUTTON HERE
-ge('play').onclick = function () {
-    ge('menu').style.opacity = '0';
-    setTimeout(function () {
-        ge('menu').style.display = 'none';
-        ge('ingamemenu').style.display = 'flex'
-    }, 200);
-    sessionStorage.setItem('start time', Date.now());
-    //transition the rotation speed.
-    let auttr = setInterval(function () {
-        if (camera.autoRotationBehavior.idleRotationSpeed <= 0) { camera.autoRotationBehavior.idleRotationSpeed = 0.1; camera.useAutoRotationBehavior = false; clearInterval(auttr); return }
-
-        camera.autoRotationBehavior.idleRotationSpeed -= 0.005;
-    }, 20)
-}
-
-ge('replaycl').onclick = function () {
-    if (loadtype = 'url') {
-        //reload the course through url
-        urlOpener(courseloc)
-    }
-    else {
-        //reload the course through already uploaded file
-        const eventx = new Event('change', { bubbles: true });
-        ge('large-importer').dispatchEvent(eventx)
-    }
-    camera.autoRotationBehavior.idleRotationSpeed = 0.1;
-}
-
-ge('resumer').onclick = function () {
-    ge("gameMenu").style.display = "none";
-    scene.getPhysicsEngine().setTimeStep(1 / 120);
-    camera.useAutoRotationBehavior = false;
-}
-
-//PAUSE THE GAME... LIKE A BOSS.
-ge('pauseb').onclick = function () {
-    ge("gameMenu").style.display = "block";
-    ge('timeelapsed').innerHTML = "Total time: <div style='color:var(--blue)'>" + ((Date.now() - parseInt(sessionStorage.getItem('start time'))) / 1000).toFixed(2) + 's </div>';
-    ge('kicked').innerHTML = 'Kicked: <div style="color:var(--green)">' + kicked + ' times</div>';
-    ge('remains').innerHTML = "remaining <div style='color:var(--pink)'>" + sessionStorage.getItem('kicks') + " kicks</div>";
-    //physics engine must slow down & the counter must do the same, or rather counter completely and ball completely
-    //also make it smooth slow mo both for the ball and camera. real smooth
-    scene.getPhysicsEngine().setTimeStep(1 / 50000);
-    camera.useAutoRotationBehavior = true
-}
-
-
-ge("captureb").onclick = async function () {
-    BABYLON.Tools.CreateScreenshot(engine, camera, { precision: 3 }, async function (png) {
-        try {
-            const response = await fetch(png);
-            const blob = await response.blob();
-            const blobUrl = URL.createObjectURL(blob);
-
-
-            const linkim = document.createElement('a');
-            linkim.href = blobUrl;
-            linkim.download = 'snapshotxyz.png';
-
-            document.body.appendChild(linkim);
-            linkim.click();
-            document.body.removeChild(linkim);
-
-            // Clean up memory after the download triggers
-            setTimeout(() => URL.revokeObjectURL(blobUrl), 100);
-        } catch (error) {
-            console.error('Download failed:', error);
+        else if (keyn == "escape") {
+            //a back button of some sort... but mainly for in-pause.
+            if (ge("menu").style.display == 'false') ge('play').click();
         }
-
-        //store the image under 'pictures taken', which can be used for showcase or flaunting
-        /*const simg = new Parse.File('screenshots', png);
-        simg.save().then(function(){
-            const screenshots = Parse.Object.extend("screenshots");
-            screenshots.set("screenshot", simg.url());
-            screenshots.save();
-            let showimg = showToast(`<img width='200px' src='${simg.url()}'/>`, 1, 3000)
-        })
-        */
-        // console.log(png)
-
-    }, true);
-
-    //when the mouse is off page/document
-    /*document.addEventListener('onmouseout', function () {
-        console.log('mouse out of document, pause the game');
-        ge('pauseb').click()
-    })*/
-
-}
+    });
 
 
-function checkkicks() {
-    //if(intid != null) clearInterval(intid);
-    if (parseInt(sessionStorage.getItem('kicks')) == 1) {
-        let cho = ge('infoblock');
-        Array.from(cho.children).forEach((e) => {
-            e.className = 'buttons duds red'
-        })
+    ///////PLAY BUTTON HERE
+    ge('play').onclick = function () {
+        ge('menu').style.opacity = '0';
+        setTimeout(function () {
+            ge('menu').style.display = 'none';
+            ge('ingamemenu').style.display = 'flex'
+        }, 200);
+        sessionStorage.setItem('start time', Date.now());
+        //transition the rotation speed.
+        let auttr = setInterval(function () {
+            if (camera.autoRotationBehavior.idleRotationSpeed <= 0) { camera.autoRotationBehavior.idleRotationSpeed = 0.1; camera.useAutoRotationBehavior = false; clearInterval(auttr); return }
+
+            camera.autoRotationBehavior.idleRotationSpeed -= 0.005;
+        }, 20)
     }
-    else if (parseInt(sessionStorage.getItem('kicks')) == 2) {
-        let cho = ge('infoblock');
-        Array.from(cho.children).forEach((e) => {
-            e.className = 'buttons duds yellow'
-        })
+
+    ge('replaycl').onclick = function () {
+        if (loadtype = 'url') {
+            //reload the course through url
+            urlOpener(courseloc)
+        }
+        else {
+            //reload the course through already uploaded file
+            const eventx = new Event('change', { bubbles: true });
+            ge('large-importer').dispatchEvent(eventx)
+        }
+        camera.autoRotationBehavior.idleRotationSpeed = 0.1;
     }
-    else {
-        let cho = ge('infoblock');
-        Array.from(cho.children).forEach((e) => {
-            e.className = 'buttons duds green'
-        })
+
+    ge('resumer').onclick = function () {
+        ge("gameMenu").style.display = "none";
+        scene.getPhysicsEngine().setTimeStep(1 / 120);
+        camera.useAutoRotationBehavior = false;
     }
-}
 
-ge('homer').onclick = function () {
-    ge('won').style.display = 'none';
-    ge('menu').style.display = 'block';
-    ge('menu').style.pointerEvents = 'auto';
+    //PAUSE THE GAME... LIKE A BOSS.
+    ge('pauseb').onclick = function () {
+        ge("gameMenu").style.display = "block";
+        ge('timeelapsed').innerHTML = "Total time: <div style='color:var(--blue)'>" + ((Date.now() - parseInt(sessionStorage.getItem('start time'))) / 1000).toFixed(2) + 's </div>';
+        ge('kicked').innerHTML = 'Kicked: <div style="color:var(--green)">' + kicked + ' times</div>';
+        ge('remains').innerHTML = "remaining <div style='color:var(--pink)'>" + sessionStorage.getItem('kicks') + " kicks</div>";
+        //physics engine must slow down & the counter must do the same, or rather counter completely and ball completely
+        //also make it smooth slow mo both for the ball and camera. real smooth
+        scene.getPhysicsEngine().setTimeStep(1 / 50000);
+        camera.useAutoRotationBehavior = true
+    }
 
-    if (loadtype) replayGame();
-    camera.useAutoRotationBehavior = true;
-}
+
+    ge("captureb").onclick = async function () {
+        BABYLON.Tools.CreateScreenshot(engine, camera, { precision: 3 }, async function (png) {
+            try {
+                const response = await fetch(png);
+                const blob = await response.blob();
+                const blobUrl = URL.createObjectURL(blob);
+
+
+                const linkim = document.createElement('a');
+                linkim.href = blobUrl;
+                linkim.download = 'snapshotxyz.png';
+
+                document.body.appendChild(linkim);
+                linkim.click();
+                document.body.removeChild(linkim);
+
+                // Clean up memory after the download triggers
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 100);
+            } catch (error) {
+                console.error('Download failed:', error);
+            }
+
+            //store the image under 'pictures taken', which can be used for showcase or flaunting
+            /*const simg = new Parse.File('screenshots', png);
+            simg.save().then(function(){
+                const screenshots = Parse.Object.extend("screenshots");
+                screenshots.set("screenshot", simg.url());
+                screenshots.save();
+                let showimg = showToast(`<img width='200px' src='${simg.url()}'/>`, 1, 3000)
+            })
+            */
+            // console.log(png)
+
+        }, true);
+
+        //when the mouse is off page/document
+        /*document.addEventListener('onmouseout', function () {
+            console.log('mouse out of document, pause the game');
+            ge('pauseb').click()
+        })*/
+
+    }
+
+
+    function checkkicks() {
+        //if(intid != null) clearInterval(intid);
+        if (parseInt(sessionStorage.getItem('kicks')) == 1) {
+            let cho = ge('infoblock');
+            Array.from(cho.children).forEach((e) => {
+                e.className = 'buttons duds red'
+            })
+        }
+        else if (parseInt(sessionStorage.getItem('kicks')) == 2) {
+            let cho = ge('infoblock');
+            Array.from(cho.children).forEach((e) => {
+                e.className = 'buttons duds yellow'
+            })
+        }
+        else {
+            let cho = ge('infoblock');
+            Array.from(cho.children).forEach((e) => {
+                e.className = 'buttons duds green'
+            })
+        }
+    }
+
+    ge('homer').onclick = function () {
+        ge('won').style.display = 'none';
+        ge('menu').style.display = 'block';
+        ge('menu').style.pointerEvents = 'auto';
+
+        if (loadtype) replayGame();
+        camera.useAutoRotationBehavior = true;
+    }
 
 
 
-return scene;
+    return scene;
 }
 
 
