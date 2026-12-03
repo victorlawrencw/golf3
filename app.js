@@ -1314,13 +1314,14 @@ var createScene = async function () {
                             ball.position.y = lastpos.y;
                             ball.position.z = lastpos.z;
                             ball.isVisible = true;
+
                             setTimeout(() => {
                                 trail.isVisible = true;
 
                                 BABYLON.Animation.CreateAndStartAnimation('camerapan', camera, 'target', 60, 30, camera.target.clone(), ball.position,
                                     BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease, () => {
                                         camera.lockedTarget = ball;
-                                    }).onAnimationEnd();
+                                    });
 
                             }, 100)
 
@@ -1328,7 +1329,7 @@ var createScene = async function () {
                             //PLAY minus 1 kinda sound
 
                         }, 700
-                    );
+                    )
                 }
                 else if (t_v < 0.05 && hitAny && actt == false) {
                     //ALLOW DRAG FUNCTION...
