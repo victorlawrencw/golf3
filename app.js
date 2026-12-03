@@ -1485,7 +1485,7 @@ var createScene = async function () {
             camera.attachControl(canvas, true);
             console.log(gM("inpointer").position.z);
 
-            if (gM("inpointer").position.z > 0.5) {
+            if (gM("putt4").position.z > 0.5) {
                 //set as new checkpoint as well :)
                 let newpos = rvec(ball.position);
                 sessionStorage.setItem('checkpoint', JSON.stringify(newpos));
