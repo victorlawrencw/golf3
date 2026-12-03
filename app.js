@@ -265,7 +265,7 @@ var createScene = async function () {
 
 
     const shadowGenerator = new BABYLON.ShadowGenerator(2048, elight);
-    shadowGenerator.bias = 0.00001; // Try values between 0.0005 and 0.01
+    //shadowGenerator.bias = 0.00001; // Try values between 0.0005 and 0.01
     shadowGenerator.usePercentageCloserFiltering = true;
     shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_HIGH;
 
@@ -1160,7 +1160,7 @@ scene.registerBeforeRender(() => {
 
 
         ge('putt').onclick = changedputt();
-        ge('pith').onclick = changedputt();
+        ge('puth').onclick = changedputt();
 
         function changedputt() {
             const putted = sessionStorage.getItem('putt');
