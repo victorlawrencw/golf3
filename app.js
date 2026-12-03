@@ -1327,7 +1327,6 @@ var createScene = async function () {
 
                             showToast("Ball Revived", 2, 2000);
                             //PLAY minus 1 kinda sound
-
                         }, 700
                     )
                 }
