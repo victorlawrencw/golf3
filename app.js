@@ -1159,11 +1159,18 @@ scene.registerBeforeRender(() => {
 
 
 
-        ge('putt').onclick = changedputt();
+        ge('putt').onclick = changedputt(1);
         ge('puth').onclick = changedputt();
 
-        function changedputt() {
-            const putted = sessionStorage.getItem('putt');
+        function changedputt(nx) {
+
+            let newPutt = toggler(ls.getItem('puttz'), puttz);
+
+            ge('xyzz3').innerHTML = newPutt;
+            ge('xyzz2').innerHTML = newPutt;
+
+            ls.setItem('puttz', newPutt);
+            putted = ls.getItem('puttz')
 
             if (putted == 'Classic') {
                 //the boxes and the stuffs here
