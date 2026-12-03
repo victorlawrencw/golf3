@@ -349,12 +349,12 @@ scene.registerBeforeRender(() => {
     }
 
     // Apply the new positions and recalculate normals so lighting reacts to the waves
-    waveMesh.updateVerticesData(BABYLON.VertexBuffer.PositionKind, positions);
+    waterground.updateVerticesData(BABYLON.VertexBuffer.PositionKind, positions);
     
-    const indices = waveMesh.getIndices();
-    let normals = waveMesh.getVerticesData(BABYLON.VertexBuffer.NormalKind);
+    const indices = waterground.getIndices();
+    let normals = waterground.getVerticesData(BABYLON.VertexBuffer.NormalKind);
     BABYLON.VertexData.ComputeNormals(positions, indices, normals);
-    waveMesh.updateVerticesData(BABYLON.VertexBuffer.NormalKind, normals);
+    waterground.updateVerticesData(BABYLON.VertexBuffer.NormalKind, normals);
 });
 
     /*
