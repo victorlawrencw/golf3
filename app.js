@@ -119,9 +119,9 @@ var createScene = async function () {
     //timesstep
     // };
 
-    let helper = scene.createDefaultEnvironment({ enableGroundShadow: true, skyboxSize: 300 });
+    let helper = scene.createDefaultEnvironment({ enableGroundShadow: true, createGround:false, skyboxSize: 300 });
     helper.setMainColor(new BABYLON.Color3(0.1, 0.61, 0.9));
-    helper.ground.position.y = -2;
+
 
     let skybox = scene.getMeshByName("BackgroundSkybox");
     //skybox.scaling = new BABYLON.Vector3(10, 1, 10);
@@ -241,7 +241,7 @@ var createScene = async function () {
     watermat.specularColor = new BABYLON.Color3(0, 0, 0);
     watermat.specularPower = 0.2;
     watermat.backfaceCulling = false;
-    watermat.alpha = 1;
+    watermat.alpha = 0;
 
     var shadowmat = new BABYLON.StandardMaterial('shadow', scene);
     shadowmat.diffuseColor = new BABYLON.Color3(.2, .2, .2);//this shadow mat will change colors if the put type is set to 'fill' type(upcoming type)
@@ -254,6 +254,14 @@ var createScene = async function () {
     water.position.y = 0;
     water.material = watermat;
     water.receiveShadows = true;
+
+    let waterground = BABYLON.MeshBuilder.CreateGround('wave', {width:300, height:300, subdivisions:50, updatable:true}, scene);
+
+    const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
+    pureColorMat.diffuseColor = new BABYLON.Color3(0.1, 0.61, 0.9);
+    pureColorMat.specularColor = new BABYLON.Color3(0, 0, 0);
+    pureColorMat.specularPower = 0.2;
+    waterground.material = pureColorMat;
 
 
     const shadowGenerator = new BABYLON.ShadowGenerator(2048, elight);
@@ -318,6 +326,36 @@ var createScene = async function () {
         assetsManager.load();
     }
 
+
+
+    // 3. Get initial vertex data
+let positions = waterground.getVerticesData(BABYLON.VertexBuffer.PositionKind);
+const numberOfVertices = positions.length / 3;
+let timerr = 0;
+
+
+scene.registerBeforeRender(() => {
+    timerr += 0.05;
+
+    for (let i = 0; i < numberOfVertices; i++) {
+        const x = positions[i * 3];
+        const z = positions[i * 3 + 2];
+
+        // Combine two sine waves for a more natural ripple
+        const wave1 = Math.sin(x * 0.5 + timerr) * 0.2;
+        const wave2 = Math.cos(z * 0.4 + timerr * 0.8) * 0.2;
+        
+        positions[i * 3 + 1] = wave1 + wave2; // Update Y coordinate
+    }
+
+    // Apply the new positions and recalculate normals so lighting reacts to the waves
+    waveMesh.updateVerticesData(BABYLON.VertexBuffer.PositionKind, positions);
+    
+    const indices = waveMesh.getIndices();
+    let normals = waveMesh.getVerticesData(BABYLON.VertexBuffer.NormalKind);
+    BABYLON.VertexData.ComputeNormals(positions, indices, normals);
+    waveMesh.updateVerticesData(BABYLON.VertexBuffer.NormalKind, normals);
+});
 
     /*
     //BALL TRACK
@@ -647,7 +685,7 @@ var createScene = async function () {
             wateragg.body.setPrestepType(BABYLON.PhysicsPrestepType.TELEPORT);
             water.position.y = min.y
             gM('grassHolder').position.y = min.y
-            helper.ground.position.y = min.y
+            waterground.position.y = min.y
 
             //camera.radius = bbxz;
             camera.lowerBetaLimit = 0.1;
@@ -1120,7 +1158,7 @@ var createScene = async function () {
 
 
 
-        
+
         ge('putt').onclick = changedputt();
         ge('pith').onclick = changedputt();
 
@@ -1150,7 +1188,7 @@ var createScene = async function () {
         }
 
 
-        
+
 
         /****** SPECIAL SECTION ******/
         scene.onBeforeRenderObservable.add(() => {
@@ -1263,13 +1301,13 @@ var createScene = async function () {
                             ball.position.y = lastpos.y;
                             ball.position.z = lastpos.z;
                             ball.isVisible = true;
-                            setTimeout(()=>{
-                            trail.isVisible = true;
+                            setTimeout(() => {
+                                trail.isVisible = true;
 
-                            BABYLON.Animation.CreateAndStartAnimation('camerapan', camera, 'target', 60, 30, camera.target.clone(), ball.position,
-                                BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease, ()=>{
-                                    camera.lockedTarget = ball;
-                                }).onAnimationEnd();
+                                BABYLON.Animation.CreateAndStartAnimation('camerapan', camera, 'target', 60, 30, camera.target.clone(), ball.position,
+                                    BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease, () => {
+                                        camera.lockedTarget = ball;
+                                    }).onAnimationEnd();
 
                             }, 100)
 
@@ -1347,7 +1385,7 @@ var createScene = async function () {
 
         });
 
-        
+
         //NORMALIZE PICKER POSITION.
         function mousemovef() {
             var pickResult = scene.pick(scene.pointerX, scene.pointerY);
