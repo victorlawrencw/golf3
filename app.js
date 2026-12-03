@@ -1126,7 +1126,7 @@ var createScene = async function () {
 
         function changedputt() {
             const putted = sessionStorage.getItem('putt');
-            
+
             if (putted == 'Classic') {
                 //the boxes and the stuffs here
                 position_disk.isVisible = true;
@@ -1150,6 +1150,7 @@ var createScene = async function () {
         }
 
 
+        
 
         /****** SPECIAL SECTION ******/
         scene.onBeforeRenderObservable.add(() => {
@@ -1287,7 +1288,7 @@ var createScene = async function () {
 
                     if (putted == "Classic") {
 
-                        if (pulling_disk.isEnabled() == false) { pulling_disk.isEnabled(true); position_disk.isVisible = true }
+                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { pulling_disk.isEnabled(true); position_disk.isVisible = true }
                         gM('inpointer').isVisible = true;
                         position_disk.scaling.setAll(1);
                         inmat.alpha = 1;
@@ -1307,7 +1308,7 @@ var createScene = async function () {
                     }
                     else if (putted == 'Fill') {
                         //all reset to base self
-                        if (pulling_disk.isEnabled() == false) { pulling_disk.isEnabled(true); position_disk.isVisible = true }
+                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { pulling_disk.isEnabled(true); position_disk.isVisible = true }
                         fillMat.setFloat("fill", 0.0);
                     }
 
