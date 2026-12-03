@@ -21,6 +21,7 @@ let importedmeshes = [];
 let rend;
 let failsafe = 0;
 let animswitch = 0;
+let resetalready = false;
 let startloc;
 let startsize;
 let threshholdz = [[], [], [], [], []];
@@ -1303,7 +1304,9 @@ var createScene = async function () {
 
                     deconstruct();
                     //THE BALL WILL BE PUT IN THE PREVIOUS POSITION
-                    setTimeout(
+
+                    if(resetalready == false){
+                        setTimeout(
                         function () {
                             ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
                             ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
@@ -1312,6 +1315,7 @@ var createScene = async function () {
                             ball.position.y = lastpos.y;
                             ball.position.z = lastpos.z;
                             ball.isVisible = true;
+                            resetalready = true;
                             console.log('ball reset '+Date.now())
 
 
@@ -1319,11 +1323,12 @@ var createScene = async function () {
                                 animswitch = 1;
                                 console.log('anim starts '+Date.now());
                             setTimeout(() => {
-                                BABYLON.Animation.CreateAndStartAnimation('camerapan', camera, 'target', 60, 30, camera.target.clone(), ball.position,
+                                BABYLON.Animation.CreateAndStartAnimation('camerapan', camera, 'target', 60, 45, camera.target.clone(), ball.position,
                                     BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease).onAnimationEnd = ()=>{
                                         camera.lockedTarget = ball;
                                         trail.isVisible = true;
                                         animswitch = 0;
+                                        resetalready = false;
                                         console.log('animation done '+Date.now())
                                     };
 
@@ -1332,7 +1337,7 @@ var createScene = async function () {
                             showToast("Ball Revived", 2, 2000);
                             //PLAY minus 1 kinda sound
                         }, 700
-                    )
+                    )}
                 }
                 else if (t_v < 0.05 && hitAny && actt == false) {
                     //ALLOW DRAG FUNCTION...
