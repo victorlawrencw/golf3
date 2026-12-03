@@ -1299,8 +1299,7 @@ var createScene = async function () {
                     trail.isVisible = false;
                 
                     const hitposs = ball.position;
-                    camera.lockedTarget = null;
-                    camera.target = hitposs;
+                    if(camera.lockedTarget != null){camera.lockedTarget = null; camera.target = hitposs}
 
                     deconstruct();
                     //THE BALL WILL BE PUT IN THE PREVIOUS POSITION
