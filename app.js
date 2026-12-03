@@ -330,8 +330,8 @@ var createScene = async function () {
     scene.fogMode = BABYLON.Scene.FOGMODE_EXP2;
     //BABYLON.Scene.FOGMODE_LINEAR;
 
-    scene.fogColor = new BABYLON.Color3(0.9, 0.9, 0.9);
-    scene.fogDensity = 0.02;
+    scene.fogColor = new BABYLON.Color3(0.9, 0.8, 0.8);
+    scene.fogDensity = 0.01;
 
     // 3. Get initial vertex data
 let positions = waterground.getVerticesData(BABYLON.VertexBuffer.PositionKind);
@@ -1161,10 +1161,10 @@ scene.registerBeforeRender(() => {
 
 
 
-        ge('putt').onclick = changedputt(1);
-        ge('puth').onclick = changedputt();
+        ge('putt').onclick = changedputt;
+        ge('puth').onclick = changedputt;
 
-        function changedputt(nx) {
+        function changedputt() {
 
             let newPutt = toggler(ls.getItem('puttz'), puttz);
 
