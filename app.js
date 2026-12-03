@@ -20,6 +20,7 @@ let ball;
 let importedmeshes = [];
 let rend;
 let failsafe = 0;
+let animswitch = 0;
 let startloc;
 let startsize;
 let threshholdz = [[], [], [], [], []];
@@ -1313,15 +1314,18 @@ var createScene = async function () {
                             ball.position.z = lastpos.z;
                             ball.isVisible = true;
 
+                            if(animswitch == 0){
+                                animswitch = 1;
                             setTimeout(() => {
                                 BABYLON.Animation.CreateAndStartAnimation('camerapan', camera, 'target', 60, 30, camera.target.clone(), ball.position,
-                                    BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease, () => {
+                                    BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease).onAnimationEnd = ()=>{
                                         camera.lockedTarget = ball;
                                         trail.isVisible = true;
-                                    });
+                                        animswitch = 0
+                                    };
 
-                            }, 100)
-
+                            }, 100);
+}
                             showToast("Ball Revived", 2, 2000);
                             //PLAY minus 1 kinda sound
                         }, 700
