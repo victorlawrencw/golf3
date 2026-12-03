@@ -591,13 +591,8 @@ var createScene = async function () {
         cdde.thinInstanceAdd(mmatrix);
 
         //NOW ANIMATE
-        let intr = setInterval(() => {
-            if(cdde) cdde.position.y += 0.1
-        }, 20);
-
-        setTimeout(function () {
-            //clearInterval(intr);
-             cdde.dispose() }, 400)
+        BABYLON.Animation.CreateAndStartAnimation('decons', cdde, 'position', 60, 30, cdde.position.clone(), ((cdde.position).add(new BABYLON.Vector3(0, 0.5, 0))),
+            BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease)
     }
 
 
@@ -1298,9 +1293,9 @@ var createScene = async function () {
                     //dispose the ball first... or rather make it invisible +the trail
                     ball.isVisible = false;
                     trail.isVisible = false;
-                    
-                
-                    if(camera.lockedTarget != null){
+
+
+                    if (camera.lockedTarget != null) {
                         const hitposs = camera.lockedTarget.getAbsolutePosition().clone();
                         camera.lockedTarget = null;
                         camera.target = hitposs;
@@ -1309,39 +1304,40 @@ var createScene = async function () {
 
                     //THE BALL WILL BE PUT IN THE PREVIOUS POSITION
 
-                    if(resetalready == false){
+                    if (resetalready == false) {
                         setTimeout(
-                        function () {
-                            ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
-                            ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
+                            function () {
+                                ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
+                                ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
 
-                            ball.position.x = lastpos.x;
-                            ball.position.y = lastpos.y;
-                            ball.position.z = lastpos.z;
-                            ball.isVisible = true;
-                            resetalready = true;
-                            console.log('ball reset '+Date.now())
+                                ball.position.x = lastpos.x;
+                                ball.position.y = lastpos.y;
+                                ball.position.z = lastpos.z;
+                                ball.isVisible = true;
+                                resetalready = true;
+                                console.log('ball reset ' + Date.now())
 
 
-                            if(animswitch == 0){
-                                animswitch = 1;
-                                console.log('anim starts '+Date.now());
-                            setTimeout(() => {
-                                BABYLON.Animation.CreateAndStartAnimation('camerapan', camera, 'target', 60, 45, camera.target.clone(), ball.position,
-                                    BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease).onAnimationEnd = ()=>{
-                                        camera.lockedTarget = ball;
-                                        trail.isVisible = true;
-                                        animswitch = 0;
-                                        resetalready = false;
-                                        console.log(resetalready+ ' animation done '+Date.now())
-                                    };
+                                if (animswitch == 0) {
+                                    animswitch = 1;
+                                    console.log('anim starts ' + Date.now());
+                                    setTimeout(() => {
+                                        BABYLON.Animation.CreateAndStartAnimation('camerapan', camera, 'target', 60, 45, camera.target.clone(), ball.position,
+                                            BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease).onAnimationEnd = () => {
+                                                camera.lockedTarget = ball;
+                                                trail.isVisible = true;
+                                                animswitch = 0;
+                                                resetalready = false;
+                                                console.log(resetalready + ' animation done ' + Date.now())
+                                            };
 
-                            }, 200);
-}
-                            showToast("Ball Revived", 2, 2000);
-                            //PLAY minus 1 kinda sound
-                        }, 100
-                    )}
+                                    }, 200);
+                                }
+                                showToast("Ball Revived", 2, 2000);
+                                //PLAY minus 1 kinda sound
+                            }, 100
+                        )
+                    }
                 }
                 else if (t_v < 0.05 && hitAny && actt == false) {
                     //ALLOW DRAG FUNCTION...

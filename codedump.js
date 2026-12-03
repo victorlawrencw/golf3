@@ -752,3 +752,16 @@ scene.onBeforeRenderObservable.add(() => {
 
                 //scene.getMeshByUniqueId(unq1);
                 //(gT('holders')).some((target) => ball.intersectsMesh(target, true));
+
+
+                        let intr = setInterval(() => {
+            if (cdde) cdde.position.y += 0.1
+        }, 20);
+
+
+
+        
+        setTimeout(function () {
+            //clearInterval(intr);
+            cdde.dispose()
+        }, 400)
