@@ -711,7 +711,7 @@ scene.registerBeforeRender(() => {
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.BOX, phs, scene);
                         break;
                     case "Cylinder":
-                        ball = BABYLON.MeshBuilder.CreateCylinder("ball", { diameter: (startbbx * 2), tessalation: 3, height: (startbbx * 0.2) }, scene);
+                        ball = BABYLON.MeshBuilder.CreateCylinder("ball", { diameter: (startbbx * 2), tessellation: 3, height: (startbbx * 0.2) }, scene);
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.CYLINDER, phs, scene);
                         break;
                     case "Sphere":
@@ -1010,7 +1010,7 @@ scene.registerBeforeRender(() => {
         blmat.diffuseColor = new BABYLON.Color3(0.8, 0.1, 0.2);
         blmat.alpha = 0;
 
-        var position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 8, radius: startbbx * 5 }, scene);
+        var position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 5, radius: startbbx * 5 }, scene);
         //position_disk.rotation.x = Math.PI/2;
         position_disk.enableEdgesRendering();
         position_disk.edgesWidth = 2 / startbbx;
@@ -1036,7 +1036,7 @@ scene.registerBeforeRender(() => {
 
         // 5. Set Color4 values (R, G, B, A)
         fillMat.setColor4("fillColor", new BABYLON.Color4(0.15, 0.65, 0.95, 0.9));  // Semi-transparent blue
-        fillMat.setColor4("bgColor", new BABYLON.Color4(0.15, 0.15, 0.18, 0.2));    // Faint glass backing (use alpha 0.0 for invisible)
+        fillMat.setColor4("bgColor", new BABYLON.Color4(0.15, 0.15, 0.18, 0.8));
         fillMat.setFloat("fill", 0.0);
         position_disk.material = fillMat;
 
@@ -1091,7 +1091,7 @@ scene.registerBeforeRender(() => {
         spect.isPickable = false;
         spect.position = ball.position;
 
-        if (em == "false") {
+
             for (var x = 0; x < 5; x++) {
                 var putt = BABYLON.MeshBuilder.CreateBox("putt" + x.toString(), { size: 0.07, flat: true, updatable: false }, scene);
                 putt.material = matt;
@@ -1102,10 +1102,7 @@ scene.registerBeforeRender(() => {
                 putt.scaling.z = 1.7;
                 putt.scaling.y = 0.9;
             }
-        }
-        else {
 
-        }
 
         var actt = false;
         let pauses = [];
@@ -1483,7 +1480,7 @@ scene.registerBeforeRender(() => {
             //stoppedx++;
             camera.attachControl(canvas, true);
             console.log(gM("inpointer").position.z);
-            
+
             if (gM("inpointer").position.z > 0.5) {
                 //set as new checkpoint as well :)
                 let newpos = rvec(ball.position);
