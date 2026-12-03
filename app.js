@@ -592,10 +592,12 @@ var createScene = async function () {
 
         //NOW ANIMATE
         let intr = setInterval(() => {
-            cdde.position.y += 0.1
+            if(cdde) cdde.position.y += 0.1
         }, 20);
 
-        setTimeout(function () { clearInterval(intr); cdde.dispose() }, 400)
+        setTimeout(function () {
+            //clearInterval(intr);
+             cdde.dispose() }, 400)
     }
 
 
