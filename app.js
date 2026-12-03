@@ -1294,9 +1294,11 @@ var createScene = async function () {
                 //else{if(scene.getMeshByUniqueId(unq1).isDisposed() == false)scene.getMeshByUniqueId(unq1).dispose()}
 
                 if (ball.intersectsMesh(water, true) && kicked != 0) {
+                    const trail = gM('trail');
                     //dispose the ball first... or rather make it invisible +the trail
                     ball.isVisible = false;
                     trail.isVisible = false;
+                    
                     camera.lockedTarget = null;
 
                     deconstruct();
