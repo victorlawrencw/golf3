@@ -592,7 +592,7 @@ var createScene = async function () {
 
         //NOW ANIMATE
         let intr = setInterval(() => {
-            cdde.position.y += 0.05
+            cdde.position.y += 0.1
         }, 20);
 
         setTimeout(function () { clearInterval(intr); cdde.dispose() }, 900)
@@ -1326,7 +1326,7 @@ var createScene = async function () {
                                 animswitch = 1;
                                 console.log('anim starts '+Date.now());
                             setTimeout(() => {
-                                BABYLON.Animation.CreateAndStartAnimation('camerapan', camera, 'target', 60, 55, camera.target.clone(), ball.position,
+                                BABYLON.Animation.CreateAndStartAnimation('camerapan', camera, 'target', 60, 45, camera.target.clone(), ball.position,
                                     BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease).onAnimationEnd = ()=>{
                                         camera.lockedTarget = ball;
                                         trail.isVisible = true;
