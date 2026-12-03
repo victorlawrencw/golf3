@@ -1329,7 +1329,7 @@ var createScene = async function () {
                                         trail.isVisible = true;
                                         animswitch = 0;
                                         resetalready = false;
-                                        console.log('animation done '+Date.now())
+                                        console.log(resetalready+ ' animation done '+Date.now())
                                     };
 
                             }, 100);
