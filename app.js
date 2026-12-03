@@ -533,9 +533,9 @@ var createScene = async function () {
         box.material = mat;
 
         // 2. Patch Settings
-        const numPatches = 16;      // Number of groups
+        const numPatches = 20;      // Number of groups
         const boxesPerPatch = 6;   // Boxes per group
-        const fieldSize = 90;       // Total area size
+        const fieldSize = 200;       // Total area size
         const patchRadius = 3.0;    // Size of each patch
 
         const matrices = [];
