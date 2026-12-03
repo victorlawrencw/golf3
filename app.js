@@ -1299,8 +1299,11 @@ var createScene = async function () {
                     ball.isVisible = false;
                     trail.isVisible = false;
                 
-                    const hitposs = ball.position;
-                    if(camera.lockedTarget != null){camera.lockedTarget = null; camera.target = hitposs}
+                    if(camera.lockedTarget != null){
+                        const hitposs = camera.lockedTarget.getAbsolutePosition().clone();
+                        camera.lockedTarget = null;
+                        camera.target = hitposs
+                    }
 
                     deconstruct();
                     //THE BALL WILL BE PUT IN THE PREVIOUS POSITION
@@ -1323,7 +1326,7 @@ var createScene = async function () {
                                 animswitch = 1;
                                 console.log('anim starts '+Date.now());
                             setTimeout(() => {
-                                BABYLON.Animation.CreateAndStartAnimation('camerapan', camera, 'target', 60, 45, camera.target.clone(), ball.position,
+                                BABYLON.Animation.CreateAndStartAnimation('camerapan', camera, 'target', 60, 55, camera.target.clone(), ball.position,
                                     BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease).onAnimationEnd = ()=>{
                                         camera.lockedTarget = ball;
                                         trail.isVisible = true;
@@ -1336,7 +1339,7 @@ var createScene = async function () {
 }
                             showToast("Ball Revived", 2, 2000);
                             //PLAY minus 1 kinda sound
-                        }, 700
+                        }, 100
                     )}
                 }
                 else if (t_v < 0.05 && hitAny && actt == false) {
