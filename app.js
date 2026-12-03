@@ -578,8 +578,8 @@ var createScene = async function () {
         const mmatrix = [];
 
         for (let y = 0; y < 4; y++) {
-            const x = (Math.random() * 0.1) + 0.05;
-            const z = (Math.random() * 0.1) + 0.09;
+            const x = (Math.random()) + 0.05;
+            const z = (Math.random()) + 0.09;
 
             const mattr = BABYLON.Matrix.Compose(
                 new BABYLON.Vector3(0.5, 0.5, 0.5),
@@ -591,7 +591,7 @@ var createScene = async function () {
         cdde.thinInstanceAdd(mmatrix);
 
         //NOW ANIMATE
-        BABYLON.Animation.CreateAndStartAnimation('decons', cdde, 'position', 60, 30, cdde.position.clone(), ((cdde.position).add(new BABYLON.Vector3(0, 0.5, 0))),
+        BABYLON.Animation.CreateAndStartAnimation('decons', cdde, 'position', 60, 30, cdde.position.clone(), ((cdde.position).add(new BABYLON.Vector3(0, 0.9, 0))),
             BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease).onAnimationEnd = ()=>{cdde.dispose()}
     }
 
