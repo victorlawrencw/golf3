@@ -340,9 +340,34 @@ var createScene = async function () {
     const numberOfVertices = positions.length / 3;
     let timerr = 0;
 
+    
+    //CAN BE SELECTED MESH FOR BOXES AND CLASSIC
+    const guix = BABYLON.GUI.AdvancedDynamicTexture.CreateFullscreenUI('UI');
+    
+
+    const pulser = new BABYLON.GUI.Ellipse('circle');
+    pulser.width = '100px';
+    pulser.height = '100px'
+    pulser.color = 'white';
+    pulser.thickness = 4;
+    pulser.background = 'transparent';
+    pulser.isPointerBlocker = false;
+
+    guix.addControl(pulser);
+
+
+    let tpulse = 0;
+    const pspeed = 0.05;
+    const pamp = 0.2;
+
 
     scene.registerBeforeRender(() => {
         timerr += 0.05;
+        tpulse+=pspeed;
+        const scale = 1+Math.sin(tpulse)*pamp;
+
+        pulser.scaleX = scale;
+        pulser.scaleY = scale;
 
         for (let i = 0; i < numberOfVertices; i++) {
             const x = positions[i * 3];
@@ -363,6 +388,7 @@ var createScene = async function () {
         BABYLON.VertexData.ComputeNormals(positions, indices, normals);
         waterground.updateVerticesData(BABYLON.VertexBuffer.NormalKind, normals);
     });
+
 
     /*
     //BALL TRACK
@@ -1001,11 +1027,11 @@ var createScene = async function () {
         var inmat = new BABYLON.StandardMaterial("nullx", scene);
         inmat.diffuseColor = new BABYLON.Color3(0.8, 0.1, 0.2);
 
-        var blmat = new BABYLON.StandardMaterial("nullx", scene);
+        var blmat = new BABYLON.StandardMaterial("nullxy", scene);
         blmat.diffuseColor = new BABYLON.Color3(0.8, 0.1, 0.2);
         blmat.alpha = 0;
 
-        var position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 5, radius: startbbx * 5 }, scene);
+        var position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 6, radius: startbbx * 5 }, scene);
         //position_disk.rotation.x = Math.PI/2;
         position_disk.enableEdgesRendering();
         position_disk.edgesWidth = 2 / startbbx;
@@ -1322,7 +1348,7 @@ var createScene = async function () {
                                     animswitch = 1;
                                     console.log('anim starts ' + Date.now());
                                     setTimeout(() => {
-                                        BABYLON.Animation.CreateAndStartAnimation('camerapan', camera, 'target', 60, 45, camera.target.clone(), ball.position,
+                                        BABYLON.Animation.CreateAndStartAnimation('camerapan', camera, 'target', 60, 30, camera.target.clone(), ball.position,
                                             BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease).onAnimationEnd = () => {
                                                 camera.lockedTarget = ball;
                                                 trail.isVisible = true;
@@ -1353,13 +1379,12 @@ var createScene = async function () {
                         position_disk.scaling.setAll(1);
                         inmat.alpha = 1;
 
-                        //removed code here
                         for (var pn = 0; pn < 5; pn++) {
                             gM("putt" + pn.toString()).isVisible = true;
                         }
                     }
                     else if (putted == "Boxes") {
-                        if (pulling_disk.isEnabled() == false) pulling_disk.isEnabled(true);
+                        if (pulling_disk.isEnabled() == false){ pulling_disk.isEnabled(true); pulser.isVisible=true}
 
                         for (var pn = 0; pn < 5; pn++) {
                             gM("putt" + pn.toString()).isVisible = true;
@@ -1419,6 +1444,8 @@ var createScene = async function () {
             spect.rotation.y = Math.atan2(diffX, diffY);
             tension(distance, gM("putt4").position.z);
 
+            if(pulser.isVisible==true) pulser.isVisible=false;
+
             if (pickResult.hit) {
                 if (distance <= 4) {
 
@@ -1432,11 +1459,11 @@ var createScene = async function () {
                         for (var pn = 0; pn < 5; pn++) {//DIFFERENCE IS JUST 1... THIS SHOULD BE SIMPLE TO USE
                             gM("putt" + pn.toString()).isVisible = true;
                         }
-                        if (position_disk.isVisible == false && spect.isVisible == false) { position_disk.isVisible = true; spect.isVisible = true }
+                        if (position_disk.isVisible == false && spect.isVisible == false) { position_disk.isVisible = true; spect.isVisible = true; pulser.isVisible=false; }
                         //This can be used for the pull instead of spect mesh
                     }
                     else if (putted == "Boxes") {
-                        if (spect.isVisible == false) { position_disk.isVisible = false; spect.isVisible = true }
+                        if (spect.isVisible == false) { position_disk.isVisible = false; spect.isVisible = true; pulser.isVisible=false; }
                         for (var pn = 0; pn < 5; pn++) {
                             gM("putt" + pn.toString()).isVisible = true;
                             gM("putt" + pn.toString()).position.z = distance * (0.18 * (pn + 1));
@@ -1525,9 +1552,11 @@ var createScene = async function () {
 
                     }
                     inmat.alpha = 0;
+                    if(putted == 'Boxes') pulser.isVisible=true;
                     //removed code here
                 }
             }
+
             for (var pn = 0; pn < 5; pn++) {
                 gM("putt" + pn.toString()).position.z = 0;
                 gM("putt" + pn.toString()).isVisible = false;
