@@ -638,8 +638,6 @@ var createScene = async function () {
             checkerx.push(((nmesh.name).toLowerCase()).slice(0, 6));
         });
 
-        console.log(checkerx)
-
         if (checkerx.indexOf("start") == -1 || checkerx.indexOf("end") == -1 || checkerx.indexOf("course") == -1) {
             //IF YOU DIDN'T LABEL A START OR A END FOR THE GOLF COURSE
             let ydw = showToast('No GAME... your import does not contain a start,end, or a course', 1, 5000, function () {
@@ -1316,11 +1314,10 @@ var createScene = async function () {
                             ball.isVisible = true;
 
                             setTimeout(() => {
-                                trail.isVisible = true;
-
                                 BABYLON.Animation.CreateAndStartAnimation('camerapan', camera, 'target', 60, 30, camera.target.clone(), ball.position,
                                     BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease, () => {
                                         camera.lockedTarget = ball;
+                                        trail.isVisible = true;
                                     });
 
                             }, 100)
@@ -1487,7 +1484,6 @@ var createScene = async function () {
 
             //stoppedx++;
             camera.attachControl(canvas, true);
-            console.log(gM("inpointer").position.z);
 
             if (gM("putt4").position.z > 0.5) {
                 //set as new checkpoint as well :)
