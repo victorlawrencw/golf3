@@ -262,7 +262,7 @@ var createScene = async function () {
     const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
     pureColorMat.diffuseColor = new BABYLON.Color3(0.1, 0.61, 0.9);
     pureColorMat.specularColor = new BABYLON.Color3(0, 0, 0);
-    pureColorMat.specularPower = 0.2;
+    pureColorMat.specularPower = 0.3;
     waterground.material = pureColorMat;
 
 
@@ -349,8 +349,8 @@ var createScene = async function () {
             const z = positions[i * 3 + 2];
 
             // Combine two sine waves for a more natural ripple
-            const wave1 = Math.sin(x * 0.5 + timerr) * 0.2;
-            const wave2 = Math.cos(z * 0.4 + timerr * 0.8) * 0.2;
+            const wave1 = Math.sin(x * 0.5 + timerr) * 0.4;
+            const wave2 = Math.cos(z * 0.4 + timerr * 0.8) * 0.4;
 
             positions[i * 3 + 1] = wave1 + wave2; // Update Y coordinate
         }
@@ -683,7 +683,7 @@ var createScene = async function () {
 
 
             wateragg.body.setPrestepType(BABYLON.PhysicsPrestepType.TELEPORT);
-            water.position.y = min.y
+            water.position.y = (min.y-(startbbx*2));
             gM('grassHolder').position.y = min.y
             waterground.position.y = min.y
 
