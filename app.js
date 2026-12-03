@@ -1298,8 +1298,10 @@ var createScene = async function () {
                     //dispose the ball first... or rather make it invisible +the trail
                     ball.isVisible = false;
                     trail.isVisible = false;
-                    
+                
+                    const hitposs = ball.position;
                     camera.lockedTarget = null;
+                    camera.target = hitposs;
 
                     deconstruct();
                     //THE BALL WILL BE PUT IN THE PREVIOUS POSITION
