@@ -119,7 +119,7 @@ var createScene = async function () {
     //timesstep
     // };
 
-    let helper = scene.createDefaultEnvironment({ enableGroundShadow: true, createGround:false, skyboxSize: 300 });
+    let helper = scene.createDefaultEnvironment({ enableGroundShadow: true, createGround: false, skyboxSize: 300 });
     helper.setMainColor(new BABYLON.Color3(0.1, 0.61, 0.9));
 
 
@@ -255,7 +255,7 @@ var createScene = async function () {
     water.material = watermat;
     water.receiveShadows = true;
 
-    let waterground = BABYLON.MeshBuilder.CreateGround('wave', {width:300, height:300, subdivisions:50, updatable:true}, scene);
+    let waterground = BABYLON.MeshBuilder.CreateGround('wave', { width: 300, height: 300, subdivisions: 50, updatable: true }, scene);
 
     const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
     pureColorMat.diffuseColor = new BABYLON.Color3(0.1, 0.61, 0.9);
@@ -334,33 +334,33 @@ var createScene = async function () {
     scene.fogDensity = 0.01;
 
     // 3. Get initial vertex data
-let positions = waterground.getVerticesData(BABYLON.VertexBuffer.PositionKind);
-const numberOfVertices = positions.length / 3;
-let timerr = 0;
+    let positions = waterground.getVerticesData(BABYLON.VertexBuffer.PositionKind);
+    const numberOfVertices = positions.length / 3;
+    let timerr = 0;
 
 
-scene.registerBeforeRender(() => {
-    timerr += 0.05;
+    scene.registerBeforeRender(() => {
+        timerr += 0.05;
 
-    for (let i = 0; i < numberOfVertices; i++) {
-        const x = positions[i * 3];
-        const z = positions[i * 3 + 2];
+        for (let i = 0; i < numberOfVertices; i++) {
+            const x = positions[i * 3];
+            const z = positions[i * 3 + 2];
 
-        // Combine two sine waves for a more natural ripple
-        const wave1 = Math.sin(x * 0.5 + timerr) * 0.2;
-        const wave2 = Math.cos(z * 0.4 + timerr * 0.8) * 0.2;
-        
-        positions[i * 3 + 1] = wave1 + wave2; // Update Y coordinate
-    }
+            // Combine two sine waves for a more natural ripple
+            const wave1 = Math.sin(x * 0.5 + timerr) * 0.2;
+            const wave2 = Math.cos(z * 0.4 + timerr * 0.8) * 0.2;
 
-    // Apply the new positions and recalculate normals so lighting reacts to the waves
-    waterground.updateVerticesData(BABYLON.VertexBuffer.PositionKind, positions);
-    
-    const indices = waterground.getIndices();
-    let normals = waterground.getVerticesData(BABYLON.VertexBuffer.NormalKind);
-    BABYLON.VertexData.ComputeNormals(positions, indices, normals);
-    waterground.updateVerticesData(BABYLON.VertexBuffer.NormalKind, normals);
-});
+            positions[i * 3 + 1] = wave1 + wave2; // Update Y coordinate
+        }
+
+        // Apply the new positions and recalculate normals so lighting reacts to the waves
+        waterground.updateVerticesData(BABYLON.VertexBuffer.PositionKind, positions);
+
+        const indices = waterground.getIndices();
+        let normals = waterground.getVerticesData(BABYLON.VertexBuffer.NormalKind);
+        BABYLON.VertexData.ComputeNormals(positions, indices, normals);
+        waterground.updateVerticesData(BABYLON.VertexBuffer.NormalKind, normals);
+    });
 
     /*
     //BALL TRACK
@@ -1092,16 +1092,16 @@ scene.registerBeforeRender(() => {
         spect.position = ball.position;
 
 
-            for (var x = 0; x < 5; x++) {
-                var putt = BABYLON.MeshBuilder.CreateBox("putt" + x.toString(), { size: 0.07, flat: true, updatable: false }, scene);
-                putt.material = matt;
-                putt.isVisible = false;
-                putt.isPickable = false;
-                putt.parent = spect;
-                putt.scaling.x = 1.7;
-                putt.scaling.z = 1.7;
-                putt.scaling.y = 0.9;
-            }
+        for (var x = 0; x < 5; x++) {
+            var putt = BABYLON.MeshBuilder.CreateBox("putt" + x.toString(), { size: 0.07, flat: true, updatable: false }, scene);
+            putt.material = matt;
+            putt.isVisible = false;
+            putt.isPickable = false;
+            putt.parent = spect;
+            putt.scaling.x = 1.7;
+            putt.scaling.z = 1.7;
+            putt.scaling.y = 0.9;
+        }
 
 
         var actt = false;
@@ -1340,7 +1340,6 @@ scene.registerBeforeRender(() => {
                         position_disk.scaling.setAll(1);
                         inmat.alpha = 1;
 
-
                         //removed code here
                         for (var pn = 0; pn < 5; pn++) {
                             gM("putt" + pn.toString()).isVisible = true;
@@ -1419,7 +1418,6 @@ scene.registerBeforeRender(() => {
 
                         for (var pn = 0; pn < 5; pn++) {//DIFFERENCE IS JUST 1... THIS SHOULD BE SIMPLE TO USE
                             gM("putt" + pn.toString()).isVisible = true;
-                            gM("putt" + pn.toString()).position.z = distance * (0.18 * (pn + 1));
                         }
                         if (position_disk.isVisible == false && spect.isVisible == false) { position_disk.isVisible = true; spect.isVisible = true }
                         //This can be used for the pull instead of spect mesh
@@ -1440,6 +1438,12 @@ scene.registerBeforeRender(() => {
                     else {
                         shadower.position.z = distance * 0.8;
                         shadower.scaling.scaleInPlace(1 + (distance * 0.5))
+                    }
+
+
+
+                    for (var pn = 0; pn < 5; pn++) {
+                        gM("putt" + pn.toString()).position.z = distance * (0.18 * (pn + 1));
                     }
                     const pullpos = gM("putt4").position.z
 
