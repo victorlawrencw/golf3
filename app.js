@@ -595,9 +595,7 @@ var createScene = async function () {
             cdde.position.y += 0.1
         }, 20);
 
-        setTimeout(function () { clearInterval(intr); cdde.dispose() }, 900)
-        //THEN SCATTER IT AND DISPOSE
-
+        setTimeout(function () { clearInterval(intr); cdde.dispose() }, 400)
     }
 
 
@@ -1298,14 +1296,15 @@ var createScene = async function () {
                     //dispose the ball first... or rather make it invisible +the trail
                     ball.isVisible = false;
                     trail.isVisible = false;
+                    
                 
                     if(camera.lockedTarget != null){
                         const hitposs = camera.lockedTarget.getAbsolutePosition().clone();
                         camera.lockedTarget = null;
-                        camera.target = hitposs
+                        camera.target = hitposs;
+                        deconstruct()
                     }
 
-                    deconstruct();
                     //THE BALL WILL BE PUT IN THE PREVIOUS POSITION
 
                     if(resetalready == false){
@@ -1335,7 +1334,7 @@ var createScene = async function () {
                                         console.log(resetalready+ ' animation done '+Date.now())
                                     };
 
-                            }, 100);
+                            }, 200);
 }
                             showToast("Ball Revived", 2, 2000);
                             //PLAY minus 1 kinda sound
