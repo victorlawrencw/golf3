@@ -592,7 +592,7 @@ var createScene = async function () {
 
         //NOW ANIMATE
         BABYLON.Animation.CreateAndStartAnimation('decons', cdde, 'position', 60, 30, cdde.position.clone(), ((cdde.position).add(new BABYLON.Vector3(0, 0.5, 0))),
-            BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease)
+            BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease).onAnimationEnd = ()=>{cdde.dispose()}
     }
 
 
