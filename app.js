@@ -1120,6 +1120,37 @@ var createScene = async function () {
 
 
 
+        
+        ge('putt').onclick = changedputt();
+        ge('pith').onclick = changedputt();
+
+        function changedputt() {
+            const putted = sessionStorage.getItem('putt');
+            
+            if (putted == 'Classic') {
+                //the boxes and the stuffs here
+                position_disk.isVisible = true;
+                for (var pn = 0; pn < 5; pn++) {
+                    gM("putt" + pn.toString()).isVisible = true;
+                }
+                fillMat.setFloat("fill", 0.0);
+            }
+            else if (putted == 'Boxes') {
+                position_disk.isVisible = false;
+                for (var pn = 0; pn < 5; pn++) {
+                    gM("putt" + pn.toString()).isVisible = true;
+                }
+            }
+            else if (putted == 'Fill') {
+                position_disk.isVisible = true;
+                for (var pn = 0; pn < 5; pn++) {
+                    gM("putt" + pn.toString()).isVisible = false;
+                }
+            }
+        }
+
+
+
         /****** SPECIAL SECTION ******/
         scene.onBeforeRenderObservable.add(() => {
             if (failsafe == 1) return
@@ -1315,28 +1346,7 @@ var createScene = async function () {
 
         });
 
-        function changedputt() {
-            if (putted == 'Classic') {
-                //the boxes and the stuffs here
-                position_disk.isVisible = true;
-                for (var pn = 0; pn < 5; pn++) {
-                    gM("putt" + pn.toString()).isVisible = true;
-                }
-                fillMat.setFloat("fill", 0.0);
-            }
-            else if (putted == 'Boxes') {
-                position_disk.isVisible = false;
-                for (var pn = 0; pn < 5; pn++) {
-                    gM("putt" + pn.toString()).isVisible = true;
-                }
-            }
-            else if (putted == 'Fill') {
-                position_disk.isVisible = true;
-                for (var pn = 0; pn < 5; pn++) {
-                    gM("putt" + pn.toString()).isVisible = false;
-                }
-            }
-        }
+        
         //NORMALIZE PICKER POSITION.
         function mousemovef() {
             var pickResult = scene.pick(scene.pointerX, scene.pointerY);

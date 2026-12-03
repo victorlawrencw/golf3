@@ -935,6 +935,7 @@ button{cursor: pointer;}
 }
 #torus{
     border: 2px var(--blue) solid;
+    max-width:100px;
 }
 #trustwallet{
     border: 2px var(--blue) solid;

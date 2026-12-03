@@ -35,7 +35,7 @@
 	<script type="text/javascript">
 		/*CONSTANTS*/
 		const shapez = ["Sphere", "Box", "Cylinder"];
-		const puttz = ["Classic", "Boxes", "Simple", "Fill"];
+		const puttz = ["Classic", "Boxes", "Fill"];
 		const bools = ["true", "false"];
 		const col_array = ['5px 0 0px 1px var(--blue)', '0 -5px 0 1px var(--pink)', '-5px 0 0 1px var(--orange)', '0 5px 0 1px var(--yellow)'];
 
@@ -431,7 +431,7 @@
 						onclick="let newBall = toggler(ge('xyzz').innerHTML, shapez); ge('xyzz').innerHTML = newBall; ls.setItem('golf_shape', newBall); gshape = ls.getItem('golf_shape')"
 						class="blended">Ball<span>: </span><span id="xyzz"></span></button>
 					<button title="design of the digital putt" id="putt"
-						onclick="let newPutt = toggler(ge('xyzz2').innerHTML, puttz); ge('xyzz2').innerHTML = newPutt; ls.setItem('puttz', newPutt); putted = ls.getItem('puttz'); changedputt()"
+						onclick="let newPutt = toggler(ge('xyzz2').innerHTML, puttz); ge('xyzz2').innerHTML = newPutt; ls.setItem('puttz', newPutt); putted = ls.getItem('puttz')"
 						class="blended">Putt<span>: </span><span id="xyzz2"></span></button>
 					<button title="glsl shader post process... for fun: coming soon" id="postProcess"
 						onclick="showToast('You Sure?', 2, 10000, function(){ge('pp?').style.display='block'; sdrtt()})"
@@ -575,7 +575,7 @@
 			<!--PROLLY GONNA PUT A SIMPLE NOTIFICAION SCREEN OR SOME COOL STUFF HERE. IT WOULD BE COOL AS FUCK-->
 			<button id="resumer" class="mssb">RESUME</button>
 			<button id="sndop" class="mssb" onclick="settingsswitch('sound', 'sndop');">SOUND: OFF</button>
-			<button id="puth" class="mssb" onclick="let newPutt2 = toggler(ge('xyzz3').innerHTML, puttz); ge('xyzz3').innerHTML = newPutt2; ls.setItem('puttz', newPutt2); putted = ls.getItem('puttz'); changedputt()">PUTT<span>: </span><span id="xyzz3"></span></button>
+			<button id="puth" class="mssb" onclick="let newPutt2 = toggler(ge('xyzz3').innerHTML, puttz); ge('xyzz3').innerHTML = newPutt2; ls.setItem('puttz', newPutt2); putted = ls.getItem('puttz')">PUTT<span>: </span><span id="xyzz3"></span></button>
 			<button class="mssb" id="homer">MAIN MENU</button>
 		</div>
 		<div id="bottomM" class="panels" style="flex-flow: row-reverse; gap: 10px; font-family: dd; font-size: 19px;">
