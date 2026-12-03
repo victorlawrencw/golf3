@@ -349,7 +349,7 @@ var createScene = async function () {
     pulser.width = '100px';
     pulser.height = '100px'
     pulser.color = 'white';
-    pulser.thickness = 4;
+    pulser.thickness = 5;
     pulser.background = 'transparent';
     pulser.isPointerBlocker = false;
 
@@ -358,7 +358,7 @@ var createScene = async function () {
 
     let tpulse = 0;
     const pspeed = 0.05;
-    const pamp = 0.2;
+    const pamp = 0.1;
 
 
     scene.registerBeforeRender(() => {
@@ -1119,9 +1119,9 @@ var createScene = async function () {
             putt.isVisible = false;
             putt.isPickable = false;
             putt.parent = spect;
-            putt.scaling.x = 1.7;
-            putt.scaling.z = 1.7;
-            putt.scaling.y = 0.9;
+            putt.scaling.x = 1.9;
+            putt.scaling.z = 1.9;
+            putt.scaling.y = 1;
         }
 
 
@@ -1370,7 +1370,6 @@ var createScene = async function () {
                     stoppedx = true;
 
                     scene.getPhysicsEngine().setSubTimeStep(1000 / 120);
-                    //verify uniqueID, Prevent duplication
 
                     if (putted == "Classic") {
 
@@ -1384,7 +1383,7 @@ var createScene = async function () {
                         }
                     }
                     else if (putted == "Boxes") {
-                        if (pulling_disk.isEnabled() == false){ pulling_disk.isEnabled(true); pulser.isVisible=true}
+                        if (pulling_disk.isEnabled() == false ||  pulser.isVisible==false){ pulling_disk.isEnabled(true); pulser.isVisible=true}
 
                         for (var pn = 0; pn < 5; pn++) {
                             gM("putt" + pn.toString()).isVisible = true;
