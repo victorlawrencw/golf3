@@ -95,6 +95,13 @@ html, body {
     animation: colorblinky 1s linear none infinite;
 
 }
+.duds span{
+    position: relative;
+    width: 10px;
+    height: 45px;
+    margin-right: -3px;
+    
+}
 .frames{
     font-size:25px;
     outline:none;

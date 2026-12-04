@@ -58,6 +58,12 @@ function scaleCeilingDecimal(x, max = 3.6, steepness = 0.05) {
 
 var createDefaultEngine = function () { return new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true, disableWebGL2Support: false }); };
 var createScene = async function () {
+    //await audioEngine = new BABYLON.AudioEngine();
+    const audioEngine = await BABYLON.CreateAudioEngineAsync();
+
+    window.addEventListener('pointerdown', ()=>{
+        audioEngine.unlockAsync();
+    }, {once:true});
 
     BABYLON.Effect.ShadersStore["cupFillVertexShader"] = `
   precision highp float;
@@ -301,15 +307,21 @@ var createScene = async function () {
         }
         checkkicks()
     }
-
+    
+    const [hardhit, norhit, impactx, waterplop, stretched] =await Promise([
+        BABYLON.CreateSoundAsync('hardshot', 'metal-shot.wav', {loop:false}),
+        BABYLON.CreateSoundAsync('normalshot', 'assets/ballhit.wav', {loop:false}),
+        BABYLON.CreateSoundAsync('impact', 'assets\mixkit-light-impact-on-the-ground-2070.wav', {loop:false}),
+        BABYLON.CreateSoundAsync('water plop', 'metal-shot.wav', {loop:false}),
+        BABYLON.CreateSoundAsync('stretched', 'stretched.wav', {loop:false})
+    ]);
 
     async function playsound(nm) {
-        //await audioEngine.unlockAsync();
-        //if(sounds[nm]){
-        //sounds[nm].play()
-        //}
+        await audioEngine.unlockAsync();
+        if(sounds[nm]){
+        sounds[nm].play()
+        }
     }
-
 
     //load default course :)
     if (courseloc == undefined) { courseloc = 'https://golf3.onrender.com/boredApes.glb/' }
@@ -935,14 +947,22 @@ var createScene = async function () {
                             ball.physicsBody.getCollisionObservable().add(function (collision) {
                                 //if it collided against the course itself
                                 if ((collision.collidedAgainst.transformNode.name).indexOf('course') > -1) {
+                                    const colvalue = 
+                                    typeof collision.impulse === "number"
+                                    ? collision.impulse
+                                    : collision.impulse?.length() ?? 0;
+                                    
                                     let ioxd = BABYLON.Vector3.Distance(ball.physicsBody.getLinearVelocity(), BABYLON.Vector3.Zero());
-                                    //USE THE IMPULSE TO CALCULATE HOW LOUD THE SOUND WILL BE.
-                                    //max v is 1;
+
                                     if (ioxd > 5) {
                                         //ballhit.setVolume(1*baseVOL);
                                         //ballhit.play();
                                     }
-                                    else {
+
+                                    if(colvalue>0.5){
+                                        //when ball hits a surface hard
+                                        impactx.volume = Math.min(colvalue/15, 1.0);
+                                        impactx.play()
                                         //ballhit.setVolume((ioxd*5*baseVOL));
                                         //identifier... function for alerting the user of the ball hit... some sort of assurance when sound is disabled.
                                     }
@@ -1172,10 +1192,10 @@ var createScene = async function () {
 
         {
             if (ls.getItem('sound') == "false") {
-                //audioEngine.volume = 0
+                audioEngine.volume = 0
             }
             else {
-                //audioEngine.volume = 1
+                audioEngine.volume = 1
             }
         }
 
@@ -1530,6 +1550,9 @@ var createScene = async function () {
                 if (strr > 3.5) { scene.getPhysicsEngine().setSubTimeStep(1000 / 60) }
                 //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
                 ball.physicsBody.applyImpulse(strr, ball.getAbsolutePosition());
+                //use impulse to adjust volume or hit sound
+                if(strr<2.5){norhit.volume = Math.min(strr/4); norhit.play()}
+                else{hardhit.volume = Math.min(strr/4); hardhit.play()}
                 //position_disk.dispose();
                 position_disk.isVisible = false;
 

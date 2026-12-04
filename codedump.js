@@ -765,3 +765,28 @@ scene.onBeforeRenderObservable.add(() => {
             //clearInterval(intr);
             cdde.dispose()
         }, 400)
+
+
+
+
+        BABYLON.CreateSoundAsync('', '', {loop:false})
+
+
+
+
+
+
+
+            const sounds = {
+        jump: await BABYLON.CreateSoundAsync("jump", "sounds/jump.wav"),
+        click: await BABYLON.CreateSoundAsync("click", "sounds/click.wav"),
+        win: await BABYLON.CreateSoundAsync("win", "sounds/win.wav")
+    };
+
+    // Helper function to unlock audio on first interaction and play sound
+    async function playSfx(name) {
+        await audioEngine.unlockAsync();
+        if (sounds[name]) {
+            sounds[name].play();
+        }
+    }
