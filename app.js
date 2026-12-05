@@ -264,6 +264,7 @@ var createScene = async function () {
     water.receiveShadows = true;
 
     let waterground = BABYLON.MeshBuilder.CreateGround('wave', { width: 300, height: 300, subdivisions: 50, updatable: true }, scene);
+    waterground.receiveShadows = true;
 
     const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
     pureColorMat.diffuseColor = new BABYLON.Color3(0.1, 0.61, 0.9);
@@ -308,20 +309,26 @@ var createScene = async function () {
         checkkicks()
     }
     
-    const [hardhit, norhit, impactx, waterplop, stretched] =await Promise([
+    //load all sound tracks
+    const [hardhit, norhit, impactx, waterplop, stretched, playclick, readytoplay] = await Promise([
         BABYLON.CreateSoundAsync('hardshot', 'metal-shot.wav', {loop:false}),
         BABYLON.CreateSoundAsync('normalshot', 'assets/ballhit.wav', {loop:false}),
         BABYLON.CreateSoundAsync('impact', 'assets\mixkit-light-impact-on-the-ground-2070.wav', {loop:false}),
-        BABYLON.CreateSoundAsync('water plop', 'metal-shot.wav', {loop:false}),
-        BABYLON.CreateSoundAsync('stretched', 'stretched.wav', {loop:false})
+        BABYLON.CreateSoundAsync('water plop', 'assets\freesound_community-water-splash-80537.mp3', {loop:false}),
+        BABYLON.CreateSoundAsync('stretched', 'stretched.wav', {loop:false}),
+        BABYLON.CreateSoundAsync('click', 'assets\sounds\mixkit-camera-shutter-click-1133.wav', {loop:false}),
+        BABYLON.CreateSoundAsync('ready', 'assets\Readyplay.wav', {loop:false})
     ]);
 
-    async function playsound(nm) {
-        await audioEngine.unlockAsync();
-        if(sounds[nm]){
-        sounds[nm].play()
+    //makes a clicking sound when buttons are click
+    document.addEventListener('click', (evx)=>{
+        const crrr = evx.target.closest('button:not(:disabled), input[type="button"]:not(:disabled), input[type="submit"]:not(:disabled)');
+        if(crrr){
+            playclick.volume=0.7;
+            playclick.play()
         }
-    }
+    });
+
 
     //load default course :)
     if (courseloc == undefined) { courseloc = 'https://golf3.onrender.com/boredApes.glb/' }
@@ -458,17 +465,17 @@ var createScene = async function () {
                 const scd = scaleCeilingDecimal(zpos, val); //moves closer to the val hehe
                 //console.log(scd);
                 if (scd) {
-                    if (scd >= 2.9) {
+                    if (scd >= 2.85) {
                         //green
                         echb.diffuseColor = givenColor.color1;
                         return
                     }
-                    else if (scd >= 1 && scd < 2.9) {
+                    else if (scd >= 0.93 && scd < 2.85) {
                         //yellow
                         echb.diffuseColor = givenColor.color2;
                         return
                     }
-                    else if (scd < 1) {
+                    else if (scd < 0.93) {
                         //red
                         echb.diffuseColor = givenColor.color3
                         return;
@@ -503,46 +510,42 @@ var createScene = async function () {
 
     function genclouds() {
         //main holder
-        const invish = BABYLON.MeshBuilder.CreateBox('cloudHolder', { width: 500, depth: 500, height: 0.5 }, scene);
-        invish.isVisible = false;
+        const incl = BABYLON.MeshBuilder.CreateBox('cloudHolder', { width: 500, depth: 500, height: 0.5 }, scene);
+        incl.isVisible = false;
 
-        const box = BABYLON.MeshBuilder.CreateBox("box", { width: 0.4, height: 0.9, depth: 0.4 }, scene);
+        const box = BABYLON.MeshBuilder.CreateBox("cloudy", { width: 0.4, height: 0.9, depth: 0.4 }, scene);
         box.setPivotMatrix(BABYLON.Matrix.Translation(0, 0.5, 0), false);
 
-        box.parent = invish;
+        box.parent = incl;
 
-        const mat = new BABYLON.StandardMaterial("mat", scene);
-        mat.diffuseColor = new BABYLON.Color3(0.2, 0.7, 0.3); // Solid green
+        const mat = new BABYLON.StandardMaterial("maty", scene);
+        mat.diffuseColor = new BABYLON.Color3(0.9, 0.9, 0.95);
         mat.specularColor = new BABYLON.Color3(0, 0, 0);
         mat.specularPower = 0.2;
         box.material = mat;
 
-        // 2. Patch Settings
-        const numPatches = 16;      // Number of groups
-        const boxesPerPatch = 6;   // Boxes per group
-        const fieldSize = 90;       // Total area size
-        const patchRadius = 3.0;    // Size of each patch
+        const numPatches = 16;
+        const boxesPerPatch = 6;
+        const fieldSize = 100;
+        const patchRadius = 4.0;
 
         const matrices = [];
 
         // 3. Generate Patches
         for (let p = 0; p < numPatches; p++) {
-            // Pick a random center for this patch
             const patchX = (Math.random() - 0.5) * fieldSize;
             const patchZ = (Math.random() - 0.5) * fieldSize;
 
             for (let b = 0; b < boxesPerPatch; b++) {
-                // Random offset inside a circle around the patch center
                 const angle = Math.random() * Math.PI * 2;
                 const dist = Math.random() * patchRadius;
 
                 const x = patchX + Math.cos(angle) * dist;
                 const z = patchZ + Math.sin(angle) * dist;
-                const height = 0.3 + Math.random() * 0.8; // Random height between 1 and 3.5
+                const height = 1 + Math.random() * 0.8;
 
-                // Create transform matrix (Scale, No Rotation, Position)
                 const matrix = BABYLON.Matrix.Compose(
-                    new BABYLON.Vector3(0.2, height, 0.2),
+                    new BABYLON.Vector3(6, height, 3),
                     BABYLON.Quaternion.Identity(),
                     new BABYLON.Vector3(x, 0, z)
                 );
@@ -550,8 +553,18 @@ var createScene = async function () {
                 matrices.push(matrix);
             }
         }
-        invish.position = new BABYLON.Vector3(0, 100, 0);
+
+        box.thinInstanceAdd(matrices);
+        shadowGenerator.addShadowCaster(box);
+
+        incl.position = new BABYLON.Vector3(0, 100, 0);
         //the cloud will be animated and move. parent mesh should move itself
+
+        setInterval(
+            ()=>{
+                incl.rotation.y+=0.04;
+            }
+        )
     }
 
     function genBoxes() {
@@ -570,30 +583,25 @@ var createScene = async function () {
         mat.specularPower = 0.2;
         box.material = mat;
 
-        // 2. Patch Settings
-        const numPatches = 20;      // Number of groups
-        const boxesPerPatch = 6;   // Boxes per group
-        const fieldSize = 200;       // Total area size
-        const patchRadius = 3.0;    // Size of each patch
+        const numPatches = 20;
+        const boxesPerPatch = 12;
+        const fieldSize = 200;
+        const patchRadius = 4.0;
 
         const matrices = [];
 
-        // 3. Generate Patches
         for (let p = 0; p < numPatches; p++) {
-            // Pick a random center for this patch
             const patchX = (Math.random() - 0.5) * fieldSize;
             const patchZ = (Math.random() - 0.5) * fieldSize;
 
             for (let b = 0; b < boxesPerPatch; b++) {
-                // Random offset inside a circle around the patch center
                 const angle = Math.random() * Math.PI * 2;
                 const dist = Math.random() * patchRadius;
 
                 const x = patchX + Math.cos(angle) * dist;
                 const z = patchZ + Math.sin(angle) * dist;
-                const height = 0.3 + Math.random() * 0.8; // Random height between 1 and 3.5
+                const height = 0.3 + Math.random() * 0.8;
 
-                // Create transform matrix (Scale, No Rotation, Position)
                 const matrix = BABYLON.Matrix.Compose(
                     new BABYLON.Vector3(0.2, height, 0.2),
                     BABYLON.Quaternion.Identity(),
@@ -604,8 +612,8 @@ var createScene = async function () {
             }
         }
 
-        // 4. Render all boxes in one draw call
         box.thinInstanceAdd(matrices);
+        shadowGenerator.addShadowCaster(box);
 
 
     }
@@ -723,7 +731,7 @@ var createScene = async function () {
             wateragg.body.setPrestepType(BABYLON.PhysicsPrestepType.TELEPORT);
             water.position.y = (min.y-(startbbx*2));
             gM('grassHolder').position.y = min.y
-            waterground.position.y = min.y
+            waterground.position.y = (min.y+(startbbx));
 
             //camera.radius = bbxz;
             camera.lowerBetaLimit = 0.1;
@@ -1249,6 +1257,7 @@ var createScene = async function () {
             let t_v = BABYLON.Vector3.Distance(bv, BABYLON.Vector3.Zero());
 
             let getkicks = parseInt(sessionStorage.getItem('kicks'));
+
             if (kicked != 0 && getkicks == 0 && ball.intersectsPoint(gM("end").position, true) == false && t_v < 0.05 && xyz == 0) {
                 //USER LOST
                 //ge("loseimage").style.display = "block";
@@ -1292,6 +1301,7 @@ var createScene = async function () {
                 //ge("winimage").style.display = "block";
                 ge('losewinin').innerHTML = "YOU WIN";
                 ge('losewinin').style.color = "var(-green)";
+                ge("won").style.display = "flex";
                 camera.useAutoRotationBehavior = true;
 
 
@@ -1323,6 +1333,8 @@ var createScene = async function () {
                 }
             }
             else {
+                //Break the funtion if its already a win or a loss
+            if(ge('won').style.display == 'flex') return
                 //NO WIN YET                                            
 
 
@@ -1345,6 +1357,8 @@ var createScene = async function () {
                         const hitposs = camera.lockedTarget.getAbsolutePosition().clone();
                         camera.lockedTarget = null;
                         camera.target = hitposs;
+                        waterplop.volume = 0.5;
+                        waterplop.play();
                         deconstruct()
                     }
 
@@ -1385,15 +1399,15 @@ var createScene = async function () {
                         )
                     }
                 }
-                else if (t_v < 0.05 && hitAny && actt == false) {
-                    //ALLOW DRAG FUNCTION...
+                else if (t_v < 0.05 && hitAny && actt == false&&stoppedx == false) {
+                    //ALLOW DRAG FUNCTION... stoppedx is a switcher for knwing if ball has stopped, actt is for knowing to enable drag
                     stoppedx = true;
 
                     scene.getPhysicsEngine().setSubTimeStep(1000 / 120);
 
                     if (putted == "Classic") {
 
-                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { pulling_disk.isEnabled(true); position_disk.isVisible = true }
+                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { pulling_disk.isEnabled(true); position_disk.isVisible = true;}
                         gM('inpointer').isVisible = true;
                         position_disk.scaling.setAll(1);
                         inmat.alpha = 1;
@@ -1414,6 +1428,7 @@ var createScene = async function () {
                         if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { pulling_disk.isEnabled(true); position_disk.isVisible = true }
                         fillMat.setFloat("fill", 0.0);
                     }
+                    readytoplay.play()
 
                 }
                 else if (t_v > 0.1) {
@@ -1759,6 +1774,7 @@ var createScene = async function () {
     }
 
     function finishedsetup() {
+        const nrn = random_name;
         //WHEN THE WHOLE SCENE HAS BEEN SET COMPLETELY
         if (courseloc != 'https://golf3.onrender.com/boredApes.glb/' && loadtype == 'file') {
             loader.innerHTML = "Capturing Preview";
@@ -1795,7 +1811,7 @@ var createScene = async function () {
                                 let nim = obj.image;
                                 console.log(nim);
                                 const splitimg = nim.split('1')[1];
-                                const thegif = new Parse.File(random_name + '.gif', { base64: nim }, 'image/gif');
+                                const thegif = new Parse.File(nrn + '.gif', { base64: nim }, 'image/gif');
                                 thegif.save().then(function () {
                                     ximg = thegif.url();
 
@@ -1812,7 +1828,7 @@ var createScene = async function () {
                                             ///const myexport = btoa(JSON.stringify(BABYLON.SceneSerializer.SerializeMesh()));
 
                                             //const dFile = new Parse.File(random_name, {base64:myexport});
-                                            const dFile = new Parse.File(random_name, file);
+                                            const dFile = new Parse.File(nrn+'.glb', file);
                                             let lll = showToast('Saving...', 3, 5000, function () { lll = showToast('Patience Maaaam...', 3, 10000) });
                                             dFile.save().then(function () {
                                                 lll.remove();
@@ -1820,7 +1836,7 @@ var createScene = async function () {
 
                                                 // Save file reference to Parse ------ this will be read to append courses
                                                 const fileInfo = new Parse.Object('Courses');
-                                                fileInfo.set('name', random_name + '.glb');
+                                                fileInfo.set('name', nrn + '.glb');
                                                 fileInfo.set('owner_name', Parse.User.current().get("username"));
                                                 //Will change it to server time later
                                                 fileInfo.set('file', dFile);
@@ -1829,7 +1845,7 @@ var createScene = async function () {
 
                                                 fileInfo.save();
 
-                                                var ioj = showToast('Saved. Copy link?', 1, 1000, function () { let link = dFile.url(); navigator.clipboard.writeText(link) });
+                                                var ioj = showToast('Saved. Copy link?', 1, 1000, function () { let link = dFile.url(); navigator.clipboard.writeText(link); showToast('Copied', 1, 1000)});
                                                 ioj.style.left = '0px';
                                                 ioj.style.top = '62px';
 
