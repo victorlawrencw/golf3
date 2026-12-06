@@ -310,22 +310,28 @@ var createScene = async function () {
     }
     
     //load all sound tracks
-    const [hardhit, norhit, impactx, waterplop, stretched, playclick, readytoplay] = await Promise([
-        BABYLON.CreateSoundAsync('hardshot', 'metal-shot.wav', {loop:false}),
+    const [hardhit, norhit, impactx, waterplop, stretched, playclick, readytoplay, sclick] = await Promise([
+        BABYLON.CreateSoundAsync('hardshot', 'assets\metal-shot.wav', {loop:false}),
         BABYLON.CreateSoundAsync('normalshot', 'assets/ballhit.wav', {loop:false}),
         BABYLON.CreateSoundAsync('impact', 'assets\mixkit-light-impact-on-the-ground-2070.wav', {loop:false}),
         BABYLON.CreateSoundAsync('water plop', 'assets\freesound_community-water-splash-80537.mp3', {loop:false}),
-        BABYLON.CreateSoundAsync('stretched', 'stretched.wav', {loop:false}),
+        BABYLON.CreateSoundAsync('stretched', 'assets\stretch.wav', {loop:false}),
         BABYLON.CreateSoundAsync('click', 'assets\sounds\mixkit-camera-shutter-click-1133.wav', {loop:false}),
-        BABYLON.CreateSoundAsync('ready', 'assets\Readyplay.wav', {loop:false})
+        BABYLON.CreateSoundAsync('ready', 'assets\Readyplay.wav', {loop:false}),
+        BABYLON.CreateSoundAsync('sclick', 'assets\sounds\mixkit-single-classic-click-1116.wav', {loop:false})
     ]);
 
     //makes a clicking sound when buttons are click
     document.addEventListener('click', (evx)=>{
         const crrr = evx.target.closest('button:not(:disabled), input[type="button"]:not(:disabled), input[type="submit"]:not(:disabled)');
+        const crr2 = evx.target.closest('.toasty');
         if(crrr){
             playclick.volume=0.7;
             playclick.play()
+        }
+        if(crr2){
+            sclick.volume=0.7;
+            sclick.play()
         }
     });
 
@@ -392,14 +398,12 @@ var createScene = async function () {
             const x = positions[i * 3];
             const z = positions[i * 3 + 2];
 
-            // Combine two sine waves for a more natural ripple
             const wave1 = Math.sin(x * 0.5 + timerr) * 0.4;
             const wave2 = Math.cos(z * 0.4 + timerr * 0.8) * 0.4;
-
-            positions[i * 3 + 1] = wave1 + wave2; // Update Y coordinate
+ 
+            positions[i * 3 + 1] = wave1 + wave2;
         }
 
-        // Apply the new positions and recalculate normals so lighting reacts to the waves
         waterground.updateVerticesData(BABYLON.VertexBuffer.PositionKind, positions);
 
         const indices = waterground.getIndices();
@@ -468,16 +472,22 @@ var createScene = async function () {
                     if (scd >= 2.85) {
                         //green
                         echb.diffuseColor = givenColor.color1;
+                        stretched.volume = 0.9
+                        stretched.play()
                         return
                     }
                     else if (scd >= 0.93 && scd < 2.85) {
                         //yellow
                         echb.diffuseColor = givenColor.color2;
+                        stretched.volume = 0.6
+                        stretched.play()
                         return
                     }
                     else if (scd < 0.93) {
                         //red
-                        echb.diffuseColor = givenColor.color3
+                        echb.diffuseColor = givenColor.color3;
+                        stretched.volume = 0.2;
+                        stretched.play()
                         return;
                     }
                     else {
@@ -505,6 +515,10 @@ var createScene = async function () {
             // Convert HSV to Color3, then attach alpha for Color4
             const rgb = BABYLON.Color3.FromHSV(hue, saturation, value);
             scene.getMaterialByName('fillMat').setColor4('fillColor', new BABYLON.Color4(rgb.r, rgb.g, rgb.b, alpha));
+            if(val>3.9){
+                stretched.volume = 0.9;
+                stretched.play()
+            }
         }
     }
 
