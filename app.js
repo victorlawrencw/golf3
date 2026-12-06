@@ -294,6 +294,7 @@ var createScene = async function () {
 
     //CREATE RANDOM PATCHES OF BOXES TO SIMULATE LOW POLY GRASSES
     genBoxes();
+    genClouds();
 
 
     sessionStorage.setItem('kicks', 3);
@@ -311,14 +312,14 @@ var createScene = async function () {
     
     //load all sound tracks
     const [hardhit, norhit, impactx, waterplop, stretched, playclick, readytoplay, sclick] = await Promise([
-        BABYLON.CreateSoundAsync('hardshot', 'assets\metal-shot.wav', {loop:false}),
-        BABYLON.CreateSoundAsync('normalshot', 'assets/ballhit.wav', {loop:false}),
-        BABYLON.CreateSoundAsync('impact', 'assets\mixkit-light-impact-on-the-ground-2070.wav', {loop:false}),
-        BABYLON.CreateSoundAsync('water plop', 'assets\freesound_community-water-splash-80537.mp3', {loop:false}),
-        BABYLON.CreateSoundAsync('stretched', 'assets\stretch.wav', {loop:false}),
-        BABYLON.CreateSoundAsync('click', 'assets\sounds\mixkit-camera-shutter-click-1133.wav', {loop:false}),
-        BABYLON.CreateSoundAsync('ready', 'assets\Readyplay.wav', {loop:false}),
-        BABYLON.CreateSoundAsync('sclick', 'assets\sounds\mixkit-single-classic-click-1116.wav', {loop:false})
+        BABYLON.CreateSoundAsync('hardshot', 'assets\metal-shot.wav'),
+        BABYLON.CreateSoundAsync('normalshot', 'assets/ballhit.wav'),
+        BABYLON.CreateSoundAsync('impact', 'assets\mixkit-light-impact-on-the-ground-2070.wav'),
+        BABYLON.CreateSoundAsync('water plop', 'assets\freesound_community-water-splash-80537.mp3'),
+        BABYLON.CreateSoundAsync('stretched', 'assets\stretch.wav'),
+        BABYLON.CreateSoundAsync('click', 'assets\sounds\mixkit-camera-shutter-click-1133.wav'),
+        BABYLON.CreateSoundAsync('ready', 'assets\Readyplay.wav'),
+        BABYLON.CreateSoundAsync('sclick', 'assets\sounds\mixkit-single-classic-click-1116.wav')
     ]);
 
     //makes a clicking sound when buttons are click
@@ -360,7 +361,6 @@ var createScene = async function () {
     scene.fogColor = new BABYLON.Color3(0.9, 0.8, 0.8);
     scene.fogDensity = 0.01;
 
-    // 3. Get initial vertex data
     let positions = waterground.getVerticesData(BABYLON.VertexBuffer.PositionKind);
     const numberOfVertices = positions.length / 3;
     let timerr = 0;
@@ -522,7 +522,7 @@ var createScene = async function () {
         }
     }
 
-    function genclouds() {
+    function genClouds() {
         //main holder
         const incl = BABYLON.MeshBuilder.CreateBox('cloudHolder', { width: 500, depth: 500, height: 0.5 }, scene);
         incl.isVisible = false;
