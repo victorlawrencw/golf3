@@ -61,9 +61,9 @@ var createScene = async function () {
     //await audioEngine = new BABYLON.AudioEngine();
     const audioEngine = await BABYLON.CreateAudioEngineAsync();
 
-    window.addEventListener('pointerdown', ()=>{
+    window.addEventListener('pointerdown', () => {
         audioEngine.unlockAsync();
-    }, {once:true});
+    }, { once: true });
 
     BABYLON.Effect.ShadersStore["cupFillVertexShader"] = `
   precision highp float;
@@ -309,7 +309,7 @@ var createScene = async function () {
         }
         checkkicks()
     }
-    
+
     //load all sound tracks
     const [hardhit, norhit, impactx, waterplop, stretched, playclick, readytoplay, sclick] = await Promise([
         BABYLON.CreateSoundAsync('hardshot', 'assets\metal-shot.wav'),
@@ -323,15 +323,15 @@ var createScene = async function () {
     ]);
 
     //makes a clicking sound when buttons are click
-    document.addEventListener('click', (evx)=>{
+    document.addEventListener('click', (evx) => {
         const crrr = evx.target.closest('button:not(:disabled), input[type="button"]:not(:disabled), input[type="submit"]:not(:disabled)');
         const crr2 = evx.target.closest('.toasty');
-        if(crrr){
-            playclick.volume=0.7;
+        if (crrr) {
+            playclick.volume = 0.7;
             playclick.play()
         }
-        if(crr2){
-            sclick.volume=0.7;
+        if (crr2) {
+            sclick.volume = 0.7;
             sclick.play()
         }
     });
@@ -365,10 +365,10 @@ var createScene = async function () {
     const numberOfVertices = positions.length / 3;
     let timerr = 0;
 
-    
+
     //CAN BE SELECTED MESH FOR BOXES AND CLASSIC
     const guix = BABYLON.GUI.AdvancedDynamicTexture.CreateFullscreenUI('UI');
-    
+
 
     const pulser = new BABYLON.GUI.Ellipse('circle');
     pulser.width = '100px';
@@ -388,8 +388,8 @@ var createScene = async function () {
 
     scene.registerBeforeRender(() => {
         timerr += 0.05;
-        tpulse+=pspeed;
-        const scale = 1+Math.sin(tpulse)*pamp;
+        tpulse += pspeed;
+        const scale = 1 + Math.sin(tpulse) * pamp;
 
         pulser.scaleX = scale;
         pulser.scaleY = scale;
@@ -400,7 +400,7 @@ var createScene = async function () {
 
             const wave1 = Math.sin(x * 0.5 + timerr) * 0.4;
             const wave2 = Math.cos(z * 0.4 + timerr * 0.8) * 0.4;
- 
+
             positions[i * 3 + 1] = wave1 + wave2;
         }
 
@@ -445,7 +445,6 @@ var createScene = async function () {
         let gts = scene.getMeshesByTags(name);
         return gts;
     }
-
 
 
 
@@ -515,7 +514,7 @@ var createScene = async function () {
             // Convert HSV to Color3, then attach alpha for Color4
             const rgb = BABYLON.Color3.FromHSV(hue, saturation, value);
             scene.getMaterialByName('fillMat').setColor4('fillColor', new BABYLON.Color4(rgb.r, rgb.g, rgb.b, alpha));
-            if(val>3.9){
+            if (val > 3.9) {
                 stretched.volume = 0.9;
                 stretched.play()
             }
@@ -575,8 +574,8 @@ var createScene = async function () {
         //the cloud will be animated and move. parent mesh should move itself
 
         setInterval(
-            ()=>{
-                incl.rotation.y+=0.04;
+            () => {
+                incl.rotation.y += 0.04;
             }
         )
     }
@@ -652,7 +651,7 @@ var createScene = async function () {
 
         //NOW ANIMATE
         BABYLON.Animation.CreateAndStartAnimation('decons', cdde, 'position', 60, 30, cdde.position.clone(), ((cdde.position).add(new BABYLON.Vector3(0, 0.9, 0))),
-            BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease).onAnimationEnd = ()=>{cdde.dispose()}
+            BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease).onAnimationEnd = () => { cdde.dispose() }
     }
 
 
@@ -743,9 +742,9 @@ var createScene = async function () {
 
 
             wateragg.body.setPrestepType(BABYLON.PhysicsPrestepType.TELEPORT);
-            water.position.y = (min.y-(startbbx*2));
+            water.position.y = (min.y - (startbbx * 2));
             gM('grassHolder').position.y = min.y
-            waterground.position.y = (min.y+(startbbx));
+            waterground.position.y = (min.y + (startbbx));
 
             //camera.radius = bbxz;
             camera.lowerBetaLimit = 0.1;
@@ -834,14 +833,110 @@ var createScene = async function () {
 
                             const expag = new BABYLON.PhysicsAggregate(explosivex, BABYLON.PhysicsShapeType.MESH, { mass: 1, restitution: 0, friction: 0 }, scene);
                             expag.setCollisionCallbackEnabled(true);
-                            (m.physicsBody.getCollisionObservable).add(function (collision) {
+                            (explosivex.physicsBody.getCollisionObservable).add(function (collision) {
                                 //if it collided against ball, it will explode
-                                if (collision.collidedAgainst.transformNode.name == 'ball') { explode(origin, strength, radius, cdx) }
+                                if (collision.collidedAgainst.transformNode.name == 'ball') { explode(origin, strength, radius, cdx); explosivex.dispose() }
                             })
                         }
                     }
                     else if (mname.indexOf("glass") > -1) {
                         //The imported GLASS will be replaced by SPS or PCS with its corresponding shape - this one might be hard
+                        //WILL IMPLEMENTED LATER
+                        let iom = mname.indexOf("glass");
+                        m.computeWorldMatrix(true);
+                        m.bakeCurrentTransformIntoVertices();
+                        const sps = new BABYLON.SolidParticleSystem('BREAKABLE GLASS', { particleIntersection: true }, scene);
+                        sps.digest(m, { facetNb: 4, delta: 2 });
+
+                        const spsm = sps.buildMesh();
+                        spsm.material = m.material;
+                        spsm.setEnabled(false);
+
+                        let broken = false;
+                        let thr = 3;
+                        if (mname.length > iom + 5) thr = Number(mname.slice(iom + 5, iom + 7))
+
+                        const expag = new BABYLON.PhysicsAggregate(m, BABYLON.PhysicsShapeType.CONVEX_HULL, { mass: 1, restitution: 0, friction: 0 }, scene);
+                        expag.setCollisionCallbackEnabled(true);
+                        (m.physicsBody.getCollisionObservable).add(function (collision) {
+                            if (collision.collidedAgainst.transformNode.name == 'ball') {
+                                //break the glass hehehehehe
+                                if (broken == true) return;
+
+                                if (collision.impulse < thr) return
+
+                                htpt = collision.point || m.getAbsolutePosition();
+                                htnm = collision.normal || new BABYLON.Vector3(0, 1, 0);
+                                breakit(htpt, htnm, collision.impulse);
+                            }
+                        })
+
+
+                        function breakit(hitPoint, hitNormal, impactForce) {
+                            broken = true;
+
+                            // Remove the intact mesh and its physics collider so shards don't get stuck inside it
+                            m.setEnabled(false);
+                            expag.dispose();
+
+                            // Sync SPS position/rotation if the intact mesh moved before breaking
+                            spsm.position.copyFrom(m.position);
+                            spsm.rotationQuaternion = m.rotationQuaternion?.clone();
+                            spsm.setEnabled(true);
+
+                            // Compute each shard's velocity away from the exact point of impact
+                            const power = Math.min(impactForce * 0.05, 0.5); // Cap max explosion speed
+
+                            for (let p = 0; p < sps.nbParticles; p++) {
+                                const particle = sps.particles[p];
+
+                                // World position of this specific shard
+                                const shardWorldPos = particle.position.add(spsm.position);
+
+                                // Vector pointing from the impact point toward this shard
+                                const blastDir = shardWorldPos.subtract(hitPoint);
+                                const distance = Math.max(blastDir.length(), 0.1);
+                                blastDir.normalize();
+
+                                // Shards closer to the hit point fly faster; blend with impact direction
+                                const falloff = 1 / (1 + distance * 0.5);
+                                particle.velocity = blastDir
+                                    .scale(power * falloff)
+                                    .add(hitNormal.scale(-power * 0.5)) // Push along the hit direction
+                                    .add(new BABYLON.Vector3(
+                                        (Math.random() - 0.5) * 0.05, // Slight natural jitter
+                                        Math.random() * 0.08,
+                                        (Math.random() - 0.5) * 0.05
+                                    ));
+
+                                particle.rotationVelocity = new BABYLON.Vector3(
+                                    (Math.random() - 0.5) * 0.25,
+                                    (Math.random() - 0.5) * 0.25,
+                                    (Math.random() - 0.5) * 0.25
+                                );
+                            }
+
+                            sps.setParticles();
+                        }
+
+                        // 7. Animate shards with gravity & floor bounce after breaking
+                        const gravity = -0.015;
+                        sps.updateParticle = (particle) => {
+                            if (!isBroken) return;
+
+                            particle.velocity.y += gravity;
+                            particle.position.addInPlace(particle.velocity);
+                            particle.rotation.addInPlace(particle.rotationVelocity);
+
+                            // Floor bounce at y = 0
+                            if (particle.position.y + spsm.position.y < 0) {
+                                particle.position.y = -spsm.position.y;
+                                particle.velocity.y *= -0.3;
+                                particle.velocity.x *= 0.7;
+                                particle.velocity.z *= 0.7;
+                                particle.rotationVelocity.scaleInPlace(0.6);
+                            }
+                        };
                     }
 
                     else if (mname.indexOf("bouncer") > -1) {
@@ -861,8 +956,9 @@ var createScene = async function () {
                             let mass = Number(mname.slice(iom + 6, iom + 7)) * 0.1;
                             let restitution = 0;
                             let friction = 0.5;
-                            if (mname.length > iom + 7) restitution = Number(mname.slice(iom + 7, iom + 8)) * 0.1
-                            if (mname.length > iom + 8) friction = Number(mname.slice(iom + 8, iom + 9)) * 0.1
+                            if (mname.length == 6) mass = 1;
+                            if (mname.length > iom + 7) restitution = Number(mname.slice(iom + 7, iom + 8)) * 0.1;
+                            if (mname.length > iom + 8) friction = Number(mname.slice(iom + 8, iom + 9)) * 0.1;
                             new BABYLON.PhysicsAggregate(bouncerx, BABYLON.PhysicsShapeType.CONVEXHULL, { mass: mass, restitution: restitution, friction: friction }, scene)
                         }
                     }
@@ -969,11 +1065,11 @@ var createScene = async function () {
                             ball.physicsBody.getCollisionObservable().add(function (collision) {
                                 //if it collided against the course itself
                                 if ((collision.collidedAgainst.transformNode.name).indexOf('course') > -1) {
-                                    const colvalue = 
-                                    typeof collision.impulse === "number"
-                                    ? collision.impulse
-                                    : collision.impulse?.length() ?? 0;
-                                    
+                                    const colvalue =
+                                        typeof collision.impulse === "number"
+                                            ? collision.impulse
+                                            : collision.impulse?.length() ?? 0;
+
                                     let ioxd = BABYLON.Vector3.Distance(ball.physicsBody.getLinearVelocity(), BABYLON.Vector3.Zero());
 
                                     if (ioxd > 5) {
@@ -981,9 +1077,9 @@ var createScene = async function () {
                                         //ballhit.play();
                                     }
 
-                                    if(colvalue>0.5){
+                                    if (colvalue > 0.5) {
                                         //when ball hits a surface hard
-                                        impactx.volume = Math.min(colvalue/15, 1.0);
+                                        impactx.volume = Math.min(colvalue / 15, 1.0);
                                         impactx.play()
                                         //ballhit.setVolume((ioxd*5*baseVOL));
                                         //identifier... function for alerting the user of the ball hit... some sort of assurance when sound is disabled.
@@ -1348,7 +1444,7 @@ var createScene = async function () {
             }
             else {
                 //Break the funtion if its already a win or a loss
-            if(ge('won').style.display == 'flex') return
+                if (ge('won').style.display == 'flex') return
                 //NO WIN YET                                            
 
 
@@ -1413,7 +1509,7 @@ var createScene = async function () {
                         )
                     }
                 }
-                else if (t_v < 0.05 && hitAny && actt == false&&stoppedx == false) {
+                else if (t_v < 0.05 && hitAny && actt == false && stoppedx == false) {
                     //ALLOW DRAG FUNCTION... stoppedx is a switcher for knwing if ball has stopped, actt is for knowing to enable drag
                     stoppedx = true;
 
@@ -1421,7 +1517,7 @@ var createScene = async function () {
 
                     if (putted == "Classic") {
 
-                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { pulling_disk.isEnabled(true); position_disk.isVisible = true;}
+                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { pulling_disk.isEnabled(true); position_disk.isVisible = true; }
                         gM('inpointer').isVisible = true;
                         position_disk.scaling.setAll(1);
                         inmat.alpha = 1;
@@ -1431,7 +1527,7 @@ var createScene = async function () {
                         }
                     }
                     else if (putted == "Boxes") {
-                        if (pulling_disk.isEnabled() == false ||  pulser.isVisible==false){ pulling_disk.isEnabled(true); pulser.isVisible=true}
+                        if (pulling_disk.isEnabled() == false || pulser.isVisible == false) { pulling_disk.isEnabled(true); pulser.isVisible = true }
 
                         for (var pn = 0; pn < 5; pn++) {
                             gM("putt" + pn.toString()).isVisible = true;
@@ -1492,7 +1588,7 @@ var createScene = async function () {
             spect.rotation.y = Math.atan2(diffX, diffY);
             tension(distance, gM("putt4").position.z);
 
-            if(pulser.isVisible==true) pulser.isVisible=false;
+            if (pulser.isVisible == true) pulser.isVisible = false;
 
             if (pickResult.hit) {
                 if (distance <= 4) {
@@ -1507,11 +1603,11 @@ var createScene = async function () {
                         for (var pn = 0; pn < 5; pn++) {//DIFFERENCE IS JUST 1... THIS SHOULD BE SIMPLE TO USE
                             gM("putt" + pn.toString()).isVisible = true;
                         }
-                        if (position_disk.isVisible == false && spect.isVisible == false) { position_disk.isVisible = true; spect.isVisible = true; pulser.isVisible=false; }
+                        if (position_disk.isVisible == false && spect.isVisible == false) { position_disk.isVisible = true; spect.isVisible = true; pulser.isVisible = false; }
                         //This can be used for the pull instead of spect mesh
                     }
                     else if (putted == "Boxes") {
-                        if (spect.isVisible == false) { position_disk.isVisible = false; spect.isVisible = true; pulser.isVisible=false; }
+                        if (spect.isVisible == false) { position_disk.isVisible = false; spect.isVisible = true; pulser.isVisible = false; }
                         for (var pn = 0; pn < 5; pn++) {
                             gM("putt" + pn.toString()).isVisible = true;
                             gM("putt" + pn.toString()).position.z = distance * (0.18 * (pn + 1));
@@ -1580,8 +1676,8 @@ var createScene = async function () {
                 //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
                 ball.physicsBody.applyImpulse(strr, ball.getAbsolutePosition());
                 //use impulse to adjust volume or hit sound
-                if(strr<2.5){norhit.volume = Math.min(strr/4); norhit.play()}
-                else{hardhit.volume = Math.min(strr/4); hardhit.play()}
+                if (strr < 2.5) { norhit.volume = Math.min(strr / 4); norhit.play() }
+                else { hardhit.volume = Math.min(strr / 4); hardhit.play() }
                 //position_disk.dispose();
                 position_disk.isVisible = false;
 
@@ -1603,7 +1699,7 @@ var createScene = async function () {
 
                     }
                     inmat.alpha = 0;
-                    if(putted == 'Boxes') pulser.isVisible=true;
+                    if (putted == 'Boxes') pulser.isVisible = true;
                     //removed code here
                 }
             }
@@ -1663,18 +1759,20 @@ var createScene = async function () {
 
     // Radial explosion
     function explode(origin, strength, radius, cdx) {
-        setTimeout(function (origin, strength, radius) {
+
+        setTimeout(function (or = origin, str = strength, rad = radius) {
             let event = pH.applyRadialExplosionImpulse( // or .applyRadialExplosionForce
-                origin,
+                or,
                 {
-                    radius: radius,
-                    strength: strength,
+                    radius: rad,
+                    strength: str,
                     falloff: BABYLON.PhysicsRadialImpulseFalloff.Linear, // or BABYLON.PhysicsRadialImpulseFalloff.Constant
                 }
             );
 
             // Debug
             let eventData = event.getData();
+            console.log(eventData)
         }, cdx);
     }
 
@@ -1842,7 +1940,7 @@ var createScene = async function () {
                                             ///const myexport = btoa(JSON.stringify(BABYLON.SceneSerializer.SerializeMesh()));
 
                                             //const dFile = new Parse.File(random_name, {base64:myexport});
-                                            const dFile = new Parse.File(nrn+'.glb', file);
+                                            const dFile = new Parse.File(nrn + '.glb', file);
                                             let lll = showToast('Saving...', 3, 5000, function () { lll = showToast('Patience Maaaam...', 3, 10000) });
                                             dFile.save().then(function () {
                                                 lll.remove();
@@ -1859,7 +1957,7 @@ var createScene = async function () {
 
                                                 fileInfo.save();
 
-                                                var ioj = showToast('Saved. Copy link?', 1, 1000, function () { let link = dFile.url(); navigator.clipboard.writeText(link); showToast('Copied', 1, 1000)});
+                                                var ioj = showToast('Saved. Copy link?', 1, 1000, function () { let link = dFile.url(); navigator.clipboard.writeText(link); showToast('Copied', 1, 1000) });
                                                 ioj.style.left = '0px';
                                                 ioj.style.top = '62px';
 
