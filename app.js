@@ -311,15 +311,15 @@ var createScene = async function () {
     }
 
     //load all sound tracks
-    const [hardhit, norhit, impactx, waterplop, stretched, playclick, readytoplay, sclick] = await Promise([
-        BABYLON.CreateSoundAsync('hardshot', 'assets\metal-shot.wav'),
+    const [hardhit, norhit, impactx, waterplop, stretched, playclick, readytoplay, sclick] = await new Promise([
+        BABYLON.CreateSoundAsync('hardshot', 'assets/metal-shot.wav'),
         BABYLON.CreateSoundAsync('normalshot', 'assets/ballhit.wav'),
-        BABYLON.CreateSoundAsync('impact', 'assets\mixkit-light-impact-on-the-ground-2070.wav'),
-        BABYLON.CreateSoundAsync('water plop', 'assets\freesound_community-water-splash-80537.mp3'),
-        BABYLON.CreateSoundAsync('stretched', 'assets\stretch.wav'),
-        BABYLON.CreateSoundAsync('click', 'assets\sounds\mixkit-camera-shutter-click-1133.wav'),
-        BABYLON.CreateSoundAsync('ready', 'assets\Readyplay.wav'),
-        BABYLON.CreateSoundAsync('sclick', 'assets\sounds\mixkit-single-classic-click-1116.wav')
+        BABYLON.CreateSoundAsync('impact', 'assets/mixkit-light-impact-on-the-ground-2070.wav'),
+        BABYLON.CreateSoundAsync('water plop', 'assets/freesound_community-water-splash-80537.mp3'),
+        BABYLON.CreateSoundAsync('stretched', 'assets/stretch.wav'),
+        BABYLON.CreateSoundAsync('click', 'assets/sounds/mixkit-camera-shutter-click-1133.wav'),
+        BABYLON.CreateSoundAsync('ready', 'assets/Readyplay.wav'),
+        BABYLON.CreateSoundAsync('sclick', 'assets/sounds/mixkit-single-classic-click-1116.wav')
     ]);
 
     //makes a clicking sound when buttons are click
