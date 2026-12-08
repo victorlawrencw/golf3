@@ -274,10 +274,12 @@ var createScene = async function () {
 
 
     const shadowGenerator = new BABYLON.CascadedShadowGenerator(2048, elight);
-    //shadowGenerator.bias = 0.00001; // Try values between 0.0005 and 0.01
-    shadowGenerator.usePercentageCloserFiltering = false;
+    shadowGenerator.usePercentageCloserFiltering = true;
+    shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_LOW;
     shadowGenerator.useContactHardeningShadow = false;
-    shadowGenerator.lambda = 0.9
+    shadowGenerator.lambda = 0.9;
+    shadowGenerator.bias = 0.005;
+    shadowGenerator.normalBias = 0.02;
 
 
 
@@ -527,10 +529,10 @@ var createScene = async function () {
 
     function genClouds() {
         //main holder
-        const incl = BABYLON.MeshBuilder.CreateBox('cloudHolder', { width: 500, depth: 500, height: 0.5 }, scene);
+        const incl = BABYLON.MeshBuilder.CreateBox('cloudHolder', { width: 500, depth: 500, height: 10 }, scene);
         incl.isVisible = false;
 
-        const box = BABYLON.MeshBuilder.CreateBox("cloudy", { width: 0.4, height: 0.9, depth: 0.4 }, scene);
+        const box = BABYLON.MeshBuilder.CreateBox("cloudy", { width: 4, height: 3, depth: 7 }, scene);
         box.setPivotMatrix(BABYLON.Matrix.Translation(0, 0.5, 0), false);
 
         box.parent = incl;
@@ -559,10 +561,10 @@ var createScene = async function () {
 
                 const x = patchX + Math.cos(angle) * dist;
                 const z = patchZ + Math.sin(angle) * dist;
-                const height = 1 + Math.random() * 0.8;
+                const width = 1 + Math.random() * 0.8;
 
                 const matrix = BABYLON.Matrix.Compose(
-                    new BABYLON.Vector3(6, height, 3),
+                    new BABYLON.Vector3(6, 2, width),
                     BABYLON.Quaternion.Identity(),
                     new BABYLON.Vector3(x, 0, z)
                 );
@@ -600,7 +602,7 @@ var createScene = async function () {
         mat.specularPower = 0.2;
         box.material = mat;
 
-        const numPatches = 20;
+        const numPatches = 30;
         const boxesPerPatch = 12;
         const fieldSize = 200;
         const patchRadius = 4.0;
@@ -1083,7 +1085,7 @@ var createScene = async function () {
 
                                     console.log(colvalue);
 
-                                    if (colvalue > 5) {
+                                    if (colvalue > 2) {
                                         //when ball hits a surface hard
                                         impactx.volume = Math.min(colvalue / 15, 1.0);
                                         impactx.play()
@@ -1180,7 +1182,7 @@ var createScene = async function () {
         position_disk.enableEdgesRendering();
         position_disk.edgesWidth = 2 / startbbx;
         position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
-        position_disk.isVisible=false;
+        position_disk.isVisible = false;
         //position_disk.material = shadowmat;
 
         var pulling_disk = BABYLON.MeshBuilder.CreateDisc('holder', { tessellation: 8, radius: 100 }, scene);
