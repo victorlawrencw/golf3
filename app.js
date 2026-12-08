@@ -1081,6 +1081,8 @@ var createScene = async function () {
                                         //ballhit.play();
                                     }
 
+                                    console.log(colvalue);
+
                                     if (colvalue > 0.5) {
                                         //when ball hits a surface hard
                                         impactx.volume = Math.min(colvalue / 15, 1.0);
