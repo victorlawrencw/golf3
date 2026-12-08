@@ -273,10 +273,14 @@ var createScene = async function () {
     waterground.material = pureColorMat;
 
 
-    const shadowGenerator = new BABYLON.ShadowGenerator(2048, elight);
+    const shadowGenerator = new BABYLON.CascadedShadowGenerator(2048, elight);
     //shadowGenerator.bias = 0.00001; // Try values between 0.0005 and 0.01
-    shadowGenerator.usePercentageCloserFiltering = true;
-    shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_HIGH;
+    shadowGenerator.usePercentageCloserFiltering = false;
+    shadowGenerator.useContactHardeningShadow = false;
+    shadowGenerator.lambda = 0.9
+
+
+
 
     const generateRandomString = (length = 10) => Math.random().toString(20).substr(2, length);
     const random_name = generateRandomString(200) + '.glb';
