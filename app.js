@@ -311,7 +311,7 @@ var createScene = async function () {
     }
 
     //load all sound tracks
-    const [hardhit, norhit, impactx, waterplop, stretched, playclick, readytoplay, sclick] = await new Promise([
+    const [hardhit, norhit, impactx, waterplop, stretched, playclick, readytoplay, sclick] = await Promise.all([
         BABYLON.CreateSoundAsync('hardshot', 'assets/metal-shot.wav'),
         BABYLON.CreateSoundAsync('normalshot', 'assets/ballhit.wav'),
         BABYLON.CreateSoundAsync('impact', 'assets/mixkit-light-impact-on-the-ground-2070.wav'),
