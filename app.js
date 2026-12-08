@@ -51,7 +51,7 @@ function scaleAndClamp(x, max = 4) {
     return Math.min(scaled, max);
 }
 
-function scaleCeilingDecimal(x, max = 3.6, steepness = 0.05) {
+function scaleCeilingDecimal(x, max = 3.6, steepness = 0.04) {
     const result = max * (x / (x + steepness));
     return Number(result.toFixed(2));
 }
@@ -482,15 +482,15 @@ var createScene = async function () {
                     else if (scd >= 0.93 && scd < 2.85) {
                         //yellow
                         echb.diffuseColor = givenColor.color2;
-                        stretched.volume = 0.6
-                        stretched.play()
+                        //stretched.volume = 0.6
+                        //stretched.play()
                         return
                     }
                     else if (scd < 0.93) {
                         //red
                         echb.diffuseColor = givenColor.color3;
-                        stretched.volume = 0.2;
-                        stretched.play()
+                        //stretched.volume = 0.2;
+                        //stretched.play()
                         return;
                     }
                     else {
@@ -1083,7 +1083,7 @@ var createScene = async function () {
 
                                     console.log(colvalue);
 
-                                    if (colvalue > 0.5) {
+                                    if (colvalue > 5) {
                                         //when ball hits a surface hard
                                         impactx.volume = Math.min(colvalue / 15, 1.0);
                                         impactx.play()
@@ -1180,7 +1180,7 @@ var createScene = async function () {
         position_disk.enableEdgesRendering();
         position_disk.edgesWidth = 2 / startbbx;
         position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
-        //position_disk.isVisible=false;
+        position_disk.isVisible=false;
         //position_disk.material = shadowmat;
 
         var pulling_disk = BABYLON.MeshBuilder.CreateDisc('holder', { tessellation: 8, radius: 100 }, scene);
