@@ -500,7 +500,7 @@ var createScene = async function () {
         //0-4 both the boxes and the distance
         //let me write it mathematically and plainly first... this is still hard to understand
 
-        const xcd = getBoxStates(val, -2, 0);
+        const xcd = getBoxStates(val);
 
         if (putted == 'Boxes') {
             for (let nmx = 0; nmx < 5; nmx++) {
