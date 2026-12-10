@@ -277,7 +277,7 @@ var createScene = async function () {
     waterground.receiveShadows = true;
 
     const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
-    pureColorMat.diffuseColor = new BABYLON.Color3(0.1, 0.61, 0.9);
+    pureColorMat.diffuseColor = new BABYLON.Color3(0, 0.71, 1);
     pureColorMat.specularColor = new BABYLON.Color3(0, 0, 0);
     pureColorMat.specularPower = 0.3;
     waterground.material = pureColorMat;
@@ -1481,9 +1481,11 @@ var createScene = async function () {
             else if (failsafe == 0 && scene.physicsEnabled == false) scene.physicsEnabled = true;
 
             let bv = ball.physicsBody.getLinearVelocity();
+            let avl = ball.physicsBody.getAngularVelocity();
             let t_v = BABYLON.Vector3.Distance(bv, BABYLON.Vector3.Zero());
 
             ge('Binfo').innerHTML = (t_v).toFixed(2) + 'm/s';
+            ge('angvel').innerHTML = (BABYLON.Vector3.Distance(avl, BABYLON.Vector3.Zero())).toFixed(2) + 'm/s';
 
             let getkicks = parseInt(sessionStorage.getItem('kicks'));
 
@@ -1761,7 +1763,7 @@ var createScene = async function () {
                 let xtrr = inpointer.getAbsolutePosition();
                 let pull = pickResult.pickedPoint.subtract(ball.position);
 
-                strr = BABYLON.Vector3.Clamp(ball.position.subtract(xtrr).multiply(new BABYLON.Vector3(1, 0, 1)), 0.01, 4);
+                strr = BABYLON.Vector3.Clamp(ball.position.subtract(xtrr).multiply(new BABYLON.Vector3(1, 0, 1)), 0.01, 9);
                 inmat.alpha = 1;
             }
         }

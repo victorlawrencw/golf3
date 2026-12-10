@@ -3,7 +3,7 @@
     --orange: #ff8000;
     --yellow: #ffee00;
     --blue: #00b7fd;
-    /**alternate green which was the green I used before is #ff1100**/
+    /**alternate green which was the green I used before is #ff1100    00, 183, 253**/
     --green: #45e450;
     --white: #ffffff;
     --black: #000000;
@@ -1157,6 +1157,15 @@ flex-wrap: nowrap;
     left: 10px;
     font-family: dd;
     font-size: 30px;
+}
+#angvel{
+    width: 100px;
+    height: 40px;
+    position: fixed;
+    bottom: 60px;
+    left: 10px;
+    font-family: dd;
+    font-size: 20px;
 }
 .tabs, .floaters{
     padding-top: 0;
