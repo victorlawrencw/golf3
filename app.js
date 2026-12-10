@@ -590,7 +590,7 @@ function getBoxStates(farthestBoxPos, minThreshold = 0.18, maxThreshold = 3.6) {
 
         const numPatches = 16;
         const boxesPerPatch = 6;
-        const fieldSize = 100;
+        const fieldSize = 500;
         const patchRadius = 4.0;
 
         const matrices = [];
@@ -621,12 +621,12 @@ function getBoxStates(farthestBoxPos, minThreshold = 0.18, maxThreshold = 3.6) {
         box.thinInstanceAdd(matrices);
         shadowGenerator.addShadowCaster(box);
 
-        incl.position = new BABYLON.Vector3(0, 100, 0);
+        incl.position = new BABYLON.Vector3(-130, 70, -80);
         //the cloud will be animated and move. parent mesh should move itself
 
         setInterval(
             () => {
-                incl.rotation.y += 0.04;
+                incl.rotation.z += 0.01;
             }
         )
     }
@@ -1122,8 +1122,6 @@ function getBoxStates(farthestBoxPos, minThreshold = 0.18, maxThreshold = 3.6) {
                                             : collision.impulse?.length() ?? 0;
 
                                 if ((collision.collidedAgainst.transformNode.name.toLowerCase()).indexOf('course') > -1) {
-
-                                    console.log(colvalue);
 
                                     if (colvalue > 2) {
                                         //when ball hits a surface hard
