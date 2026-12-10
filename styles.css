@@ -1026,7 +1026,7 @@ flex-wrap: nowrap;
     pointer-events: auto;
     touch-action: manipulation;
 }
-.ingame svg{
+.ingame svg, .ingame img{
     pointer-events: all;
 }
 #resetball{
@@ -1134,6 +1134,15 @@ flex-wrap: nowrap;
     gap: 5px;
     justify-self: end;
     flex-flow: row-reverse;
+}
+#Binfo{
+    width: 100px;
+    height: 40px;
+    position: fixed;
+    bottom: 10px;
+    left: 10px;
+    font-family: dd;
+    font-size: 30px;
 }
 .tabs, .floaters{
     padding-top: 0;

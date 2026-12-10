@@ -847,7 +847,7 @@ var createScene = async function () {
                     }
                     else if (mname.indexOf("glass") > -1) {
                         //The imported GLASS will be replaced by SPS or PCS with its corresponding shape - this one might be hard
-                        //WILL IMPLEMENTED LATER
+                        //WILL BE IMPLEMENTED LATER... IMPLEMENTED NOW, NOT TESTED YET
                         let iom = mname.indexOf("glass");
                         m.computeWorldMatrix(true);
                         m.bakeCurrentTransformIntoVertices();
@@ -1070,27 +1070,25 @@ var createScene = async function () {
                             ball.physicsBody.setCollisionCallbackEnabled(true);
                             ball.physicsBody.getCollisionObservable().add(function (collision) {
                                 //if it collided against the course itself
-                                if ((collision.collidedAgainst.transformNode.name).indexOf('course') > -1) {
                                     const colvalue =
                                         typeof collision.impulse === "number"
                                             ? collision.impulse
                                             : collision.impulse?.length() ?? 0;
 
-                                    let ioxd = BABYLON.Vector3.Distance(ball.physicsBody.getLinearVelocity(), BABYLON.Vector3.Zero());
-
-                                    if (ioxd > 5) {
-                                        //ballhit.setVolume(1*baseVOL);
-                                        //ballhit.play();
-                                    }
+                                if ((collision.collidedAgainst.transformNode.name.toLowerCase()).indexOf('course') > -1) {
 
                                     console.log(colvalue);
 
                                     if (colvalue > 2) {
                                         //when ball hits a surface hard
+                                        const tmm = scene.getMaterialByName('trailm');
+                                        tmm.diffuseColor = new BABYLON.Color3(1,1,1);
                                         impactx.volume = Math.min(colvalue / 15, 1.0);
-                                        impactx.play()
-                                        //ballhit.setVolume((ioxd*5*baseVOL));
-                                        //identifier... function for alerting the user of the ball hit... some sort of assurance when sound is disabled.
+                                        impactx.play();
+
+                                        //basically a short flash on hard impact
+                                        setTimeout(()=>{tmm.diffuseColor = new BABYLON.Color3(0.8, 0.7, 0.7)}, 50)
+                                        //identifier... function for alerting the user of the ball hit... some sort of assurance when sound is disabled. Already implemented hehe
                                     }
                                 }
 
@@ -1265,55 +1263,19 @@ var createScene = async function () {
             putt.isVisible = false;
             putt.isPickable = false;
             putt.parent = spect;
-            putt.scaling.x = 1.9;
-            putt.scaling.z = 1.9;
-            putt.scaling.y = 1;
+            putt.scaling.x = 2.1;
+            putt.scaling.z = 2.1;
+            putt.scaling.y = 1.2;
         }
 
 
         var actt = false;
-        let pauses = [];
-        let pausetime;
-
-        {
-            if (stoppedx == 1 && Parse.User.current()) {
-
-                const games = Parse.Object.extend('games');
-                //start the time immediately
-                const current_game = new games();
-
-                current_game.set("uniqueC", random_name);
-                current_game.set("won", false);
-                current_game.set("pauses", pauses);
-                current_game.save()
-            }
-            else if (stoppedx && !Parse.User.current()) {
-                ls.setItem("Time", Date.now());
-            }
-        }
-
-
-        for (let y = 0; y < pauses.length; y++) {
-            pausetime += pauses[y];
-        }
-
-
 
 
 
         ball.physicsBody.setLinearVelocity(new BABYLON.Vector3(0, 0, 0));
         ball.physicsBody.linearDamping = 15;
         ball.physicsBody.angularDamping = 15;
-
-
-
-
-
-        /*BABYLON.Tools.CreateScreenshot(engine, camera, {width:1920, height:1080}, function(img){
-            console.log('screeenshot created');
-    
-        }, 'image/png', true);*/
-
 
 
         {
@@ -1373,6 +1335,8 @@ var createScene = async function () {
 
             let bv = ball.physicsBody.getLinearVelocity();
             let t_v = BABYLON.Vector3.Distance(bv, BABYLON.Vector3.Zero());
+
+            ge('Binfo').innerHTML = (t_v).toFixed(2)+'m/s';
 
             let getkicks = parseInt(sessionStorage.getItem('kicks'));
 
@@ -1610,6 +1574,7 @@ var createScene = async function () {
 
                         for (var pn = 0; pn < 5; pn++) {//DIFFERENCE IS JUST 1... THIS SHOULD BE SIMPLE TO USE
                             gM("putt" + pn.toString()).isVisible = true;
+                            gM("putt" + pn.toString()).position.z = distance * (0.18 * (pn + 1));
                         }
                         if (position_disk.isVisible == false && spect.isVisible == false) { position_disk.isVisible = true; spect.isVisible = true; pulser.isVisible = false; }
                         //This can be used for the pull instead of spect mesh

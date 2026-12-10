@@ -790,3 +790,42 @@ scene.onBeforeRenderObservable.add(() => {
             sounds[name].play();
         }
     }
+
+
+    
+                                    let ioxd = BABYLON.Vector3.Distance(ball.physicsBody.getLinearVelocity(), BABYLON.Vector3.Zero());
+
+                                    if (ioxd > 5) {
+                                        //ballhit.setVolume(1*baseVOL);
+                                        //ballhit.play();
+                                    }
+
+
+
+
+
+
+                                            let pauses = [];
+        let pausetime;
+
+        {
+            if (stoppedx == 1 && Parse.User.current()) {
+
+                const games = Parse.Object.extend('games');
+                //start the time immediately
+                const current_game = new games();
+
+                current_game.set("uniqueC", random_name);
+                current_game.set("won", false);
+                current_game.set("pauses", pauses);
+                current_game.save()
+            }
+            else if (stoppedx && !Parse.User.current()) {
+                ls.setItem("Time", Date.now());
+            }
+        }
+
+
+        for (let y = 0; y < pauses.length; y++) {
+            pausetime += pauses[y];
+        }
