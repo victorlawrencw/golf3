@@ -501,6 +501,7 @@ var createScene = async function () {
         //let me write it mathematically and plainly first... this is still hard to understand
 
         const xcd = getBoxStates(val);
+        const outveri = []
 
         if (putted == 'Boxes') {
             for (let nmx = 0; nmx < 5; nmx++) {
@@ -510,6 +511,7 @@ var createScene = async function () {
 
                 const scd = xcd[nmx]; //this will choose the specific position of the box itself, will compare states next
                 echb.diffuseColor = color3array[scd];
+                outveri.push(color3array[scd])
 
                 //console.log(scd);
 
@@ -520,6 +522,7 @@ var createScene = async function () {
                         stretched.play()
                     }
             }
+            console.log(outveri)
         }
         else if (putted == "Classic") {
             //I forgot what classic is again...
