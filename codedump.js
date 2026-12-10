@@ -829,3 +829,45 @@ scene.onBeforeRenderObservable.add(() => {
         for (let y = 0; y < pauses.length; y++) {
             pausetime += pauses[y];
         }
+
+
+
+
+                        if (scd) {
+                    if (scd >= 2.85) {
+                        //green
+                        echb.diffuseColor = givenColor.color1;
+                        stretched.volume = 0.9
+                        stretched.play()
+                        return
+                    }
+                    else if (scd >= 0.93 && scd < 2.85) {
+                        //yellow
+                        echb.diffuseColor = givenColor.color2;
+                        //stretched.volume = 0.6
+                        //stretched.play()
+                        return
+                    }
+                    else if (scd < 0.93) {
+                        //red
+                        echb.diffuseColor = givenColor.color3;
+                        //stretched.volume = 0.2;
+                        //stretched.play()
+                        return;
+                    }
+                    else {
+                        echb.diffuseColor = new BABYLON.Color3(1, 1, 1)
+                    }
+                }
+
+
+
+
+
+
+
+
+
+console.log(getBoxStates(1.5)); // [0, 0, 0, 0, 1] -> Only farthest box hits State 1
+console.log(getBoxStates(3.0)); // [0, 0, 0, 1, 2] -> Farthest hits State 2, next is State 1
+console.log(getBoxStates(4.0)); // [0, 0, 1, 1, 2] -> Staggered wave across the row

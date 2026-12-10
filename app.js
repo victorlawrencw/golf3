@@ -1,3 +1,11 @@
+/**
+ * Determines the state (0, 1, or 2) for each of the 5 boxes.
+ * @param {number} farthestBoxPos - Current axis position of the farthest box (index 4).
+ * @param {number} minThreshold   - Axis position where State 1 begins.
+ * @param {number} maxThreshold   - Axis position where State 2 (final state) is reached.
+ * @returns {number[]} Array of 5 states [nearest ... farthest]
+ */
+
 
 let canvas = document.getElementById("renderCanvas");
 var engine = null;
@@ -383,6 +391,7 @@ var createScene = async function () {
     pulser.thickness = 5;
     pulser.background = 'transparent';
     pulser.isPointerBlocker = false;
+    pulser.isVisible = false;
 
     guix.addControl(pulser);
 
@@ -452,6 +461,33 @@ var createScene = async function () {
         return gts;
     }
 
+function getBoxStates(farthestBoxPos, minThreshold = 0, maxThreshold = 4) {
+  const boxCount = 5;
+  const spacing = 1;
+  const states = [];
+
+  for (let i = 0; i < boxCount; i++) {
+    // Farthest box is index 4; nearest box (index 0) is 4 units behind it
+    const distanceBehindFarthest = (boxCount - 1 - i) * spacing;
+    const boxPos = farthestBoxPos - distanceBehindFarthest;
+
+    // Normalize position to a 0.0 - 1.0 progress value
+    const rawProgress = (boxPos - minThreshold) / (maxThreshold - minThreshold);
+    const progress = Math.max(0, Math.min(1, rawProgress));
+
+    // Divide 0.0 - 1.0 into 3 states (0, 1, 2)
+    let state = 0;//STATE 1(0) is GREEN
+    if (progress >= 0.66) {
+      state = 2; // State 3(2) (e.g., Red / Max)
+    } else if (progress >= 0.33) {
+      state = 1; // State 2(1) (e.g., Yellow / Mid)
+    }
+
+    states.push(state);
+  }
+
+  return states;
+}
 
 
     //creating color/material function
@@ -459,6 +495,8 @@ var createScene = async function () {
         //4 is the limit... the value is a float
         //0-4 both the boxes and the distance
         //let me write it mathematically and plainly first... this is still hard to understand
+
+        const xcd = getBoxStates(val);
 
         if (putted == 'Boxes') {
             for (let nmx = 0; nmx < 5; nmx++) {
@@ -471,24 +509,30 @@ var createScene = async function () {
                 //threshhold for all of them is different as well
                 //SEEMS I WILL SCRAP THIS FOR A MORE DETERMINED NO-MATHS APPROACH. Would just get Z of the boxes and process appropriately
                 //const scaled = scaleAndClamp(zpos);
-                const scd = scaleCeilingDecimal(zpos, val); //moves closer to the val hehe
+                //const scd = scaleCeilingDecimal(zpos, val); //moves closer to the val hehe
+
+
+                //lets revamp this whole code again, using array this time
+
+                const scd = xcd[nmx]; //this will choose the specific position of the box itself, will compare states next
+
                 //console.log(scd);
                 if (scd) {
-                    if (scd >= 2.85) {
+                    if (scd==2) {
                         //green
                         echb.diffuseColor = givenColor.color1;
                         stretched.volume = 0.9
                         stretched.play()
                         return
                     }
-                    else if (scd >= 0.93 && scd < 2.85) {
+                    else if (scd==1) {
                         //yellow
                         echb.diffuseColor = givenColor.color2;
                         //stretched.volume = 0.6
                         //stretched.play()
                         return
                     }
-                    else if (scd < 0.93) {
+                    else if (scd==0) {
                         //red
                         echb.diffuseColor = givenColor.color3;
                         //stretched.volume = 0.2;
@@ -527,6 +571,7 @@ var createScene = async function () {
         }
     }
 
+    
     function genClouds() {
         //main holder
         const incl = BABYLON.MeshBuilder.CreateBox('cloudHolder', { width: 500, depth: 500, height: 10 }, scene);
@@ -714,6 +759,7 @@ var createScene = async function () {
             ge("play").disabled = false;
             ge("pauseb").disabled = false;
             ge("captureb").disabled = false;
+            if(putted == 'Boxes') pulser.isVisible = true;
 
             let bbx;
             let bby;
@@ -1499,7 +1545,7 @@ var createScene = async function () {
                         }
                     }
                     else if (putted == "Boxes") {
-                        if (pulling_disk.isEnabled() == false || pulser.isVisible == false) { pulling_disk.isEnabled(true); pulser.isVisible = true }
+                        if (pulling_disk.isEnabled() == false || pulser.isVisible == false) { pulling_disk.isEnabled(true); if(ge("play").disabled == false){pulser.isVisible = true} }
 
                         for (var pn = 0; pn < 5; pn++) {
                             gM("putt" + pn.toString()).isVisible = true;
