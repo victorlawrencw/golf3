@@ -236,7 +236,7 @@ var createScene = async function () {
 
 
     var matt = new BABYLON.StandardMaterial("matt", scene);
-    matt.diffuseColor = new BABYLON.Color3(0.2, 0.2, 0.2);
+    matt.diffuseColor = new BABYLON.Color3(1, 1, 1);
 
     var ballmat = new BABYLON.StandardMaterial("ballmat", scene);
     ballmat.specularColor = new BABYLON.Color3(.3, .3, .3);
@@ -510,9 +510,9 @@ var createScene = async function () {
                 let echb = echx.material;
 
                 const scd = xcd[nmx]; //this will choose the specific position of the box itself, will compare states next
-                echb.diffuseColor = color3array[scd];
-                outveri.push(color3array[scd])
-                
+                outveri.push(color3array[scd]);
+                echb.overlayColor = color3array[scd]
+
                     if (scd === 2) {
                         stretched.volume = 0.9;
                         stretched.play()
@@ -1412,6 +1412,8 @@ var createScene = async function () {
             putt.scaling.x = 2.1;
             putt.scaling.z = 2.1;
             putt.scaling.y = 1.2;
+            putt.renderOverlay = true;
+            putt.overlayAlpha = 0.8
         }
 
 
