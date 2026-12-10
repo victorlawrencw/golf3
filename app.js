@@ -285,7 +285,7 @@ var createScene = async function () {
 
     const shadowGenerator = new BABYLON.CascadedShadowGenerator(2048, elight);
     shadowGenerator.usePercentageCloserFiltering = true;
-    shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_LOW;
+    shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_MEDIUM;
     shadowGenerator.useContactHardeningShadow = false;
     shadowGenerator.lambda = 0.9;
     shadowGenerator.bias = 0.005;
@@ -507,11 +507,10 @@ var createScene = async function () {
             for (let nmx = 0; nmx < 5; nmx++) {
                 //for each putt box. if nmx = 0; 0x4
                 let echx = gM('putt' + (nmx).toString());
-                let echb = echx.material;
 
                 const scd = xcd[nmx]; //this will choose the specific position of the box itself, will compare states next
+                echx.overlayColor = color3array[scd]
                 outveri.push(color3array[scd]);
-                echb.overlayColor = color3array[scd]
 
                     if (scd === 2) {
                         stretched.volume = 0.9;
