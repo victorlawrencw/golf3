@@ -605,7 +605,7 @@ var createScene = async function () {
         const patches = [];
 
         // Wind direction and speed
-        const wind = new BABYLON.Vector3(0.018, 0, 0.006);
+        const wind = new BABYLON.Vector3(0.05, 0, 0.01);
 
         // Create moving cloud patches
         for (let p = 0; p < numPatches; p++) {
