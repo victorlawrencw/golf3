@@ -41,6 +41,8 @@ const color3 = new BABYLON.Color3(1, 0.1, 0.1);//red
 
 const givenColor = { color1, color2, color3 };
 
+const color3array = [color1,color2,color3];
+
 
 let musicA;
 
@@ -465,11 +467,12 @@ var createScene = async function () {
         const boxCount = 5;
         const spacing = 1;
         const states = [];
+        const stagger = 0.25
 
         for (let i = 0; i < boxCount; i++) {
             // Farthest box is index 4; nearest box (index 0) is 4 units behind it
             const distanceBehindFarthest = (boxCount - 1 - i) * spacing;
-            const boxPos = farthestBoxPos - distanceBehindFarthest;
+            const boxPos = farthestBoxPos - distanceBehindFarthest * stagger;
 
             // Normalize position to a 0.0 - 1.0 progress value
             const rawProgress = (boxPos - minThreshold) / (maxThreshold - minThreshold);
@@ -497,55 +500,25 @@ var createScene = async function () {
         //0-4 both the boxes and the distance
         //let me write it mathematically and plainly first... this is still hard to understand
 
-        const xcd = getBoxStates(val);
+        const xcd = getBoxStates(val, -2, 0);
 
         if (putted == 'Boxes') {
             for (let nmx = 0; nmx < 5; nmx++) {
                 //for each putt box. if nmx = 0; 0x4
                 let echx = gM('putt' + (nmx).toString());
                 let echb = echx.material;
-                let zpos = echx.position.z;
-
-                //it will be runx x distance so it will apply to those below when pulled completely
-                //threshhold for all of them is different as well
-                //SEEMS I WILL SCRAP THIS FOR A MORE DETERMINED NO-MATHS APPROACH. Would just get Z of the boxes and process appropriately
-                //const scaled = scaleAndClamp(zpos);
-                //const scd = scaleCeilingDecimal(zpos, val); //moves closer to the val hehe
-
-
-                //lets revamp this whole code again, using array this time
 
                 const scd = xcd[nmx]; //this will choose the specific position of the box itself, will compare states next
+                echb.diffuseColor = color3array[scd];
 
                 //console.log(scd);
-                if (scd) {
-                    if (scd == 2) {
+
+                    if (scd === 2) {
                         //green
                         echb.diffuseColor = givenColor.color1;
-                        stretched.volume = 0.9
+                        stretched.volume = 0.9;
                         stretched.play()
-                        return
                     }
-                    else if (scd == 1) {
-                        //yellow
-                        echb.diffuseColor = givenColor.color2;
-                        //stretched.volume = 0.6
-                        //stretched.play()
-                        return
-                    }
-                    else if (scd == 0) {
-                        //red
-                        echb.diffuseColor = givenColor.color3;
-                        //stretched.volume = 0.2;
-                        //stretched.play()
-                        return;
-                    }
-                    else {
-                        echb.diffuseColor = new BABYLON.Color3(1, 1, 1)
-                    }
-                }
-
-
             }
         }
         else if (putted == "Classic") {

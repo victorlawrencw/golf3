@@ -993,3 +993,31 @@ console.log(getBoxStates(4.0)); // [0, 0, 1, 1, 2] -> Staggered wave across the 
 
 
 
+
+                        //it will be runx x distance so it will apply to those below when pulled completely
+                //threshhold for all of them is different as well
+                //SEEMS I WILL SCRAP THIS FOR A MORE DETERMINED NO-MATHS APPROACH. Would just get Z of the boxes and process appropriately
+                //const scaled = scaleAndClamp(zpos);
+                //const scd = scaleCeilingDecimal(zpos, val); //moves closer to the val hehe
+
+
+                //lets revamp this whole code again, using array this time
+
+
+                    if (scd === 1) {
+                        //yellow
+                        echb.diffuseColor = givenColor.color2;
+                        //stretched.volume = 0.6
+                        //stretched.play()
+                        return
+                    }
+                    else if (scd === 0) {
+                        //red
+                        echb.diffuseColor = givenColor.color3;
+                        //stretched.volume = 0.2;
+                        //stretched.play()
+                        return;
+                    }
+                    else {
+                        echb.diffuseColor = new BABYLON.Color3(1, 1, 1)
+                    }
