@@ -868,6 +868,128 @@ scene.onBeforeRenderObservable.add(() => {
 
 
 
+
+        // 1. Initialize matrices and random velocities
+        for (let i = 0; i < count; i++) {
+            const pos = new BABYLON.Vector3(
+                (Math.random() - 0.5) * 30,
+                (Math.random() - 0.5) * 30,
+                (Math.random() - 0.5) * 30
+            );
+            positions.push(pos);
+
+            velocities.push(new BABYLON.Vector3(
+                (Math.random() - 0.5) * 0.05,
+                (Math.random() - 0.5) * 0.05,
+                (Math.random() - 0.5) * 0.05
+            ));
+
+            const matrix = BABYLON.Matrix.Translation(pos.x, pos.y, pos.z);
+            matrix.copyToArray(matricesData, i * 16);
+        }
+
+        box.thinInstanceSetBuffer("matrix", matricesData, 16, false);
+
+        // 2. Update matrices on each frame
+        scene.registerBeforeRender(() => {
+            for (let i = 0; i < count; i++) {
+                positions[i].addInPlace(velocities[i]);
+
+                // Update only the translation part (indices 12, 13, 14) of the 4x4 matrix for speed
+                matricesData[i * 16 + 12] = positions[i].x;
+                matricesData[i * 16 + 13] = positions[i].y;
+                matricesData[i * 16 + 14] = positions[i].z;
+            }
+            box.thinInstanceBufferUpdated("matrix");
+
+        })
+
+
+
+
+
 console.log(getBoxStates(1.5)); // [0, 0, 0, 0, 1] -> Only farthest box hits State 1
 console.log(getBoxStates(3.0)); // [0, 0, 0, 1, 2] -> Farthest hits State 2, next is State 1
 console.log(getBoxStates(4.0)); // [0, 0, 1, 1, 2] -> Staggered wave across the row
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        const incl = BABYLON.MeshBuilder.CreateBox('cloudHolder', { width: 500, depth: 500, height: 10 }, scene);
+        incl.isVisible = false;
+
+        const box = BABYLON.MeshBuilder.CreateBox("cloudy", { width: 4, height: 3, depth: 7 }, scene);
+        box.setPivotMatrix(BABYLON.Matrix.Translation(0, 0.5, 0), false);
+
+        box.parent = incl;
+
+        const mat = new BABYLON.StandardMaterial("maty", scene);
+        mat.diffuseColor = new BABYLON.Color3(0.9, 0.9, 0.95);
+        mat.specularColor = new BABYLON.Color3(0, 0, 0);
+        mat.specularPower = 0.2;
+        box.material = mat;
+
+        const numPatches = 16;
+        const boxesPerPatch = 6;
+        const fieldSize = 500;
+        const patchRadius = 4.0;
+
+        const matrices = [];
+
+        // 3. Generate Patches
+        for (let p = 0; p < numPatches; p++) {
+            const patchX = (Math.random() - 0.5) * fieldSize;
+            const patchZ = (Math.random() - 0.5) * fieldSize;
+            //create an animation for the patches themselves
+
+
+            for (let b = 0; b < boxesPerPatch; b++) {
+                const angle = Math.random() * Math.PI * 2;
+                const dist = Math.random() * patchRadius;
+
+                const x = patchX + Math.cos(angle) * dist;
+                const z = patchZ + Math.sin(angle) * dist;
+                const width = 1 + Math.random() * 0.8;
+
+                const matrix = BABYLON.Matrix.Compose(
+                    new BABYLON.Vector3(6, 2, width),
+                    BABYLON.Quaternion.Identity(),
+                    new BABYLON.Vector3(x, 0, z)
+                );
+
+                matrices.push(matrix);
+            }
+        }
+
+        box.thinInstanceAdd(matrices);
+        shadowGenerator.addShadowCaster(box);
+
+        incl.position = new BABYLON.Vector3(-130, 70, -80);
+        //the cloud will be animated and move. parent mesh should move itself
+
+        setInterval(
+            () => {
+                incl.rotation.z += 0.01;
+            }
+        )
+
+
+

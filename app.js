@@ -461,33 +461,34 @@ var createScene = async function () {
         return gts;
     }
 
-function getBoxStates(farthestBoxPos, minThreshold = 0.18, maxThreshold = 3.6) {
-  const boxCount = 5;
-  const spacing = 1;
-  const states = [];
+    function getBoxStates(farthestBoxPos, minThreshold = 0, maxThreshold = 4) {
+        const boxCount = 5;
+        const spacing = 1;
+        const states = [];
 
-  for (let i = 0; i < boxCount; i++) {
-    // Farthest box is index 4; nearest box (index 0) is 4 units behind it
-    const distanceBehindFarthest = (boxCount - 1 - i) * spacing;
-    const boxPos = farthestBoxPos - distanceBehindFarthest;
+        for (let i = 0; i < boxCount; i++) {
+            // Farthest box is index 4; nearest box (index 0) is 4 units behind it
+            const distanceBehindFarthest = (boxCount - 1 - i) * spacing;
+            const boxPos = farthestBoxPos - distanceBehindFarthest;
 
-    // Normalize position to a 0.0 - 1.0 progress value
-    const rawProgress = (boxPos - minThreshold) / (maxThreshold - minThreshold);
-    const progress = Math.max(0, Math.min(1, rawProgress));
+            // Normalize position to a 0.0 - 1.0 progress value
+            const rawProgress = (boxPos - minThreshold) / (maxThreshold - minThreshold);
+            const progress = Math.max(0, Math.min(1, rawProgress));
 
-    // Divide 0.0 - 1.0 into 3 states (0, 1, 2)
-    let state = 0;//STATE 1(0) is GREEN
-    if (progress >= 0.66) {
-      state = 2; // State 3(2) (e.g., Red / Max)
-    } else if (progress >= 0.33) {
-      state = 1; // State 2(1) (e.g., Yellow / Mid)
+            // Divide 0.0 - 1.0 into 3 states (0, 1, 2)
+            let state = 0;//STATE 1(0) is GREEN
+            if (progress >= 0.66) {
+                state = 2; // State 3(2) (e.g., Red / Max)
+            } else if (progress >= 0.33) {
+                state = 1; // State 2(1) (e.g., Yellow / Mid)
+            }
+
+            states.push(state);
+        }
+        console.log(states);
+
+        return states;
     }
-
-    states.push(state);
-  }
-
-  return states;
-}
 
 
     //creating color/material function
@@ -496,7 +497,7 @@ function getBoxStates(farthestBoxPos, minThreshold = 0.18, maxThreshold = 3.6) {
         //0-4 both the boxes and the distance
         //let me write it mathematically and plainly first... this is still hard to understand
 
-        const xcd = getBoxStates(lastbox);
+        const xcd = getBoxStates(val);
 
         if (putted == 'Boxes') {
             for (let nmx = 0; nmx < 5; nmx++) {
@@ -518,21 +519,21 @@ function getBoxStates(farthestBoxPos, minThreshold = 0.18, maxThreshold = 3.6) {
 
                 //console.log(scd);
                 if (scd) {
-                    if (scd==2) {
+                    if (scd == 2) {
                         //green
                         echb.diffuseColor = givenColor.color1;
                         stretched.volume = 0.9
                         stretched.play()
                         return
                     }
-                    else if (scd==1) {
+                    else if (scd == 1) {
                         //yellow
                         echb.diffuseColor = givenColor.color2;
                         //stretched.volume = 0.6
                         //stretched.play()
                         return
                     }
-                    else if (scd==0) {
+                    else if (scd == 0) {
                         //red
                         echb.diffuseColor = givenColor.color3;
                         //stretched.volume = 0.2;
@@ -571,64 +572,120 @@ function getBoxStates(farthestBoxPos, minThreshold = 0.18, maxThreshold = 3.6) {
         }
     }
 
-    
+
     function genClouds() {
         //main holder
-        const incl = BABYLON.MeshBuilder.CreateBox('cloudHolder', { width: 500, depth: 500, height: 10 }, scene);
-        incl.isVisible = false;
-
-        const box = BABYLON.MeshBuilder.CreateBox("cloudy", { width: 4, height: 3, depth: 7 }, scene);
-        box.setPivotMatrix(BABYLON.Matrix.Translation(0, 0.5, 0), false);
-
-        box.parent = incl;
-
-        const mat = new BABYLON.StandardMaterial("maty", scene);
-        mat.diffuseColor = new BABYLON.Color3(0.9, 0.9, 0.95);
-        mat.specularColor = new BABYLON.Color3(0, 0, 0);
-        mat.specularPower = 0.2;
-        box.material = mat;
 
         const numPatches = 16;
-        const boxesPerPatch = 6;
-        const fieldSize = 500;
-        const patchRadius = 4.0;
+const boxesPerPatch = 6;
+const instanceCount = numPatches * boxesPerPatch;
 
-        const matrices = [];
+const cloudInstances = [];
+const matricesData = new Float32Array(16 * instanceCount);
 
-        // 3. Generate Patches
-        for (let p = 0; p < numPatches; p++) {
-            const patchX = (Math.random() - 0.5) * fieldSize;
-            const patchZ = (Math.random() - 0.5) * fieldSize;
+const wind = new BABYLON.Vector3(0.8, 0, 0.25).normalize();
+const cloudSpeed = 2.2; // units per second
+const fieldHalfSize = fieldSize / 2;
 
-            for (let b = 0; b < boxesPerPatch; b++) {
-                const angle = Math.random() * Math.PI * 2;
-                const dist = Math.random() * patchRadius;
+let instanceIndex = 0;
 
-                const x = patchX + Math.cos(angle) * dist;
-                const z = patchZ + Math.sin(angle) * dist;
-                const width = 1 + Math.random() * 0.8;
+// Generate patches
+for (let p = 0; p < numPatches; p++) {
+    const patchX = (Math.random() - 0.5) * fieldSize;
+    const patchZ = (Math.random() - 0.5) * fieldSize;
 
-                const matrix = BABYLON.Matrix.Compose(
-                    new BABYLON.Vector3(6, 2, width),
-                    BABYLON.Quaternion.Identity(),
-                    new BABYLON.Vector3(x, 0, z)
-                );
+    for (let b = 0; b < boxesPerPatch; b++) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.random() * patchRadius;
 
-                matrices.push(matrix);
-            }
+        cloudInstances.push({
+            position: new BABYLON.Vector3(
+                patchX + Math.cos(angle) * dist,
+                0,
+                patchZ + Math.sin(angle) * dist
+            ),
+
+            scale: new BABYLON.Vector3(
+                6,
+                2,
+                1 + Math.random() * 0.8
+            ),
+
+            // Small differences keep the cloud from looking rigid
+            speed: 0.8 + Math.random() * 0.4,
+            phase: Math.random() * Math.PI * 2,
+            drift: 0.2 + Math.random() * 0.25
+        });
+
+        instanceIndex++;
+    }
+}
+
+box.thinInstanceSetBuffer("matrix", matricesData, 16, true);
+shadowGenerator.addShadowCaster(box);
+
+incl.position = new BABYLON.Vector3(-130, 70, -80);
+
+
+
+let cloudTime = 0;
+
+scene.onBeforeRenderObservable.add(() => {
+    const deltaTime = scene.getEngine().getDeltaTime() / 1000;
+    cloudTime += deltaTime;
+
+    for (let i = 0; i < cloudInstances.length; i++) {
+        const cloud = cloudInstances[i];
+
+        // Main wind movement
+        cloud.position.x += wind.x * cloudSpeed * cloud.speed * deltaTime;
+        cloud.position.z += wind.z * cloudSpeed * cloud.speed * deltaTime;
+
+        // Very gentle sideways turbulence
+        cloud.position.x +=
+            Math.sin(cloudTime * 0.15 + cloud.phase) *
+            cloud.drift *
+            deltaTime;
+
+        cloud.position.z +=
+            Math.cos(cloudTime * 0.12 + cloud.phase) *
+            cloud.drift *
+            deltaTime;
+
+        // Wrap around the cloud field
+        if (cloud.position.x > fieldHalfSize) {
+            cloud.position.x = -fieldHalfSize;
+        } else if (cloud.position.x < -fieldHalfSize) {
+            cloud.position.x = fieldHalfSize;
         }
 
-        box.thinInstanceAdd(matrices);
-        shadowGenerator.addShadowCaster(box);
+        if (cloud.position.z > fieldHalfSize) {
+            cloud.position.z = -fieldHalfSize;
+        } else if (cloud.position.z < -fieldHalfSize) {
+            cloud.position.z = fieldHalfSize;
+        }
 
-        incl.position = new BABYLON.Vector3(-130, 70, -80);
-        //the cloud will be animated and move. parent mesh should move itself
+        // Slight vertical variation, rather than obvious bouncing
+        const y =
+            Math.sin(cloudTime * 0.2 + cloud.phase) * 0.08;
 
-        setInterval(
-            () => {
-                incl.rotation.z += 0.01;
-            }
-        )
+        const matrix = BABYLON.Matrix.Compose(
+            cloud.scale,
+            BABYLON.Quaternion.Identity(),
+            new BABYLON.Vector3(
+                cloud.position.x,
+                y,
+                cloud.position.z
+            )
+        );
+
+        matrix.copyToArray(matricesData, i * 16);
+    }
+
+    box.thinInstanceBufferUpdated("matrix");
+});
+
+
     }
 
     function genBoxes() {
@@ -759,7 +816,7 @@ function getBoxStates(farthestBoxPos, minThreshold = 0.18, maxThreshold = 3.6) {
             ge("play").disabled = false;
             ge("pauseb").disabled = false;
             ge("captureb").disabled = false;
-            if(putted == 'Boxes') pulser.isVisible = true;
+            if (putted == 'Boxes') pulser.isVisible = true;
 
             let bbx;
             let bby;
@@ -1116,22 +1173,22 @@ function getBoxStates(farthestBoxPos, minThreshold = 0.18, maxThreshold = 3.6) {
                             ball.physicsBody.setCollisionCallbackEnabled(true);
                             ball.physicsBody.getCollisionObservable().add(function (collision) {
                                 //if it collided against the course itself
-                                    const colvalue =
-                                        typeof collision.impulse === "number"
-                                            ? collision.impulse
-                                            : collision.impulse?.length() ?? 0;
+                                const colvalue =
+                                    typeof collision.impulse === "number"
+                                        ? collision.impulse
+                                        : collision.impulse?.length() ?? 0;
 
                                 if ((collision.collidedAgainst.transformNode.name.toLowerCase()).indexOf('course') > -1) {
 
                                     if (colvalue > 2) {
                                         //when ball hits a surface hard
                                         const tmm = scene.getMaterialByName('trailm');
-                                        tmm.diffuseColor = new BABYLON.Color3(1,1,1);
+                                        tmm.diffuseColor = new BABYLON.Color3(1, 1, 1);
                                         impactx.volume = Math.min(colvalue / 15, 1.0);
                                         impactx.play();
 
                                         //basically a short flash on hard impact
-                                        setTimeout(()=>{tmm.diffuseColor = new BABYLON.Color3(0.8, 0.7, 0.7)}, 50)
+                                        setTimeout(() => { tmm.diffuseColor = new BABYLON.Color3(0.8, 0.7, 0.7) }, 50)
                                         //identifier... function for alerting the user of the ball hit... some sort of assurance when sound is disabled. Already implemented hehe
                                     }
                                 }
@@ -1380,7 +1437,7 @@ function getBoxStates(farthestBoxPos, minThreshold = 0.18, maxThreshold = 3.6) {
             let bv = ball.physicsBody.getLinearVelocity();
             let t_v = BABYLON.Vector3.Distance(bv, BABYLON.Vector3.Zero());
 
-            ge('Binfo').innerHTML = (t_v).toFixed(2)+'m/s';
+            ge('Binfo').innerHTML = (t_v).toFixed(2) + 'm/s';
 
             let getkicks = parseInt(sessionStorage.getItem('kicks'));
 
@@ -1543,7 +1600,7 @@ function getBoxStates(farthestBoxPos, minThreshold = 0.18, maxThreshold = 3.6) {
                         }
                     }
                     else if (putted == "Boxes") {
-                        if (pulling_disk.isEnabled() == false || pulser.isVisible == false) { pulling_disk.isEnabled(true); if(ge("play").disabled == false){pulser.isVisible = true} }
+                        if (pulling_disk.isEnabled() == false || pulser.isVisible == false) { pulling_disk.isEnabled(true); if (ge("play").disabled == false) { pulser.isVisible = true } }
 
                         for (var pn = 0; pn < 5; pn++) {
                             gM("putt" + pn.toString()).isVisible = true;
