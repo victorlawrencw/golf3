@@ -575,6 +575,19 @@ var createScene = async function () {
 
     function genClouds() {
         //main holder
+        const incl = BABYLON.MeshBuilder.CreateBox('cloudHolder', { width: 500, depth: 500, height: 10 }, scene);
+incl.isVisible = false;
+
+const box = BABYLON.MeshBuilder.CreateBox("cloudy", { width: 4, height: 3, depth: 7 }, scene);
+box.setPivotMatrix(BABYLON.Matrix.Translation(0, 0.5, 0), false);
+
+box.parent = incl;
+
+const mat = new BABYLON.StandardMaterial("maty", scene);
+mat.diffuseColor = new BABYLON.Color3(0.9, 0.9, 0.95);
+mat.specularColor = new BABYLON.Color3(0, 0, 0);
+mat.specularPower = 0.2;
+box.material = mat;
 
         const numPatches = 16;
 const boxesPerPatch = 6;
