@@ -574,130 +574,190 @@ var createScene = async function () {
 
 
     function genClouds() {
-        //main holder
-        const incl = BABYLON.MeshBuilder.CreateBox('cloudHolder', { width: 500, depth: 500, height: 10 }, scene);
-incl.isVisible = false;
+        const incl = BABYLON.MeshBuilder.CreateBox("cloudHolder", { width: 500, depth: 500, height: 10 }, scene);
 
-const box = BABYLON.MeshBuilder.CreateBox("cloudy", { width: 4, height: 3, depth: 7 }, scene);
-box.setPivotMatrix(BABYLON.Matrix.Translation(0, 0.5, 0), false);
+        incl.isVisible = false;
+        incl.position = new BABYLON.Vector3(-130, 70, -80);
 
-box.parent = incl;
+        const box = BABYLON.MeshBuilder.CreateBox("cloudy", { width: 4, height: 3, depth: 7 }, scene);
 
-const mat = new BABYLON.StandardMaterial("maty", scene);
-mat.diffuseColor = new BABYLON.Color3(0.9, 0.9, 0.95);
-mat.specularColor = new BABYLON.Color3(0, 0, 0);
-mat.specularPower = 0.2;
-box.material = mat;
+        box.setPivotMatrix(BABYLON.Matrix.Translation(0, 0.5, 0), false);
 
-        const numPatches = 16;
-const boxesPerPatch = 6;
-const instanceCount = numPatches * boxesPerPatch;
+        box.parent = incl;
 
-const cloudInstances = [];
-const matricesData = new Float32Array(16 * instanceCount);
+        const mat = new BABYLON.StandardMaterial("maty", scene);
+        mat.diffuseColor = new BABYLON.Color3(0.9, 0.9, 0.95);
+        mat.specularColor = new BABYLON.Color3(0, 0, 0);
+        mat.specularPower = 0.2;
+        box.material = mat;
 
-const wind = new BABYLON.Vector3(0.8, 0, 0.25).normalize();
-const cloudSpeed = 2.2; // units per second
-const fieldHalfSize = fieldSize / 2;
+        // Cloud settings
+        const numPatches = 100;
+        const boxesPerPatch = 10;
+        const count = numPatches * boxesPerPatch;
+        const fieldSize = 500;
+        const patchRadius = 4;
 
-let instanceIndex = 0;
+        // Dynamic instance data
+        const matricesData = new Float32Array(16 * count);
+        const matrices = [];
+        const instances = [];
+        const patches = [];
 
-// Generate patches
-for (let p = 0; p < numPatches; p++) {
-    const patchX = (Math.random() - 0.5) * fieldSize;
-    const patchZ = (Math.random() - 0.5) * fieldSize;
+        // Wind direction and speed
+        const wind = new BABYLON.Vector3(0.018, 0, 0.006);
 
-    for (let b = 0; b < boxesPerPatch; b++) {
-        const angle = Math.random() * Math.PI * 2;
-        const dist = Math.random() * patchRadius;
+        // Create moving cloud patches
+        for (let p = 0; p < numPatches; p++) {
+            const patch = {
+                position: new BABYLON.Vector3(
+                    (Math.random() - 0.5) * fieldSize,
+                    Math.random() * 3,
+                    (Math.random() - 0.5) * fieldSize
+                ),
 
-        cloudInstances.push({
-            position: new BABYLON.Vector3(
-                patchX + Math.cos(angle) * dist,
-                0,
-                patchZ + Math.sin(angle) * dist
-            ),
+                speed: 0.7 + Math.random() * 0.7,
+                phase: Math.random() * Math.PI * 2,
+                size: 0.8 + Math.random() * 0.5
+            };
 
-            scale: new BABYLON.Vector3(
-                6,
-                2,
-                1 + Math.random() * 0.8
-            ),
+            patches.push(patch);
 
-            // Small differences keep the cloud from looking rigid
-            speed: 0.8 + Math.random() * 0.4,
-            phase: Math.random() * Math.PI * 2,
-            drift: 0.2 + Math.random() * 0.25
-        });
+            for (let b = 0; b < boxesPerPatch; b++) {
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.sqrt(Math.random()) * patchRadius;
 
-        instanceIndex++;
-    }
-}
+                const instance = {
+                    patch,
+                    localPosition: new BABYLON.Vector3(
+                        Math.cos(angle) * distance,
+                        (Math.random() - 0.5) * 1.5,
+                        Math.sin(angle) * distance
+                    ),
 
-box.thinInstanceSetBuffer("matrix", matricesData, 16, true);
-shadowGenerator.addShadowCaster(box);
+                    scale: new BABYLON.Vector3(
+                        4.5 + Math.random() * 2,
+                        1.8 + Math.random() * 1.5,
+                        3.5 + Math.random() * 2
+                    ),
 
-incl.position = new BABYLON.Vector3(-130, 70, -80);
+                    rotation: new BABYLON.Vector3(
+                        0,
+                        Math.random() * Math.PI * 2,
+                        0
+                    ),
 
+                    phase: Math.random() * Math.PI * 2,
+                    sway: 0.4 + Math.random() * 0.8
+                };
 
+                instances.push(instance);
 
-let cloudTime = 0;
+                const matrix = BABYLON.Matrix.Compose(
+                    instance.scale,
+                    BABYLON.Quaternion.FromEulerAngles(
+                        instance.rotation.x,
+                        instance.rotation.y,
+                        instance.rotation.z
+                    ),
+                    patch.position.add(instance.localPosition)
+                );
 
-scene.onBeforeRenderObservable.add(() => {
-    const deltaTime = scene.getEngine().getDeltaTime() / 1000;
-    cloudTime += deltaTime;
-
-    for (let i = 0; i < cloudInstances.length; i++) {
-        const cloud = cloudInstances[i];
-
-        // Main wind movement
-        cloud.position.x += wind.x * cloudSpeed * cloud.speed * deltaTime;
-        cloud.position.z += wind.z * cloudSpeed * cloud.speed * deltaTime;
-
-        // Very gentle sideways turbulence
-        cloud.position.x +=
-            Math.sin(cloudTime * 0.15 + cloud.phase) *
-            cloud.drift *
-            deltaTime;
-
-        cloud.position.z +=
-            Math.cos(cloudTime * 0.12 + cloud.phase) *
-            cloud.drift *
-            deltaTime;
-
-        // Wrap around the cloud field
-        if (cloud.position.x > fieldHalfSize) {
-            cloud.position.x = -fieldHalfSize;
-        } else if (cloud.position.x < -fieldHalfSize) {
-            cloud.position.x = fieldHalfSize;
+                matrices.push(matrix);
+            }
         }
 
-        if (cloud.position.z > fieldHalfSize) {
-            cloud.position.z = -fieldHalfSize;
-        } else if (cloud.position.z < -fieldHalfSize) {
-            cloud.position.z = fieldHalfSize;
-        }
-
-        // Slight vertical variation, rather than obvious bouncing
-        const y =
-            Math.sin(cloudTime * 0.2 + cloud.phase) * 0.08;
-
-        const matrix = BABYLON.Matrix.Compose(
-            cloud.scale,
-            BABYLON.Quaternion.Identity(),
-            new BABYLON.Vector3(
-                cloud.position.x,
-                y,
-                cloud.position.z
-            )
+        // Use a dynamic thin-instance buffer
+        box.thinInstanceSetBuffer(
+            "matrix",
+            matricesData,
+            16,
+            false
         );
 
-        matrix.copyToArray(matricesData, i * 16);
-    }
+        shadowGenerator.addShadowCaster(box);
 
-    box.thinInstanceBufferUpdated("matrix");
-});
+        // Update cloud movement
+        let cloudTime = 0;
 
+        scene.onBeforeRenderObservable.add(() => {
+            const deltaTime = engine.getDeltaTime() * 0.001;
+            cloudTime += deltaTime;
+
+            for (const patch of patches) {
+                // Main wind movement
+                patch.position.x += wind.x * patch.speed;
+                patch.position.z += wind.z * patch.speed;
+
+                // Gentle vertical movement for each cloud patch
+                patch.position.y =
+                    Math.sin(cloudTime * 0.35 + patch.phase) * 1.2;
+
+                // Wrap patches around the cloud field
+                if (patch.position.x > fieldSize / 2) {
+                    patch.position.x = -fieldSize / 2;
+                }
+
+                if (patch.position.z > fieldSize / 2) {
+                    patch.position.z = -fieldSize / 2;
+                }
+            }
+
+            for (let i = 0; i < instances.length; i++) {
+                const cloud = instances[i];
+                const patch = cloud.patch;
+
+                // Individual puff turbulence
+                const swayX =
+                    Math.sin(cloudTime * 0.7 + cloud.phase) *
+                    cloud.sway;
+
+                const swayY =
+                    Math.sin(cloudTime * 0.45 + cloud.phase * 2) *
+                    0.45;
+
+                const swayZ =
+                    Math.cos(cloudTime * 0.6 + cloud.phase) *
+                    cloud.sway;
+
+                const position = patch.position.add(
+                    new BABYLON.Vector3(
+                        cloud.localPosition.x + swayX,
+                        cloud.localPosition.y + swayY,
+                        cloud.localPosition.z + swayZ
+                    )
+                );
+
+                // Slight rolling motion, like soft floating cloud fragments
+                const rotation = BABYLON.Quaternion.FromEulerAngles(
+                    Math.sin(cloudTime * 0.35 + cloud.phase) * 0.08,
+                    cloud.rotation.y +
+                    Math.sin(cloudTime * 0.2 + cloud.phase) * 0.15,
+                    Math.cos(cloudTime * 0.3 + cloud.phase) * 0.08
+                );
+
+                const scale = cloud.scale.clone();
+
+                // Subtle breathing or volume change
+                const breathing =
+                    1 + Math.sin(cloudTime * 0.5 + cloud.phase) * 0.04;
+
+                scale.x *= breathing;
+                scale.y *= breathing;
+                scale.z *= breathing;
+
+                const matrix = BABYLON.Matrix.Compose(
+                    scale,
+                    rotation,
+                    position
+                );
+
+                matrix.copyToArray(matricesData, i * 16);
+            }
+
+            // Tell Babylon.js that the dynamic instance buffer changed
+            box.thinInstanceBufferUpdated("matrix");
+        });
 
     }
 
