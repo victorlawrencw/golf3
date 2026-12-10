@@ -290,7 +290,8 @@ var createScene = async function () {
     shadowGenerator.lambda = 0.9;
     shadowGenerator.bias = 0.005;
     shadowGenerator.normalBias = 0.02;
-
+    shadowGenerator.transparencyShadow = true;
+    shadowGenerator.enableSoftTransparentShadow = true;
 
 
 
@@ -558,8 +559,7 @@ var createScene = async function () {
 
         const mat = new BABYLON.StandardMaterial("maty", scene);
         mat.diffuseColor = new BABYLON.Color3(0.9, 0.9, 0.95);
-        mat.specularColor = new BABYLON.Color3(0, 0, 0);
-        mat.specularPower = 0.2;
+        mat.alpha = 0.5;
         box.material = mat;
 
         // Cloud settings
