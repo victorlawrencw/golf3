@@ -512,12 +512,8 @@ var createScene = async function () {
                 const scd = xcd[nmx]; //this will choose the specific position of the box itself, will compare states next
                 echb.diffuseColor = color3array[scd];
                 outveri.push(color3array[scd])
-
-                //console.log(scd);
-
+                
                     if (scd === 2) {
-                        //green
-                        echb.diffuseColor = givenColor.color1;
                         stretched.volume = 0.9;
                         stretched.play()
                     }
