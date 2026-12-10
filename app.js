@@ -461,7 +461,7 @@ var createScene = async function () {
         return gts;
     }
 
-function getBoxStates(farthestBoxPos, minThreshold = 0, maxThreshold = 4) {
+function getBoxStates(farthestBoxPos, minThreshold = 0.18, maxThreshold = 3.6) {
   const boxCount = 5;
   const spacing = 1;
   const states = [];
@@ -496,7 +496,7 @@ function getBoxStates(farthestBoxPos, minThreshold = 0, maxThreshold = 4) {
         //0-4 both the boxes and the distance
         //let me write it mathematically and plainly first... this is still hard to understand
 
-        const xcd = getBoxStates(val);
+        const xcd = getBoxStates(lastbox);
 
         if (putted == 'Boxes') {
             for (let nmx = 0; nmx < 5; nmx++) {
@@ -1604,7 +1604,6 @@ function getBoxStates(farthestBoxPos, minThreshold = 0, maxThreshold = 4) {
 
             pulling_disk.rotation.y = Math.atan2(diffX, diffY);
             spect.rotation.y = Math.atan2(diffX, diffY);
-            tension(distance, gM("putt4").position.z);
 
             if (pulser.isVisible == true) pulser.isVisible = false;
 
@@ -1618,9 +1617,8 @@ function getBoxStates(farthestBoxPos, minThreshold = 0, maxThreshold = 4) {
                         position_disk.rotation.z = Math.PI / 2;
                         position_disk.scaling.setAll(distance * 0.95);
 
-                        for (var pn = 0; pn < 5; pn++) {//DIFFERENCE IS JUST 1... THIS SHOULD BE SIMPLE TO USE
+                        for (var pn = 0; pn < 5; pn++) {
                             gM("putt" + pn.toString()).isVisible = true;
-                            gM("putt" + pn.toString()).position.z = distance * (0.18 * (pn + 1));
                         }
                         if (position_disk.isVisible == false && spect.isVisible == false) { position_disk.isVisible = true; spect.isVisible = true; pulser.isVisible = false; }
                         //This can be used for the pull instead of spect mesh
@@ -1629,7 +1627,6 @@ function getBoxStates(farthestBoxPos, minThreshold = 0, maxThreshold = 4) {
                         if (spect.isVisible == false) { position_disk.isVisible = false; spect.isVisible = true; pulser.isVisible = false; }
                         for (var pn = 0; pn < 5; pn++) {
                             gM("putt" + pn.toString()).isVisible = true;
-                            gM("putt" + pn.toString()).position.z = distance * (0.18 * (pn + 1));
                             //IF PN = 0; 0+1=1; X0.18=0.18//MAX IS 3.6(z).  EACH MUST HAVE SAME MAX AS THE FURTHEST
                         }
                     }
@@ -1644,11 +1641,10 @@ function getBoxStates(farthestBoxPos, minThreshold = 0, maxThreshold = 4) {
                     }
 
 
-
-                    for (var pn = 0; pn < 5; pn++) {
+                    for (var pn = 0; pn < 5; pn++) {//DIFFERENCE IS JUST 1... THIS SHOULD BE SIMPLE TO USE
                         gM("putt" + pn.toString()).position.z = distance * (0.18 * (pn + 1));
                     }
-                    const pullpos = gM("putt4").position.z
+                    tension(distance, gM("putt4").position.z)
 
                     //sessionStorage.setItem('pull', pullpos);
                     //console.log(pickResult.pickedPoint);    
