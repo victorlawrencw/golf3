@@ -73,6 +73,9 @@ var createScene = async function () {
 
     window.addEventListener('pointerdown', () => {
         audioEngine.unlockAsync();
+        if(BABYLON.Engine.audioEngine){
+            BABYLON.Engine.audioEngine.unlock();
+        }
     }, { once: true });
 
     BABYLON.Effect.ShadersStore["cupFillVertexShader"] = `
@@ -116,6 +119,8 @@ var createScene = async function () {
 
     BABYLON.SceneLoader.ShowLoadingScreen = false;
     engine.enableOfflineSupport = false;
+    engine.setHardwareScalingLevel(1/window.devicePixelRatio);
+
     const phs = { mass: 0.3, restitution: 0.1, friction: 40 };
 
 
@@ -489,7 +494,6 @@ var createScene = async function () {
 
             states.push(state);
         }
-        console.log(states);
 
         return states;
     }
@@ -518,7 +522,6 @@ var createScene = async function () {
                         stretched.play()
                     }
             }
-            console.log(outveri)
         }
         else if (putted == "Classic") {
             //I forgot what classic is again...
