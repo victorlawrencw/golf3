@@ -505,16 +505,13 @@ var createScene = async function () {
         return states;
     }
 
-            // Function to update text instantly using CSS fonts
         function updateImpulse(newText) {
             const ctx = dynTex.getContext();
             ctx.clearRect(0, 0, 512, 512);
 
-            // Draw disc background color
             ctx.fillStyle = "#222222";
             ctx.fillRect(0, 0, 512, 512);
 
-            // Draw text using your CSS font
             dynTex.drawText(
                 newText,
                 null, // null centers horizontally
@@ -552,7 +549,8 @@ var createScene = async function () {
         }
         else if (putted == "Classic") {
             //I forgot what classic is again...
-            updateImpulse(val.toFixed(2))
+            let impval = BABYLON.Vector3.Distance(BABYLON.Vector3.Clamp(gM('ball').position.subtract(gM('inpointer')).multiply(new BABYLON.Vector3(1, 0, 1)), 0.01, 9), BABYLON.Vector3.Zero());
+            updateImpulse(impval.toFixed(2))
         }
         else if (putted == "Fill") {
             //for fill, fill up the circle and change its color
