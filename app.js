@@ -272,6 +272,7 @@ var createScene = async function () {
 
     const dytextmat = new BABYLON.StandardMaterial("discMat", scene);
     dytextmat.diffuseTexture = dynTex;
+    dytextmat.specularPower = 0.1;
 
     var shadowmat = new BABYLON.StandardMaterial('shadow', scene);
     shadowmat.diffuseColor = new BABYLON.Color3(.2, .2, .2);//this shadow mat will change colors if the put type is set to 'fill' type(upcoming type)
@@ -388,7 +389,7 @@ var createScene = async function () {
     //BABYLON.Scene.FOGMODE_LINEAR;
 
     scene.fogColor = new BABYLON.Color3(0.9, 0.8, 0.8);
-    scene.fogDensity = 0.01;
+    scene.fogDensity = 0.006;
 
     let positions = waterground.getVerticesData(BABYLON.VertexBuffer.PositionKind);
     const numberOfVertices = positions.length / 3;
@@ -509,14 +510,14 @@ var createScene = async function () {
             const ctx = dynTex.getContext();
             ctx.clearRect(0, 0, 512, 512);
 
-            ctx.fillStyle = "#222222";
+            ctx.fillStyle = "rgba(30,30,30,0.4)";
             ctx.fillRect(0, 0, 512, 512);
 
             dynTex.drawText(
                 newText,
                 null, // null centers horizontally
-                280,  // Y coordinate
-                'bold 80px "dd"',
+                400,  // Y coordinate
+                'bold 40px "dd"',
                 "white",
                 "transparent",
                 true
@@ -550,7 +551,8 @@ var createScene = async function () {
         else if (putted == "Classic") {
             //I forgot what classic is again...
             let impval = BABYLON.Vector3.Distance(BABYLON.Vector3.Clamp(gM('ball').position.subtract(gM('inpointer')).multiply(new BABYLON.Vector3(1, 0, 1)), 0.01, 9), BABYLON.Vector3.Zero());
-            updateImpulse(impval.toFixed(2))
+            updateImpulse(impval.toFixed(2));
+            console.log(impval)
         }
         else if (putted == "Fill") {
             //for fill, fill up the circle and change its color
