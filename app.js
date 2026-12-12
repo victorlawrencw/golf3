@@ -41,7 +41,7 @@ const color3 = new BABYLON.Color3(1, 0.1, 0.1);//red
 
 const givenColor = { color1, color2, color3 };
 
-const color3array = [color1,color2,color3];
+const color3array = [color1, color2, color3];
 
 
 let musicA;
@@ -70,10 +70,11 @@ var createDefaultEngine = function () { return new BABYLON.Engine(canvas, true, 
 var createScene = async function () {
     //await audioEngine = new BABYLON.AudioEngine();
     const audioEngine = await BABYLON.CreateAudioEngineAsync();
+    await document.fonts.load('bold 80px "ddt"');
 
     window.addEventListener('pointerdown', () => {
         audioEngine.unlockAsync();
-        if(BABYLON.Engine.audioEngine){
+        if (BABYLON.Engine.audioEngine) {
             BABYLON.Engine.audioEngine.unlock();
         }
     }, { once: true });
@@ -119,7 +120,7 @@ var createScene = async function () {
 
     BABYLON.SceneLoader.ShowLoadingScreen = false;
     engine.enableOfflineSupport = false;
-    engine.setHardwareScalingLevel(1/window.devicePixelRatio);
+    engine.setHardwareScalingLevel(1 / window.devicePixelRatio);
 
     const phs = { mass: 0.3, restitution: 0.1, friction: 40 };
 
@@ -265,6 +266,12 @@ var createScene = async function () {
     watermat.specularPower = 0.2;
     watermat.backfaceCulling = false;
     watermat.alpha = 0;
+
+    const dynTex = new BABYLON.DynamicTexture("discTex", { width: 512, height: 512 }, scene, true);
+    dynTex.hasAlpha = true;
+
+    const dytextmat = new BABYLON.StandardMaterial("discMat", scene);
+    dytextmat.diffuseTexture = dynTex;
 
     var shadowmat = new BABYLON.StandardMaterial('shadow', scene);
     shadowmat.diffuseColor = new BABYLON.Color3(.2, .2, .2);//this shadow mat will change colors if the put type is set to 'fill' type(upcoming type)
@@ -498,6 +505,26 @@ var createScene = async function () {
         return states;
     }
 
+            // Function to update text instantly using CSS fonts
+        function updateImpulse(newText) {
+            const ctx = dynTex.getContext();
+            ctx.clearRect(0, 0, 512, 512);
+
+            // Draw disc background color
+            ctx.fillStyle = "#222222";
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Draw text using your CSS font
+            dynTex.drawText(
+                newText,
+                null, // null centers horizontally
+                280,  // Y coordinate
+                'bold 80px "dd"',
+                "white",
+                "transparent",
+                true
+            );
+        }
 
     //creating color/material function
     function tension(val, lastbox) {
@@ -517,14 +544,15 @@ var createScene = async function () {
                 echx.overlayColor = color3array[scd]
                 outveri.push(color3array[scd]);
 
-                    if (scd === 2) {
-                        stretched.volume = 0.9;
-                        stretched.play()
-                    }
+                if (scd === 2) {
+                    stretched.volume = 0.9;
+                    stretched.play()
+                }
             }
         }
         else if (putted == "Classic") {
             //I forgot what classic is again...
+            updateImpulse(val.toFixed(2))
         }
         else if (putted == "Fill") {
             //for fill, fill up the circle and change its color
@@ -1329,7 +1357,8 @@ var createScene = async function () {
         position_disk.edgesWidth = 2 / startbbx;
         position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
         position_disk.isVisible = false;
-        //position_disk.material = shadowmat;
+        //position_disk.material = shadowmat
+
 
         var pulling_disk = BABYLON.MeshBuilder.CreateDisc('holder', { tessellation: 8, radius: 100 }, scene);
         pulling_disk.material = pullmat;
@@ -1351,8 +1380,12 @@ var createScene = async function () {
         fillMat.setColor4("fillColor", new BABYLON.Color4(0.15, 0.65, 0.95, 0.9));  // Semi-transparent blue
         fillMat.setColor4("bgColor", new BABYLON.Color4(0.15, 0.15, 0.18, 0.8));
         fillMat.setFloat("fill", 0.0);
-        position_disk.material = fillMat;
-
+        if (putted == 'Fill') {
+            position_disk.material = fillMat;
+        }
+        if (putted == "Classic") {
+            position_disk.material = dytextmat
+        }
         if (putted == "Shadow") {
             shadower.parent = pulling_disk;
             shadower.material = pullmat;
@@ -1456,10 +1489,6 @@ var createScene = async function () {
             if (putted == 'Classic') {
                 //the boxes and the stuffs here
                 position_disk.isVisible = true;
-                for (var pn = 0; pn < 5; pn++) {
-                    gM("putt" + pn.toString()).isVisible = true;
-                }
-                fillMat.setFloat("fill", 0.0);
             }
             else if (putted == 'Boxes') {
                 position_disk.isVisible = false;
@@ -1645,10 +1674,6 @@ var createScene = async function () {
                         gM('inpointer').isVisible = true;
                         position_disk.scaling.setAll(1);
                         inmat.alpha = 1;
-
-                        for (var pn = 0; pn < 5; pn++) {
-                            gM("putt" + pn.toString()).isVisible = true;
-                        }
                     }
                     else if (putted == "Boxes") {
                         if (pulling_disk.isEnabled() == false || pulser.isVisible == false) { pulling_disk.isEnabled(true); if (ge("play").disabled == false) { pulser.isVisible = true } }
@@ -1673,7 +1698,7 @@ var createScene = async function () {
                     position_disk.isVisible = false;
                     gM('inpointer').isVisible = false;
 
-                    if (putted == 'Classic' || putted == 'Boxes') {
+                    if (putted == 'Boxes') {
                         for (var pn = 0; pn < 5; pn++) {
                             gM("putt" + pn.toString()).isVisible = false;
                         }
@@ -1723,10 +1748,7 @@ var createScene = async function () {
                         position_disk.rotation.z = Math.PI / 2;
                         position_disk.scaling.setAll(distance * 0.95);
 
-                        for (var pn = 0; pn < 5; pn++) {
-                            gM("putt" + pn.toString()).isVisible = true;
-                        }
-                        if (position_disk.isVisible == false && spect.isVisible == false) { position_disk.isVisible = true; spect.isVisible = true; pulser.isVisible = false; }
+                        if (position_disk.isVisible == false) { position_disk.isVisible = true; pulser.isVisible = false; }
                         //This can be used for the pull instead of spect mesh
                     }
                     else if (putted == "Boxes") {
