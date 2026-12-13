@@ -1676,7 +1676,7 @@ var createScene = async function () {
 
                         attm+=scene.getEngine().getDeltaTime() * 0.001;
 
-                        let floff = Math.sin(attm * 2) * 0.1;//this plays float like anim
+                        let floff = Math.sin(attm * 3) * 0.15;//this plays float like anim
                         labelPlane.position.y = ball.getAbsolutePosition().y + 1.5 + floff;
 
                     }
