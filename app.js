@@ -1396,11 +1396,14 @@ var createScene = async function () {
         fillMat.setColor4("fillColor", new BABYLON.Color4(0.15, 0.65, 0.95, 0.9));  // Semi-transparent blue
         fillMat.setColor4("bgColor", new BABYLON.Color4(0.15, 0.15, 0.18, 0.8));
         fillMat.setFloat("fill", 0.0);
+        //HERE CHECKPOINT!
         if (putted == 'Fill') {
             position_disk.material = fillMat;
         }
         if (putted == "Classic") {
             labelPlane.setEnabled(true);
+            updateImpulse('0');
+            labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 0.5, 0));
         }
         if (putted == "Shadow") {
             shadower.parent = pulling_disk;
