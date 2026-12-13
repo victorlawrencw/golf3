@@ -1677,12 +1677,6 @@ var createScene = async function () {
                         position_disk.scaling.setAll(1);
                         inmat.alpha = 1;
 
-                        attm += scene.getEngine().getDeltaTime() * 0.001;
-
-                        let floff = Math.sin(attm * 3) * 0.4;//this plays float like anim
-                        labelPlane.position.y = ball.getAbsolutePosition().y + 1.5 + floff;
-                        console.log(ball.getAbsolutePosition().y + 1.5 + floff)
-
                     }
                     else if (putted == "Boxes") {
                         if (pulling_disk.isEnabled() == false || pulser.isVisible == false) { pulling_disk.isEnabled(true); if (ge("play").disabled == false) { pulser.isVisible = true } }
@@ -1718,6 +1712,13 @@ var createScene = async function () {
                     //slows the ball more when it is slow
                     const anlv = ball.physicsBody.getAngularVelocity();
                     ball.physicsBody.setAngularVelocity(anlv.scale(0.92));
+                }
+
+                if (t_v < 0.05 && putted == 'Classic') {
+                    attm += scene.getEngine().getDeltaTime() * 0.001;
+
+                    let floff = Math.sin(attm * 3) * 0.4;//this plays float like anim
+                    labelPlane.position.y = ball.getAbsolutePosition().y + 1.5 + floff;
                 }
             }
 
