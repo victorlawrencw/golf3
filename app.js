@@ -269,11 +269,12 @@ var createScene = async function () {
 
     const dynTex = new BABYLON.DynamicTexture("discTex", { width: 512, height: 512 }, scene, true);
     dynTex.hasAlpha = true;
-    dynTex.wAng = Math.PI / 4; // 45 degrees
+    dynTex.wAng = Math.PI / 3; // 45 degrees
 
     const dytextmat = new BABYLON.StandardMaterial("discMat", scene);
     dytextmat.diffuseTexture = dynTex;
     dytextmat.specularPower = 0.1;
+    dytextmat.useAlphaFromDiffuseTexture = true;
 
     var shadowmat = new BABYLON.StandardMaterial('shadow', scene);
     shadowmat.diffuseColor = new BABYLON.Color3(.2, .2, .2);//this shadow mat will change colors if the put type is set to 'fill' type(upcoming type)
@@ -507,23 +508,23 @@ var createScene = async function () {
         return states;
     }
 
-        function updateImpulse(newText) {
-            const ctx = dynTex.getContext();
-            ctx.clearRect(0, 0, 512, 512);
+    function updateImpulse(newText) {
+        const ctx = dynTex.getContext();
+        ctx.clearRect(0, 0, 512, 512);
 
-            ctx.fillStyle = "rgba(30,30,30,0.4)";
-            ctx.fillRect(0, 0, 512, 512);
+        ctx.fillStyle = "rgba(30,30,30,0.4)";
+        ctx.fillRect(0, 0, 512, 512);
 
-            dynTex.drawText(
-                newText,
-                null, // null centers horizontally
-                400,  // Y coordinate
-                'bold 40px "dd"',
-                "white",
-                "transparent",
-                true
-            );
-        }
+        dynTex.drawText(
+            newText,
+            null, // null centers horizontally
+            400,  // Y coordinate
+            'bold 40px "dd"',
+            "white",
+            "transparent",
+            true
+        );
+    }
 
     //creating color/material function
     function tension(val, lastbox) {
@@ -551,7 +552,7 @@ var createScene = async function () {
         }
         else if (putted == "Classic") {
             //I forgot what classic is again...
-            let impval = BABYLON.Vector3.Distance(BABYLON.Vector3.Clamp(gM('ball').position.subtract(gM('inpointer')).multiply(new BABYLON.Vector3(1, 0, 1)), 0.01, 9), BABYLON.Vector3.Zero());
+            let impval = BABYLON.Vector3.Distance(BABYLON.Vector3.Clamp(gM('ball').position.subtract(gM('inpointer').getAbsolutePosition()).multiply(new BABYLON.Vector3(1, 0, 1)), 0.01, 9), BABYLON.Vector3.Zero());
             updateImpulse(impval.toFixed(2));
             console.log(impval)
         }
@@ -1693,7 +1694,7 @@ var createScene = async function () {
                     readytoplay.play()
 
                 }
-                else if (t_v > 0.1) {
+                else if (t_v > 0.07) {
                     stoppedx = false;
                     (camera.radius) + t_v;
 
@@ -1811,7 +1812,6 @@ var createScene = async function () {
             var thx = scene.pick(scene.pointerX, scene.pointerY);
             var thxc = thx.hit;
 
-            //stoppedx++;
             camera.attachControl(canvas, true);
 
             if (gM("putt4").position.z > 0.5) {
@@ -1824,11 +1824,7 @@ var createScene = async function () {
                 //use impulse to adjust volume or hit sound
                 if (strr < 2.5) { norhit.volume = Math.min(strr / 4); norhit.play() }
                 else { hardhit.volume = Math.min(strr / 4); hardhit.play() }
-                //position_disk.dispose();
-                position_disk.isVisible = false;
 
-                gM("inpointer").position = new BABYLON.Vector3(0, 0, 0);
-                //playsound('puckhit');
                 kicked++;
                 sessionStorage.setItem('kicks', parseInt(sessionStorage.getItem('kicks')) - 1);
                 //now we remove one indicator
@@ -1844,11 +1840,16 @@ var createScene = async function () {
                         //make a pulling disk
 
                     }
+
                     inmat.alpha = 0;
                     if (putted == 'Boxes') pulser.isVisible = true;
                     //removed code here
                 }
             }
+
+            position_disk.isVisible = false;
+
+            gM("inpointer").position = new BABYLON.Vector3(0, 0, 0);
 
             for (var pn = 0; pn < 5; pn++) {
                 gM("putt" + pn.toString()).position.z = 0;
