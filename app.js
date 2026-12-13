@@ -1177,6 +1177,9 @@ var createScene = async function () {
                             ball.position = startloc;
 
                             m.dispose();
+
+                            if(putted == 'Classic')  labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
+
                         }
                     }
                     else if (mname.indexOf("end") > -1) {
@@ -1407,7 +1410,7 @@ var createScene = async function () {
         if (putted == "Classic") {
             labelPlane.setEnabled(true);
             updateImpulse('0');
-            labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 0.5, 0));
+            console.log(putted)
         }
         if (putted == "Shadow") {
             shadower.parent = pulling_disk;
@@ -1663,7 +1666,7 @@ var createScene = async function () {
 
                     if (putted == "Classic") {
 
-                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { labelPlane.setEnabled(true); labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 0.5, 0)); updateImpulse('0'); pulling_disk.setEnabled(true); position_disk.isVisible = true; }
+                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { labelPlane.setEnabled(true); labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0)); updateImpulse('0'); pulling_disk.setEnabled(true); position_disk.isVisible = true; }
                         gM('inpointer').isVisible = true;
                         position_disk.scaling.setAll(1);
                         inmat.alpha = 1;
