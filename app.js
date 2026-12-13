@@ -2263,7 +2263,7 @@ var createScene = async function () {
         ge('menu').style.display = 'block';
         ge('menu').style.pointerEvents = 'auto';
 
-        if (loadtype) replayGame();
+        if(loadtype) replayGame();
         camera.useAutoRotationBehavior = true;
     }
 
@@ -2304,7 +2304,3 @@ window.addEventListener("resize", function () {
     ge('pp_input').style.height = (Number(ge('pp?').clientHeight) - 20).toString() + "px";
     engine.resize();
 });
-
-function loadFinished() {
-
-}
