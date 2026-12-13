@@ -299,20 +299,20 @@ var createScene = async function () {
 
 
     const shadowGenerator = new BABYLON.CascadedShadowGenerator(2048, elight);
-   /* shadowGenerator.usePercentageCloserFiltering = true;
+    shadowGenerator.usePercentageCloserFiltering = true;
     shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_MEDIUM;
     shadowGenerator.useContactHardeningShadow = false;
     shadowGenerator.lambda = 0.9;
     shadowGenerator.bias = 0.005;
     shadowGenerator.normalBias = 0.02;
     shadowGenerator.transparencyShadow = true;
-    shadowGenerator.enableSoftTransparentShadow = true;*/
+    shadowGenerator.enableSoftTransparentShadow = true;
 
-    shadowGenerator.usePercentageCloserFiltering = false;
+  /*  shadowGenerator.usePercentageCloserFiltering = false;
 shadowGenerator.useContactHardeningShadow = false;
 shadowGenerator.numCascades = 4;
 shadowGenerator.shadowMaxZ = 50; // Keep as low as your scene allows
-shadowGenerator.lambda = 0.9;
+shadowGenerator.lambda = 0.9;*/
 
 
 
@@ -1371,7 +1371,7 @@ shadowGenerator.lambda = 0.9;
         position_disk.edgesWidth = 2 / startbbx;
         position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
         position_disk.isVisible = false;
-        //position_disk.material = shadowmat
+        position_disk.material = shadowmat
 
 
         var pulling_disk = BABYLON.MeshBuilder.CreateDisc('holder', { tessellation: 8, radius: 100 }, scene);
@@ -1398,7 +1398,6 @@ shadowGenerator.lambda = 0.9;
             position_disk.material = fillMat;
         }
         if (putted == "Classic") {
-            position_disk.material = dytextmat;
             labelPlane.setEnabled(true);
         }
         if (putted == "Shadow") {
@@ -1470,8 +1469,6 @@ shadowGenerator.lambda = 0.9;
             if (putted == 'Classic') {
                 //the boxes and the stuffs here
                 position_disk.isVisible = true;
-                position_disk.material = null;
-                position_disk.material = dytextmat;
                 labelPlane.setEnabled(true);
             }
             else if (putted == 'Boxes') {
@@ -1481,6 +1478,7 @@ shadowGenerator.lambda = 0.9;
                 }
             }
             else if (putted == 'Fill') {
+                position_disk.material = fillMat;
                 position_disk.isVisible = true;
                 for (var pn = 0; pn < 5; pn++) {
                     gM("putt" + pn.toString()).isVisible = false;
@@ -1654,7 +1652,7 @@ shadowGenerator.lambda = 0.9;
 
                     if (putted == "Classic") {
 
-                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) {labelPlane.position = position_disk.position.add(new BABYLON.Vector3(0, 0.5, 0)); labelPlane.setEnabled(true); pulling_disk.setEnabled(true);  position_disk.isVisible = true; }
+                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { labelPlane.setEnabled(true); labelPlane.position = position_disk.position.add(new BABYLON.Vector3(0, 0.5, 0)); pulling_disk.setEnabled(true);  position_disk.isVisible = true; }
                         gM('inpointer').isVisible = true;
                         position_disk.scaling.setAll(1);
                         inmat.alpha = 1;
