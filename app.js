@@ -1674,7 +1674,7 @@ var createScene = async function () {
                         inmat.alpha = 1;
 
                         let floff = Math.sin((scene.getEngine().getDeltaTime() * 0.001) * 1) * 0.1;//this plays float like anim
-                        labelPlane.position.y = gM('disc_putt').position.y + 1.5 + floff;
+                        labelPlane.position.y = ball.getAbsolutePosition().y + 1.5 + floff;
 
                     }
                     else if (putted == "Boxes") {
