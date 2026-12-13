@@ -524,9 +524,9 @@ var createScene = async function () {
         return states;
     }
 
-    function updateImpulse(newText, multp=1) {
-        let mol = (multp/4)*60;
-        if(mol<40) mol = 40;
+    function updateImpulse(newText, multp = 1) {
+        let mol = (multp / 4) * 60;
+        if (mol < 40) mol = 40;
 
         const ctx = dynTex.getContext();
         ctx.clearRect(0, 0, 256, 256);
@@ -538,7 +538,7 @@ var createScene = async function () {
             newText,
             null, // null centers horizontally
             212,  // Y coordinate
-            'bold '+mol.toString()+'px "dd"',
+            'bold ' + mol.toString() + 'px "dd"',
             "black",
             "transparent",
             true
@@ -1178,7 +1178,7 @@ var createScene = async function () {
 
                             m.dispose();
 
-                            if(putted == 'Classic')  labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
+                            if (putted == 'Classic') labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
 
                         }
                     }
@@ -1659,7 +1659,10 @@ var createScene = async function () {
                 }
                 else if (t_v < 0.05 && hitAny && actt == false && stoppedx == false) {
                     //ALLOW DRAG FUNCTION... stoppedx is a switcher for knwing if ball has stopped, actt is for knowing to enable drag
-                    if(stoppedx ==false){ readytoplay.play(); scene.getPhysicsEngine().setSubTimeStep(1000 / 120) }
+                    if (stoppedx == false) {
+                        readytoplay.play();
+                        scene.getPhysicsEngine().setSubTimeStep(1000 / 120);
+                    }
 
                     stoppedx = true;
 
@@ -1669,6 +1672,9 @@ var createScene = async function () {
                         gM('inpointer').isVisible = true;
                         position_disk.scaling.setAll(1);
                         inmat.alpha = 1;
+
+                        let floff = Math.sin((scene.getEngine().getDeltaTime() * 0.001) * 1) * 0.1;//this plays float like anim
+                        labelPlane.position.y = gM('disc_putt').position.y + 1.5 + floff;
 
                     }
                     else if (putted == "Boxes") {
@@ -1846,7 +1852,7 @@ var createScene = async function () {
                 gM("putt" + pn.toString()).position.z = 0;
                 gM("putt" + pn.toString()).isVisible = false;
             }
-            if(putted == 'Classic'){ updateImpulse('0')}
+            if (putted == 'Classic') { updateImpulse('0') }
             if (putted == "Shadow") {
                 shadower.isVisible = false;
             }
