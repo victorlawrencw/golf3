@@ -522,18 +522,21 @@ var createScene = async function () {
         return states;
     }
 
-    function updateImpulse(newText) {
+    function updateImpulse(newText, multp) {
+        let mol = (multp/4)*80;
+        if(mol<60) mol = 60;
+
         const ctx = dynTex.getContext();
         ctx.clearRect(0, 0, 512, 512);
 
-        ctx.fillStyle = "rgba(30, 30, 30, 0.61)";
+        ctx.fillStyle = "rgba(30, 30, 30, 0)";
         ctx.fillRect(0, 0, 512, 512);
 
         dynTex.drawText(
             newText,
             null, // null centers horizontally
             212,  // Y coordinate
-            'bold 40px "dd"',
+            'bold '+mol.toString()+'px "dd"',
             "black",
             "transparent",
             true
@@ -567,8 +570,7 @@ var createScene = async function () {
         else if (putted == "Classic") {
             //I forgot what classic is again...
             let impval = BABYLON.Vector3.Distance(BABYLON.Vector3.Clamp(gM('ball').position.subtract(gM('inpointer').getAbsolutePosition()).multiply(new BABYLON.Vector3(1, 0, 1)), 0.01, 9), BABYLON.Vector3.Zero());
-            updateImpulse(impval.toFixed(2));
-            console.log(impval)
+            updateImpulse(impval.toFixed(2), val);
         }
         else if (putted == "Fill") {
             //for fill, fill up the circle and change its color
@@ -1477,12 +1479,14 @@ var createScene = async function () {
                 labelPlane.setEnabled(true);
             }
             else if (putted == 'Boxes') {
+                labelPlane.setEnabled(false);
                 position_disk.isVisible = false;
                 for (var pn = 0; pn < 5; pn++) {
                     gM("putt" + pn.toString()).isVisible = true;
                 }
             }
             else if (putted == 'Fill') {
+                labelPlane.setEnabled(false);
                 position_disk.material = fillMat;
                 position_disk.isVisible = true;
                 for (var pn = 0; pn < 5; pn++) {
@@ -1651,9 +1655,9 @@ var createScene = async function () {
                 }
                 else if (t_v < 0.05 && hitAny && actt == false && stoppedx == false) {
                     //ALLOW DRAG FUNCTION... stoppedx is a switcher for knwing if ball has stopped, actt is for knowing to enable drag
+                    if(stoppedx ==false) scene.getPhysicsEngine().setSubTimeStep(1000 / 120);
+                    
                     stoppedx = true;
-
-                    scene.getPhysicsEngine().setSubTimeStep(1000 / 120);
 
                     if (putted == "Classic") {
 
@@ -1827,13 +1831,12 @@ var createScene = async function () {
 
                     }
 
+                    position_disk.isVisible = false;
                     inmat.alpha = 0;
                     if (putted == 'Boxes') pulser.isVisible = true;
                     //removed code here
                 }
             }
-
-            position_disk.isVisible = false;
 
             gM("inpointer").position = new BABYLON.Vector3(0, 0, 0);
 
