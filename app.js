@@ -1679,7 +1679,7 @@ var createScene = async function () {
 
                     }
                     else if (putted == "Boxes") {
-                        if (pulling_disk.isEnabled() == false || pulser.isVisible == false) { pulling_disk.isEnabled(true); if (ge("play").disabled == false) { pulser.isVisible = true } }
+                        if (pulling_disk.isEnabled() == false || pulser.isVisible == false) { pulling_disk.setEnabled(true); if (ge("play").disabled == false) { pulser.isVisible = true } }
 
                         for (var pn = 0; pn < 5; pn++) {
                             gM("putt" + pn.toString()).isVisible = true;
@@ -1687,7 +1687,7 @@ var createScene = async function () {
                     }
                     else if (putted == 'Fill') {
                         //all reset to base self
-                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { pulling_disk.isEnabled(true); position_disk.isVisible = true }
+                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { pulling_disk.setEnabled(true); position_disk.isVisible = true }
                         fillMat.setFloat("fill", 0.0);
                     }
 
@@ -2181,7 +2181,13 @@ var createScene = async function () {
             const eventx = new Event('change', { bubbles: true });
             ge('large-importer').dispatchEvent(eventx)
         }
-        camera.autoRotationBehavior.idleRotationSpeed = 0.1;
+        //close the opened menu afterwards
+        ge('won').style.display = 'none';
+        let auttr = setInterval(function () {
+            if (camera.autoRotationBehavior.idleRotationSpeed <= 0) { camera.autoRotationBehavior.idleRotationSpeed = 0.1; camera.useAutoRotationBehavior = false; clearInterval(auttr); return }
+
+            camera.autoRotationBehavior.idleRotationSpeed -= 0.005;
+        }, 20)
     }
 
     ge('resumer').onclick = function () {
@@ -2225,24 +2231,7 @@ var createScene = async function () {
                 console.error('Download failed:', error);
             }
 
-            //store the image under 'pictures taken', which can be used for showcase or flaunting
-            /*const simg = new Parse.File('screenshots', png);
-            simg.save().then(function(){
-                const screenshots = Parse.Object.extend("screenshots");
-                screenshots.set("screenshot", simg.url());
-                screenshots.save();
-                let showimg = showToast(`<img width='200px' src='${simg.url()}'/>`, 1, 3000)
-            })
-            */
-            // console.log(png)
-
         }, true);
-
-        //when the mouse is off page/document
-        /*document.addEventListener('onmouseout', function () {
-            console.log('mouse out of document, pause the game');
-            ge('pauseb').click()
-        })*/
 
     }
 

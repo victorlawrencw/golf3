@@ -1060,3 +1060,30 @@ console.log(getBoxStates(4.0)); // [0, 0, 1, 1, 2] -> Staggered wave across the 
                     break;
             }
         }
+
+
+
+
+        
+            //store the image under 'pictures taken', which can be used for showcase or flaunting
+            /*const simg = new Parse.File('screenshots', png);
+            simg.save().then(function(){
+                const screenshots = Parse.Object.extend("screenshots");
+                screenshots.set("screenshot", simg.url());
+                screenshots.save();
+                let showimg = showToast(`<img width='200px' src='${simg.url()}'/>`, 1, 3000)
+            })
+            */
+            // console.log(png)
+
+
+
+
+
+
+
+                    //when the mouse is off page/document
+        /*document.addEventListener('onmouseout', function () {
+            console.log('mouse out of document, pause the game');
+            ge('pauseb').click()
+        })*/
