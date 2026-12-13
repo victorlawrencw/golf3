@@ -274,6 +274,8 @@ var createScene = async function () {
     dytextmat.diffuseTexture = dynTex;
     dytextmat.specularPower = 0.1;
     dytextmat.useAlphaFromDiffuseTexture = true;
+    dytextmat.disableLighting = true;
+    dytextmat.backFaceCulling = false;
 
     var shadowmat = new BABYLON.StandardMaterial('shadow', scene);
     shadowmat.diffuseColor = new BABYLON.Color3(.2, .2, .2);//this shadow mat will change colors if the put type is set to 'fill' type(upcoming type)
@@ -307,11 +309,11 @@ var createScene = async function () {
     shadowGenerator.transparencyShadow = true;
     shadowGenerator.enableSoftTransparentShadow = true;
 
-  /*  shadowGenerator.usePercentageCloserFiltering = false;
-shadowGenerator.useContactHardeningShadow = false;
-shadowGenerator.numCascades = 4;
-shadowGenerator.shadowMaxZ = 50; // Keep as low as your scene allows
-shadowGenerator.lambda = 0.9;*/
+    /*  shadowGenerator.usePercentageCloserFiltering = false;
+  shadowGenerator.useContactHardeningShadow = false;
+  shadowGenerator.numCascades = 4;
+  shadowGenerator.shadowMaxZ = 50; // Keep as low as your scene allows
+  shadowGenerator.lambda = 0.9;*/
 
 
 
@@ -419,7 +421,7 @@ shadowGenerator.lambda = 0.9;*/
     guix.addControl(pulser);
 
 
-    const labelPlane = BABYLON.MeshBuilder.CreatePlane("labelPlane", { size: 2 }, scene);
+    const labelPlane = BABYLON.MeshBuilder.CreatePlane("labelPlane", { width: 2, height: 2, sideOrientation: BABYLON.Mesh.DOUBLESIDE }, scene);
     labelPlane.material = dytextmat;
     labelPlane.setEnabled(false);
 
@@ -1651,7 +1653,7 @@ shadowGenerator.lambda = 0.9;*/
 
                     if (putted == "Classic") {
 
-                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { labelPlane.setEnabled(true); labelPlane.position = position_disk.position.add(new BABYLON.Vector3(0, 0.5, 0)); pulling_disk.setEnabled(true);  position_disk.isVisible = true; }
+                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { labelPlane.setEnabled(true); labelPlane.position = position_disk.position.add(new BABYLON.Vector3(0, 0.5, 0)); pulling_disk.setEnabled(true); position_disk.isVisible = true; }
                         gM('inpointer').isVisible = true;
                         position_disk.scaling.setAll(1);
                         inmat.alpha = 1;
@@ -1788,7 +1790,6 @@ shadowGenerator.lambda = 0.9;*/
         scene.onPointerUp = upolo;
 
         function upolo(t_v) {
-            console.log('pointer up!')
             actt = false;
             var thx = scene.pick(scene.pointerX, scene.pointerY);
             var thxc = thx.hit;
