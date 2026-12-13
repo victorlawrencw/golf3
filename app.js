@@ -269,7 +269,6 @@ var createScene = async function () {
 
     const dynTex = new BABYLON.DynamicTexture("discTex", { width: 512, height: 512 }, scene, true);
     dynTex.hasAlpha = true;
-    dynTex.wAng = Math.PI / 3
 
     const dytextmat = new BABYLON.StandardMaterial("discMat", scene);
     dytextmat.diffuseTexture = dynTex;
@@ -530,7 +529,7 @@ shadowGenerator.lambda = 0.9;*/
         dynTex.drawText(
             newText,
             null, // null centers horizontally
-            400,  // Y coordinate
+            212,  // Y coordinate
             'bold 40px "dd"',
             "black",
             "transparent",
