@@ -1021,3 +1021,42 @@ console.log(getBoxStates(4.0)); // [0, 0, 1, 1, 2] -> Staggered wave across the 
                     else {
                         echb.diffuseColor = new BABYLON.Color3(1, 1, 1)
                     }
+
+
+
+
+                    
+        function call4thaputt(action) {
+            //check for selected puth type and assign the appropriate playing stuffs
+            switch (ls.getItem('puttz')) {
+                case "Classic": {
+                    for (var x = 0; x < 5; x++) {
+                        var putt = BABYLON.MeshBuilder.CreateBox("putt" + x.toString(), { size: 0.07, flat: true, updatable: false }, scene);
+                        putt.material = matt;
+                        putt.isVisible = false;
+                        putt.isPickable = false;
+                        putt.parent = spect;
+                        putt.scaling.x = 1.7;
+                        putt.scaling.z = 1.7;
+                        putt.scaling.y = 0.9;
+                    }
+                };
+                case "Boxes": {
+                    for (var x = 0; x < 5; x++) {
+                        var putt = BABYLON.MeshBuilder.CreateBox("putt" + x.toString(), { size: 0.07, flat: true, updatable: false }, scene);
+                        putt.material = matt;
+                        putt.isVisible = false;
+                        putt.isPickable = false;
+                        putt.parent = spect;
+                        putt.scaling.x = 1.7;
+                        putt.scaling.z = 1.7;
+                        putt.scaling.y = 0.9;
+                    }
+                };
+                case "Simple": {
+                    //THIS WILL HAVE MORE COLOR VARIANTS THAN OTHERS. green-yellow-orange--redish orange-red
+
+                };
+                    break;
+            }
+        }

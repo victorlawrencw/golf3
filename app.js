@@ -414,6 +414,12 @@ var createScene = async function () {
     guix.addControl(pulser);
 
 
+    const labelPlane = BABYLON.MeshBuilder.CreatePlane("labelPlane", { size: 2 }, scene);
+    labelPlane.material = dytextmat;
+    labelPlane.setEnabled(false);
+
+    labelPlane.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL;
+
     let tpulse = 0;
     const pspeed = 0.05;
     const pamp = 0.1;
@@ -512,7 +518,7 @@ var createScene = async function () {
         const ctx = dynTex.getContext();
         ctx.clearRect(0, 0, 512, 512);
 
-        ctx.fillStyle = "rgba(30,30,30,0.4)";
+        ctx.fillStyle = "rgba(30, 30, 30, 0.61)";
         ctx.fillRect(0, 0, 512, 512);
 
         dynTex.drawText(
@@ -1386,47 +1392,14 @@ var createScene = async function () {
             position_disk.material = fillMat;
         }
         if (putted == "Classic") {
-            position_disk.material = dytextmat
+            position_disk.material = dytextmat;
+            labelPlane.setEnabled(true);
         }
         if (putted == "Shadow") {
             shadower.parent = pulling_disk;
             shadower.material = pullmat;
         }
 
-        function call4thaputt(action) {
-            //check for selected puth type and assign the appropriate playing stuffs
-            switch (ls.getItem('puttz')) {
-                case "Classic": {
-                    for (var x = 0; x < 5; x++) {
-                        var putt = BABYLON.MeshBuilder.CreateBox("putt" + x.toString(), { size: 0.07, flat: true, updatable: false }, scene);
-                        putt.material = matt;
-                        putt.isVisible = false;
-                        putt.isPickable = false;
-                        putt.parent = spect;
-                        putt.scaling.x = 1.7;
-                        putt.scaling.z = 1.7;
-                        putt.scaling.y = 0.9;
-                    }
-                };
-                case "Boxes": {
-                    for (var x = 0; x < 5; x++) {
-                        var putt = BABYLON.MeshBuilder.CreateBox("putt" + x.toString(), { size: 0.07, flat: true, updatable: false }, scene);
-                        putt.material = matt;
-                        putt.isVisible = false;
-                        putt.isPickable = false;
-                        putt.parent = spect;
-                        putt.scaling.x = 1.7;
-                        putt.scaling.z = 1.7;
-                        putt.scaling.y = 0.9;
-                    }
-                };
-                case "Simple": {
-                    //THIS WILL HAVE MORE COLOR VARIANTS THAN OTHERS. green-yellow-orange--redish orange-red
-
-                };
-                    break;
-            }
-        }
 
         var inpointer = BABYLON.MeshBuilder.CreateBox("inpointer", { size: 0.13 }, scene);
         inpointer.parent = pulling_disk;
@@ -1441,14 +1414,14 @@ var createScene = async function () {
 
 
         for (var x = 0; x < 5; x++) {
-            var putt = BABYLON.MeshBuilder.CreateBox("putt" + x.toString(), { size: 0.07, flat: true, updatable: false }, scene);
+            var putt = BABYLON.MeshBuilder.CreateBox("putt" + x.toString(), { size: 0.09, flat: true, updatable: false }, scene);
             putt.material = matt;
             putt.isVisible = false;
             putt.isPickable = false;
             putt.parent = spect;
-            putt.scaling.x = 2.1;
-            putt.scaling.z = 2.1;
-            putt.scaling.y = 1.2;
+            putt.scaling.x = 2.2;
+            putt.scaling.z = 2.3;
+            putt.scaling.y = 1.7;
             putt.renderOverlay = true;
             putt.overlayAlpha = 0.8
         }
@@ -1493,6 +1466,7 @@ var createScene = async function () {
                 position_disk.isVisible = true;
                 position_disk.material = null;
                 position_disk.material = dytextmat;
+                labelPlane.setEnabled(true);
             }
             else if (putted == 'Boxes') {
                 position_disk.isVisible = false;
@@ -1674,10 +1648,11 @@ var createScene = async function () {
 
                     if (putted == "Classic") {
 
-                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { pulling_disk.isEnabled(true); position_disk.isVisible = true; }
+                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) {labelPlane.position = position_disk.position.add(new BABYLON.Vector3(0, 0.5, 0)); labelPlane.setEnabled(true); pulling_disk.setEnabled(true);  position_disk.isVisible = true; }
                         gM('inpointer').isVisible = true;
                         position_disk.scaling.setAll(1);
                         inmat.alpha = 1;
+
                     }
                     else if (putted == "Boxes") {
                         if (pulling_disk.isEnabled() == false || pulser.isVisible == false) { pulling_disk.isEnabled(true); if (ge("play").disabled == false) { pulser.isVisible = true } }
@@ -1698,7 +1673,7 @@ var createScene = async function () {
                     stoppedx = false;
                     (camera.radius) + t_v;
 
-                    pulling_disk.isEnabled(false);
+                    pulling_disk.setEnabled(false);
                     position_disk.isVisible = false;
                     gM('inpointer').isVisible = false;
 
@@ -1739,7 +1714,7 @@ var createScene = async function () {
 
             const angx = Math.atan2(diffX, diffY);
             pulling_disk.rotation.y = angx;
-            dynTex.wAng = -angx - camera.alpha + Math.PI / 2;
+            //dynTex.wAng = -angx - camera.alpha + Math.PI / 2;
 
             spect.rotation.y = Math.atan2(diffX, diffY);
 
