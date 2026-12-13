@@ -269,6 +269,7 @@ var createScene = async function () {
 
     const dynTex = new BABYLON.DynamicTexture("discTex", { width: 512, height: 512 }, scene, true);
     dynTex.hasAlpha = true;
+    dynTex.wAng = Math.PI / 4; // 45 degrees
 
     const dytextmat = new BABYLON.StandardMaterial("discMat", scene);
     dytextmat.diffuseTexture = dynTex;
@@ -607,7 +608,7 @@ var createScene = async function () {
         const patches = [];
 
         // Wind direction and speed
-        const wind = new BABYLON.Vector3(0.05, 0, 0.01);
+        const wind = new BABYLON.Vector3(0.07, 0, 0.04);
 
         // Create moving cloud patches
         for (let p = 0; p < numPatches; p++) {
@@ -1489,6 +1490,8 @@ var createScene = async function () {
             if (putted == 'Classic') {
                 //the boxes and the stuffs here
                 position_disk.isVisible = true;
+                position_disk.material = null;
+                position_disk.material = dytextmat;
             }
             else if (putted == 'Boxes') {
                 position_disk.isVisible = false;
@@ -1803,7 +1806,7 @@ var createScene = async function () {
         scene.onPointerUp = upolo;
 
         function upolo(t_v) {
-
+            console.log('pointer up!')
             actt = false;
             var thx = scene.pick(scene.pointerX, scene.pointerY);
             var thxc = thx.hit;
