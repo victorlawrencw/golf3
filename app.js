@@ -34,6 +34,7 @@ let startloc;
 let startsize;
 let threshholdz = [[], [], [], [], []];
 let unq1;
+let attm = 0;
 
 const color1 = new BABYLON.Color3(0.1, 0.9, 0.1);//green
 const color2 = new BABYLON.Color3(0.9, 0.9, 0.1);//yellow
@@ -1673,7 +1674,9 @@ var createScene = async function () {
                         position_disk.scaling.setAll(1);
                         inmat.alpha = 1;
 
-                        let floff = Math.sin((scene.getEngine().getDeltaTime() * 0.001) * 1) * 0.1;//this plays float like anim
+                        attm+=scene.getEngine().getDeltaTime() * 0.001;
+
+                        let floff = Math.sin(attm * 2) * 0.1;//this plays float like anim
                         labelPlane.position.y = ball.getAbsolutePosition().y + 1.5 + floff;
 
                     }
