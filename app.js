@@ -524,8 +524,8 @@ var createScene = async function () {
         return states;
     }
 
-    function updateImpulse(newText, multp) {
-        let mol = (multp/4)*70;
+    function updateImpulse(newText, multp=1) {
+        let mol = (multp/4)*60;
         if(mol<40) mol = 40;
 
         const ctx = dynTex.getContext();
@@ -1410,7 +1410,6 @@ var createScene = async function () {
         if (putted == "Classic") {
             labelPlane.setEnabled(true);
             updateImpulse('0');
-            console.log(putted)
         }
         if (putted == "Shadow") {
             shadower.parent = pulling_disk;
@@ -1660,7 +1659,7 @@ var createScene = async function () {
                 }
                 else if (t_v < 0.05 && hitAny && actt == false && stoppedx == false) {
                     //ALLOW DRAG FUNCTION... stoppedx is a switcher for knwing if ball has stopped, actt is for knowing to enable drag
-                    if(stoppedx ==false) scene.getPhysicsEngine().setSubTimeStep(1000 / 120);
+                    if(stoppedx ==false){ readytoplay.play(); scene.getPhysicsEngine().setSubTimeStep(1000 / 120) }
 
                     stoppedx = true;
 
@@ -1684,7 +1683,6 @@ var createScene = async function () {
                         if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { pulling_disk.isEnabled(true); position_disk.isVisible = true }
                         fillMat.setFloat("fill", 0.0);
                     }
-                    readytoplay.play()
 
                 }
                 else if (t_v > 0.07) {
@@ -1732,7 +1730,6 @@ var createScene = async function () {
 
             const angx = Math.atan2(diffX, diffY);
             pulling_disk.rotation.y = angx;
-            //dynTex.wAng = -angx - camera.alpha + Math.PI / 2;
 
             spect.rotation.y = Math.atan2(diffX, diffY);
 
