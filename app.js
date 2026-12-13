@@ -272,6 +272,7 @@ var createScene = async function () {
 
     const dytextmat = new BABYLON.StandardMaterial("discMat", scene);
     dytextmat.diffuseTexture = dynTex;
+    dytextmat.emissiveTexture = dynTex;
     dytextmat.specularPower = 0.1;
     dytextmat.useAlphaFromDiffuseTexture = true;
     dytextmat.disableLighting = true;
@@ -1653,7 +1654,7 @@ var createScene = async function () {
 
                     if (putted == "Classic") {
 
-                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { labelPlane.setEnabled(true); labelPlane.position = position_disk.position.add(new BABYLON.Vector3(0, 0.5, 0)); pulling_disk.setEnabled(true); position_disk.isVisible = true; }
+                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { labelPlane.setEnabled(true); labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 0.5, 0)); pulling_disk.setEnabled(true); position_disk.isVisible = true; }
                         gM('inpointer').isVisible = true;
                         position_disk.scaling.setAll(1);
                         inmat.alpha = 1;
