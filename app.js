@@ -299,14 +299,20 @@ var createScene = async function () {
 
 
     const shadowGenerator = new BABYLON.CascadedShadowGenerator(2048, elight);
-    shadowGenerator.usePercentageCloserFiltering = true;
+   /* shadowGenerator.usePercentageCloserFiltering = true;
     shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_MEDIUM;
     shadowGenerator.useContactHardeningShadow = false;
     shadowGenerator.lambda = 0.9;
     shadowGenerator.bias = 0.005;
     shadowGenerator.normalBias = 0.02;
     shadowGenerator.transparencyShadow = true;
-    shadowGenerator.enableSoftTransparentShadow = true;
+    shadowGenerator.enableSoftTransparentShadow = true;*/
+
+    shadowGenerator.usePercentageCloserFiltering = false;
+shadowGenerator.useContactHardeningShadow = false;
+shadowGenerator.numCascades = 4;
+shadowGenerator.shadowMaxZ = 50; // Keep as low as your scene allows
+shadowGenerator.lambda = 0.9;
 
 
 
@@ -1423,7 +1429,7 @@ var createScene = async function () {
             putt.scaling.z = 2.3;
             putt.scaling.y = 1.7;
             putt.renderOverlay = true;
-            putt.overlayAlpha = 0.8
+            putt.overlayAlpha = 0.5
         }
 
 
