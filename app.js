@@ -1739,7 +1739,7 @@ var createScene = async function () {
 
             const angx = Math.atan2(diffX, diffY);
             pulling_disk.rotation.y = angx;
-            dynTex.wAng = -angx;
+            dynTex.wAng = -angx - camera.alpha - Math.PI / 2;
 
             spect.rotation.y = Math.atan2(diffX, diffY);
 
