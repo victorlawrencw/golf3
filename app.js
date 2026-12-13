@@ -269,7 +269,7 @@ var createScene = async function () {
 
     const dynTex = new BABYLON.DynamicTexture("discTex", { width: 512, height: 512 }, scene, true);
     dynTex.hasAlpha = true;
-    dynTex.wAng = Math.PI / 3; // 45 degrees
+    dynTex.wAng = Math.PI / 3
 
     const dytextmat = new BABYLON.StandardMaterial("discMat", scene);
     dytextmat.diffuseTexture = dynTex;
@@ -520,7 +520,7 @@ var createScene = async function () {
             null, // null centers horizontally
             400,  // Y coordinate
             'bold 40px "dd"',
-            "white",
+            "black",
             "transparent",
             true
         );
@@ -1737,7 +1737,10 @@ var createScene = async function () {
             var diffX = pickResult.pickedPoint.x - pulling_disk.position.x;
             var diffY = pickResult.pickedPoint.z - pulling_disk.position.z;
 
-            pulling_disk.rotation.y = Math.atan2(diffX, diffY);
+            const angx = Math.atan2(diffX, diffY);
+            pulling_disk.rotation.y = angx;
+            dynTex.wAng = -angx;
+
             spect.rotation.y = Math.atan2(diffX, diffY);
 
             if (pulser.isVisible == true) pulser.isVisible = false;
