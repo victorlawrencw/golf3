@@ -1714,7 +1714,7 @@ var createScene = async function () {
                     ball.physicsBody.setAngularVelocity(anlv.scale(0.92));
                 }
 
-                if (t_v < 0.05 && putted == 'Classic') {
+                if (t_v < 0.05 && putted == 'Classic' && actt == false) {
                     attm += scene.getEngine().getDeltaTime() * 0.001;
 
                     let floff = Math.sin(attm * 2) * 0.1;//this plays float like anim
