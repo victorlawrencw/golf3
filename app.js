@@ -267,7 +267,7 @@ var createScene = async function () {
     watermat.backfaceCulling = false;
     watermat.alpha = 0;
 
-    const dynTex = new BABYLON.DynamicTexture("discTex", { width: 512, height: 512 }, scene, true);
+    const dynTex = new BABYLON.DynamicTexture("discTex", { width: 256, height: 256 }, scene, true);
     dynTex.hasAlpha = true;
 
     const dytextmat = new BABYLON.StandardMaterial("discMat", scene);
@@ -425,6 +425,7 @@ var createScene = async function () {
     const labelPlane = BABYLON.MeshBuilder.CreatePlane("labelPlane", { width: 2, height: 2, sideOrientation: BABYLON.Mesh.DOUBLESIDE }, scene);
     labelPlane.material = dytextmat;
     labelPlane.setEnabled(false);
+    labelPlane.renderingGroupId = 1;
 
     labelPlane.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL;
 
@@ -523,14 +524,14 @@ var createScene = async function () {
     }
 
     function updateImpulse(newText, multp) {
-        let mol = (multp/4)*80;
-        if(mol<60) mol = 60;
+        let mol = (multp/4)*70;
+        if(mol<40) mol = 40;
 
         const ctx = dynTex.getContext();
-        ctx.clearRect(0, 0, 512, 512);
+        ctx.clearRect(0, 0, 256, 256);
 
-        ctx.fillStyle = "rgba(30, 30, 30, 0)";
-        ctx.fillRect(0, 0, 512, 512);
+        //ctx.fillStyle = "rgba(30, 30, 30, 0)";
+        //ctx.fillRect(0, 0, 512, 512);
 
         dynTex.drawText(
             newText,
@@ -1656,7 +1657,7 @@ var createScene = async function () {
                 else if (t_v < 0.05 && hitAny && actt == false && stoppedx == false) {
                     //ALLOW DRAG FUNCTION... stoppedx is a switcher for knwing if ball has stopped, actt is for knowing to enable drag
                     if(stoppedx ==false) scene.getPhysicsEngine().setSubTimeStep(1000 / 120);
-                    
+
                     stoppedx = true;
 
                     if (putted == "Classic") {
