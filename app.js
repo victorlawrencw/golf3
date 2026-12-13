@@ -426,6 +426,7 @@ var createScene = async function () {
     labelPlane.material = dytextmat;
     labelPlane.setEnabled(false);
     labelPlane.renderingGroupId = 1;
+    //scene.setRenderingAutoClearDepthStencil(1, false, false, false);
 
     labelPlane.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL;
 
@@ -1662,7 +1663,7 @@ var createScene = async function () {
 
                     if (putted == "Classic") {
 
-                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { labelPlane.setEnabled(true); labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 0.5, 0)); pulling_disk.setEnabled(true); position_disk.isVisible = true; }
+                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { labelPlane.setEnabled(true); labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 0.5, 0)); updateImpulse('0'); pulling_disk.setEnabled(true); position_disk.isVisible = true; }
                         gM('inpointer').isVisible = true;
                         position_disk.scaling.setAll(1);
                         inmat.alpha = 1;
@@ -1845,7 +1846,7 @@ var createScene = async function () {
                 gM("putt" + pn.toString()).position.z = 0;
                 gM("putt" + pn.toString()).isVisible = false;
             }
-
+            if(putted == 'Classic'){ updateImpulse('0')}
             if (putted == "Shadow") {
                 shadower.isVisible = false;
             }
