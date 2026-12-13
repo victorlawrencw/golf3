@@ -1523,6 +1523,9 @@ var createScene = async function () {
                 ge('losewinin').innerHTML = "YOU LOSE";
                 ge('losewinin').style.color = "var(--pink)";
                 camera.useAutoRotationBehavior = true;
+                if (engine.isFullscreen) {
+                    engine.exitFullscreen();
+                }
 
                 showToast('YOU LOST, BRO!', 2, 5000);
                 ge("won").style.display = "flex";
@@ -1674,9 +1677,9 @@ var createScene = async function () {
                         position_disk.scaling.setAll(1);
                         inmat.alpha = 1;
 
-                        attm+=scene.getEngine().getDeltaTime() * 0.001;
+                        attm += scene.getEngine().getDeltaTime() * 0.001;
 
-                        let floff = Math.sin(attm * 3) * 0.15;//this plays float like anim
+                        let floff = Math.sin(attm * 3) * 0.4;//this plays float like anim
                         labelPlane.position.y = ball.getAbsolutePosition().y + 1.5 + floff;
 
                     }
