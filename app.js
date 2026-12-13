@@ -1681,6 +1681,7 @@ var createScene = async function () {
 
                         let floff = Math.sin(attm * 3) * 0.4;//this plays float like anim
                         labelPlane.position.y = ball.getAbsolutePosition().y + 1.5 + floff;
+                        console.log(ball.getAbsolutePosition().y + 1.5 + floff)
 
                     }
                     else if (putted == "Boxes") {
@@ -1845,7 +1846,7 @@ var createScene = async function () {
 
                     }
 
-                    position_disk.isVisible = false;
+                    //position_disk.isVisible = false;
                     inmat.alpha = 0;
                     if (putted == 'Boxes') pulser.isVisible = true;
                     //removed code here
