@@ -509,7 +509,7 @@ var createScene = async function () {
                 return;
             }
 
-            let intercol = new BABYLON.Color4(0.7, 0.7, 0.7);
+            let intercol = new BABYLON.Color4(0.7, 0.7, 0.7, 1);
 
 
             spawnTrailSegment(
