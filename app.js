@@ -1738,10 +1738,13 @@ var createScene = async function () {
 
                     if (m.isVisible == true) { }
                     let game_mat = scene.getMaterialByName("__GLTFLoader._default");
+                    if(scene.getMaterialByName("__GLTFLoader._default")){
                     game_mat.emissiveColor = new BABYLON.Color3(.9, 0.45, 0.45);
                     game_mat.metallic = 0.02;
                     game_mat.roughness = 0.9;
                     game_mat.alpha = 1;
+
+                    }
 
                     m.position = m.position;
                     m.enableEdgesRendering(0.007);
