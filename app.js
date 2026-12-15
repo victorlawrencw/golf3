@@ -496,7 +496,7 @@ var createScene = async function () {
     spsbb.updateParticle = function (particle) {
         if (!particle.isVisible) return;
 
-        if (stoppedx == false) {//ball has stopped, might not work
+        if (stoppedx == false) {//ball has not stopped, might not work
             if (particle.isTrailSegment) {
                 particle.life -= 0.04;
                 if (particle.life <= 0) {
