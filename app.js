@@ -35,6 +35,10 @@ let startsize;
 let threshholdz = [[], [], [], [], []];
 let unq1;
 let attm = 0;
+let tpulse = 0;
+const pspeed = 0.05;
+const pamp = 0.1;
+const totalCountr = 20;
 
 const color1 = new BABYLON.Color3(0.1, 0.9, 0.1);//green
 const color2 = new BABYLON.Color3(0.9, 0.9, 0.1);//yellow
@@ -65,6 +69,9 @@ function scaleAndClamp(x, max = 4) {
 function scaleCeilingDecimal(x, max = 3.6, steepness = 0.04) {
     const result = max * (x / (x + steepness));
     return Number(result.toFixed(2));
+}
+function biasedRandom(min, max, power = 2) {
+    return min + Math.pow(Math.random(), power) * (max - min);
 }
 
 var createDefaultEngine = function () { return new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true, disableWebGL2Support: false }); };
@@ -423,6 +430,7 @@ var createScene = async function () {
     guix.addControl(pulser);
 
 
+
     const labelPlane = BABYLON.MeshBuilder.CreatePlane("labelPlane", { width: 2, height: 2, sideOrientation: BABYLON.Mesh.DOUBLESIDE }, scene);
     labelPlane.material = dytextmat;
     labelPlane.setEnabled(false);
@@ -431,9 +439,130 @@ var createScene = async function () {
 
     labelPlane.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL;
 
-    let tpulse = 0;
-    const pspeed = 0.05;
-    const pamp = 0.1;
+
+
+
+
+
+
+
+
+
+
+    const spsbb = new BABYLON.SolidParticleSystem("boxtrail", scene);
+
+    const boxMsps = BABYLON.MeshBuilder.CreateBox("box", { size: 0.2 }, scene);
+    spsbb.addShape(boxMsps, totalCountr);
+    boxMsps.dispose();
+
+    const spsbbMesh = spsbb.buildMesh();
+
+    spsbbMesh.hasVertexAlpha = false;
+    //spsbbMesh.position = ballpos;//this is the ball's position now
+
+    const spsbbMaterialx = new BABYLON.StandardMaterial("emberMat", scene);
+    spsbbMaterialx.diffuseColor = new BABYLON.Color3(1, 1, 1);
+    spsbbMaterialx.specularColor = new BABYLON.Color3(0, 0, 0);
+    spsbbMaterialx.emissiveColor = new BABYLON.Color3(0.5, 0.5, 0.5);
+    spsbbMesh.material = spsbbMaterialx;
+
+    spsbb.computeParticleColor = true;
+
+    const trailPoolsp1 = [];
+    let visibleCountb;
+
+    function spawnTrailSegment(x, y, z, baseScale, color) {
+        const seg = trailPoolsp1.pop();
+        if (!seg) return;
+
+        seg.position.set(x, y, z);
+        seg.rotation.set(
+            Math.random() * Math.PI,
+            Math.random() * Math.PI,
+            Math.random() * Math.PI
+        );
+        let randsc = Math.min(Math.random() * 10, 3);
+        seg.startScale = baseScale * 0.75 * randsc;
+        seg.scaling.setAll(seg.startScale);
+        seg.color.copyFrom(color);
+        seg.life = 1.0;
+        seg.isVisible = true;
+    }
+
+    spsbb.beforeUpdateParticles = function () {
+        visibleCountb = 0;
+    };
+
+    spsbb.updateParticle = function (particle) {
+        if (!particle.isVisible) return;
+
+        if (stoppedx == false) {//ball has stopped, might not work
+            if (particle.isTrailSegment) {
+                particle.life -= 0.04;
+                if (particle.life <= 0) {
+                    particle.isVisible = false;
+                    trailPoolsp1.push(particle);
+                } else {
+                    particle.scaling.setAll(particle.startScale * particle.life);
+                    visibleCountb++;
+                }
+                return;
+            }
+
+            let intercol = new BABYLON.Color4(0.7, 0.7, 0.7);
+
+
+            spawnTrailSegment(
+                particle.position.x,
+                particle.position.y,
+                particle.position.z,
+                particle.outlierScale,
+                intercol
+            );
+
+
+            visibleCountb++;
+        }//ball has stopped 
+    };
+
+    spsbb.initParticles = function () {
+        trailPoolsp1.length = 0;
+
+        for (let p = 0; p < spsbb.nbParticles; p++) {
+            const particle = spsbb.particles[p];
+            particle.isTrailSegment = true;
+            particle.isVisible = false;
+            trailPoolsp1.push(particle);
+        }
+    };
+
+    spsbb.initParticles();
+    spsbb.setParticles();
+    spsbbMesh.setEnabled(false);//hide it first and keep animating below the hood
+    //WILL REMOVE THE TRAILMESH ITSELF LATER(removed already, testing left), THIS IS MORE DYNAMIC AND BETTER.... I THINK
+
+
+
+
+
+
+
+
+
+    function genBoxTrail(stop, ballpos) {
+        if (stop == 0) {
+            //disable the spsmesh
+            if (spsbbMesh.isEnabled() == true) spsbbMesh.setEnabled(false);
+        }
+        else {
+            if (spsbbMesh.isEnabled() == false) spsbbMesh.setEnabled(true);
+            spsbbMesh.position = ballpos;//update the particles position
+        }
+    }
+
+
+
+
 
 
     scene.registerBeforeRender(() => {
@@ -460,6 +589,17 @@ var createScene = async function () {
         let normals = waterground.getVerticesData(BABYLON.VertexBuffer.NormalKind);
         BABYLON.VertexData.ComputeNormals(positions, indices, normals);
         waterground.updateVerticesData(BABYLON.VertexBuffer.NormalKind, normals);
+
+
+
+        //SPS PARTICLES EFFECT ANIMATION HERE
+        spsbb.setParticles();
+        if (visibleCountb === 0) {
+            trailPoolsp1.length = 0;
+
+            if (stop) scene.onBeforeRenderObservable.remove(renderOB);
+            spsbb.dispose();
+        }
     });
 
 
@@ -835,9 +975,284 @@ var createScene = async function () {
 
     }
 
+
+
+
+
+
+
+
+
+
+
+
+
+    //ONE OFF USE EXPLOSIONS
+    function genExplosion(exploc) {
+        const mainCount = 70;
+        const trailSegmentCount = 70;
+        const totalCount = mainCount + trailSegmentCount;
+
+        const sps = new BABYLON.SolidParticleSystem("solidBoxParticles", scene);
+
+        const boxModel = BABYLON.MeshBuilder.CreateBox("box", { size: 0.2 }, scene);
+        sps.addShape(boxModel, totalCount);
+        boxModel.dispose();
+
+        const spsMesh = sps.buildMesh();
+
+        spsMesh.hasVertexAlpha = false;
+        spsMesh.position = exploc;//set the explosion position
+
+        const spsMaterial = new BABYLON.StandardMaterial("emberMat", scene);
+        spsMaterial.diffuseColor = new BABYLON.Color3(1, 1, 1);
+        spsMaterial.specularColor = new BABYLON.Color3(0, 0, 0);
+        spsMaterial.emissiveColor = new BABYLON.Color3(0.5, 0.5, 0.5);
+        spsMesh.material = spsMaterial;
+
+        sps.computeParticleColor = true;
+
+
+        const trailPool = [];
+
+
+        const colorCharcoal = new BABYLON.Color4(0.12, 0.12, 0.14, 1.0);
+        const colorRed = new BABYLON.Color4(0.95, 0.15, 0.05, 1.0);
+        const colorYellow = new BABYLON.Color4(1.00, 0.85, 0.10, 1.0);
+        const colorAsh = new BABYLON.Color4(0.2, 0.2, 0.2, 1.0);
+
+        const spawnRadius = 0.05;
+        const maxHeight = 5.0;
+        const maxDistance = 10.0;
+        const baseSpread = 0.1;
+        let visibleCount;
+        let outlierGravity = 0.012;
+
+
+        function spawnTrailSegment(x, y, z, baseScale, color) {
+            const seg = trailPool.pop();
+            if (!seg) return;
+
+            seg.position.set(x, y, z);
+            seg.rotation.set(
+                Math.random() * Math.PI,
+                Math.random() * Math.PI,
+                Math.random() * Math.PI
+            );
+            let randsc = Math.min(Math.random() * 10, 3);
+            seg.startScale = baseScale * 0.75 * randsc;
+            seg.scaling.setAll(seg.startScale);
+            seg.color.copyFrom(color);
+            seg.life = 1.0;
+            seg.isVisible = true;
+        }
+
+        sps.beforeUpdateParticles = function () {
+            visibleCount = 0;
+        };
+
+        sps.recycleParticle = function (particle) {
+            const angle = BABYLON.Scalar.RandomRange(0, Math.PI * 2);
+
+            // 10% chance of outlier
+            const isOutlier = Math.random() < 0.10;
+
+            particle.isHorizontal = isOutlier;
+
+            let upwardSpeed, outwardSpeed;
+
+            particle.position.x = BABYLON.Scalar.RandomRange(-spawnRadius, spawnRadius);
+            particle.position.y = BABYLON.Scalar.RandomRange(-0.3, -0.1);
+            particle.position.z = BABYLON.Scalar.RandomRange(-spawnRadius, spawnRadius);
+
+
+            if (isOutlier) {
+                particle.position.y = BABYLON.Scalar.RandomRange(0.2, 0.3);
+
+                //10 deg to 65deg
+                const launchElevation = BABYLON.Scalar.RandomRange(0.15, 1.15); // radians
+
+                const burstPower = biasedRandom(0.15, 0.35, 2.2);
+
+                particle.velocity.x = Math.cos(angle) * Math.cos(launchElevation) * burstPower;
+                particle.velocity.y = Math.sin(launchElevation) * burstPower;
+                particle.velocity.z = Math.sin(angle) * Math.cos(launchElevation) * burstPower;
+
+                particle.gravity = BABYLON.Scalar.RandomRange(0.002, 0.005);
+                particle.drag = BABYLON.Scalar.RandomRange(0.992, 0.999); // Slows outward burst smoothly
+
+                particle.outlierScale = biasedRandom(0.25, 0.9, 2.0);
+                particle.rotSpeed = new BABYLON.Vector3(
+                    BABYLON.Scalar.RandomRange(-0.15, 0.15),
+                    BABYLON.Scalar.RandomRange(-0.15, 0.15),
+                    BABYLON.Scalar.RandomRange(-0.15, 0.15)
+                );
+
+
+            } else {
+                // Normal vertical particles
+                upwardSpeed = BABYLON.Scalar.RandomRange(0.05, 0.2);
+                outwardSpeed = upwardSpeed * 0.4 * BABYLON.Scalar.RandomRange(0.2, 1.0);
+
+
+                particle.velocity.x = Math.cos(angle) * outwardSpeed;
+                particle.velocity.y = upwardSpeed;
+                particle.velocity.z = Math.sin(angle) * outwardSpeed;
+            }
+
+            if (!isOutlier) {
+                particle.scaling.setAll(6);
+                const isW = Math.random() < 0.10;
+                particle.whitish = isW;
+            }
+
+            particle.color.copyFrom(colorCharcoal);
+            particle.isVisible = true;
+        };
+
+        sps.updateParticle = function (particle) {
+            if (!particle.isVisible) return;
+            const horizontalDist = Math.hypot(particle.position.x, particle.position.z);
+
+
+            if (particle.isTrailSegment) {
+                particle.life -= 0.04;
+                if (particle.life <= 0) {
+                    particle.isVisible = false;
+                    trailPool.push(particle);
+                } else {
+                    particle.scaling.setAll(particle.startScale * particle.life);
+                    visibleCount++;
+                }
+                return;
+            }
+
+            if (particle.position.y > maxHeight) {
+                particle.isVisible = false
+                return;
+            }
+
+            if (particle.isHorizontal) {
+
+                if (horizontalDist >= maxDistance || particle.position.y < spsMesh.position.y) {
+                    particle.isVisible = false;
+                    return;
+                }
+
+                particle.velocity.y -= particle.gravity;
+                particle.velocity.x *= particle.drag;
+                particle.velocity.z *= particle.drag;
+
+                particle.position.addInPlace(particle.velocity);
+                particle.rotation.addInPlace(particle.rotSpeed);
+
+                particle.scaling.setAll(particle.outlierScale);
+                let intercol = new BABYLON.Color4(0, 0, 0);
+
+                BABYLON.Color4.LerpToRef(particle.color, colorCharcoal, 0.95, intercol);
+
+                spawnTrailSegment(
+                    particle.position.x,
+                    particle.position.y,
+                    particle.position.z,
+                    particle.outlierScale,
+                    intercol
+                );
+
+                let horpr = Math.min(Math.max(horizontalDist / maxDistance, 0), 1);
+                if (horpr < 0.40) {
+                    const t = horpr / 0.30;
+                    BABYLON.Color3.LerpToRef(colorCharcoal, colorRed, t, particle.color);
+                } else if (horpr < 0.75) {
+                    const t = (horpr - 0.30) / 0.35;
+                    BABYLON.Color3.LerpToRef(colorRed, colorYellow, t, particle.color);
+                } else {
+                    const t = (horpr - 0.65) / 0.35;
+                    BABYLON.Color3.LerpToRef(colorRed, colorCharcoal, t, particle.color);
+                }
+
+            }
+            visibleCount++;
+
+            if (!particle.isHorizontal) {
+                particle.position.addInPlace(particle.velocity);
+                const verticalProgress = Math.min(Math.max(particle.position.y / maxHeight, 0), 1);
+                const steepProgress = Math.pow((0.1 + verticalProgress), 4);
+
+                let currentScale = 2.5 + (Math.min((verticalProgress * 10), 2) * 1.25);
+                if (!particle.whitish) currentScale = 2.5 + (steepProgress * 4);
+                particle.scaling.setAll(currentScale);
+
+                //lets randomize a bit to get more variant
+                if (!particle.whitish) {
+                    if (verticalProgress < 0.25) {
+                        const t = verticalProgress / 0.25;
+                        BABYLON.Color3.LerpToRef(colorCharcoal, colorCharcoal, t, particle.color);
+                    }
+                    else if (verticalProgress < 0.50 && verticalProgress > 0.2) {
+                        const t = verticalProgress / 0.25;
+                        BABYLON.Color3.LerpToRef(colorCharcoal, colorRed, t, particle.color);
+                    } else if (verticalProgress < 0.75) {
+                        const t = (verticalProgress - 0.50) / 0.25;
+                        BABYLON.Color3.LerpToRef(colorRed, colorYellow, t, particle.color);
+                    } else {
+                        let t = (verticalProgress - 0.75) / 0.25;
+                        if (t > 0.5) t = 1;
+                        BABYLON.Color3.LerpToRef(colorYellow, colorRed, t, particle.color);
+                    }
+                }
+                else {
+                    BABYLON.Color4.LerpToRef(colorRed, colorCharcoal, 0.8, particle.color);
+                }
+            }
+        };
+
+        sps.initParticles = function () {
+            trailPool.length = 0;
+
+            for (let p = 0; p < sps.nbParticles; p++) {
+                const particle = sps.particles[p];
+                if (p < mainCount) {
+                    particle.isTrailSegment = false;
+                    sps.recycleParticle(particle);
+                } else {
+                    particle.isTrailSegment = true;
+                    particle.isVisible = false;
+                    trailPool.push(particle);
+                }
+            }
+        };
+
+        sps.initParticles();
+        sps.setParticles();
+
+        const renderOB = scene.registerBeforeRender(() => {
+            sps.setParticles();
+            if (visibleCount === 0) {
+                trailPool.length = 0;
+
+                scene.onBeforeRenderObservable.remove(renderOB);
+                sps.dispose();
+            }
+        }, -1, true);
+    }
+    //END EXPLOSION PARTICLES
+
+
+
+
+
+
+
+
+
+
+
+
+    //BALL DECONSTRUCTING
     function deconstruct() {
         const cdde = BABYLON.MeshBuilder.CreateBox('decon', { size: startsize }, scene);
-        cdde.position = gM('ball').position;
+        cdde.position = gM('ball').getAbsolutePosition();
         const mmatrix = [];
 
         for (let y = 0; y < 4; y++) {
@@ -863,7 +1278,6 @@ var createScene = async function () {
     assetsManager.onTaskSuccessObservable.add(async function (task) {
         //disable ball physics for a while
         scene.physicsEnabled = false;
-
 
 
         //TYPES OF BALL AVAILABLE FOR USER                
@@ -979,7 +1393,7 @@ var createScene = async function () {
                         break;
                 }
 
-                let trail = new BABYLON.TrailMesh('trail', ball, scene, startbbx, 20, true);
+                //let trail = new BABYLON.TrailMesh('trail', ball, scene, startbbx, 20, true);
 
 
                 let trailM = new BABYLON.StandardMaterial('trailm', scene);
@@ -991,7 +1405,7 @@ var createScene = async function () {
                 ball.edgesWidth = 0.7;
 
                 ball.material = ballmat;
-                trail.material = trailM;
+                //trail.material = trailM;
                 ball.checkCollisions = true;
 
                 ball.isPickable = false;
@@ -1027,9 +1441,9 @@ var createScene = async function () {
                             //EXPLOSIVES with countdown
                             let iom = mname.indexOf("explosive");
                             let explosivex = m;
-                            let origin = explosivex.position;
+                            let origin = explosivex.getAbsolutePosition();
                             let radius = 2;
-                            let strength = 3;
+                            let strength = 0.7;
                             let cdx = 0;
                             if (mname.length > iom + 9) radius = Number(mname.slice(iom + 9, iom + 10));
                             if (mname.length > iom + 10) strength = Number(mname.slice(iom + 10, iom + 11)) * 0.1;
@@ -1612,7 +2026,7 @@ var createScene = async function () {
                     const trail = gM('trail');
                     //dispose the ball first... or rather make it invisible +the trail
                     ball.isVisible = false;
-                    trail.isVisible = false;
+                    spsbbMesh.isVisible = false;//replced trailmesh
 
 
                     if (camera.lockedTarget != null) {
@@ -1647,7 +2061,7 @@ var createScene = async function () {
                                         BABYLON.Animation.CreateAndStartAnimation('camerapan', camera, 'target', 60, 30, camera.target.clone(), ball.position,
                                             BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease).onAnimationEnd = () => {
                                                 camera.lockedTarget = ball;
-                                                trail.isVisible = true;
+                                                spsbbMesh.isVisible = true;
                                                 animswitch = 0;
                                                 resetalready = false;
                                                 console.log(resetalready + ' animation done ' + Date.now())
@@ -1664,6 +2078,7 @@ var createScene = async function () {
                 else if (t_v < 0.05 && hitAny && actt == false && stoppedx == false) {
                     //ALLOW DRAG FUNCTION... stoppedx is a switcher for knwing if ball has stopped, actt is for knowing to enable drag
                     if (stoppedx == false) {
+                        genBoxTrail(0);
                         readytoplay.play();
                         scene.getPhysicsEngine().setSubTimeStep(1000 / 120);
                     }
@@ -1693,11 +2108,15 @@ var createScene = async function () {
 
                 }
                 else if (t_v > 0.07) {
+                    if (stoppedx == true) {
+                        genBoxTrail(1, gM('ball').getAbsolutePosition());
+                    }//1 means enable spsmesh, just run once here
                     stoppedx = false;
-                    (camera.radius) + t_v;
 
-                    pulling_disk.setEnabled(false);
-                    position_disk.isVisible = false;
+                    if (pulling_disk.isEnabled() == true) {
+                        pulling_disk.setEnabled(false);
+                        position_disk.isVisible = false
+                    }
                     gM('inpointer').isVisible = false;
 
                     if (putted == 'Boxes') {
@@ -1715,6 +2134,7 @@ var createScene = async function () {
                 }
 
                 if (t_v < 0.05 && putted == 'Classic' && actt == false) {
+                    //WHEN THE BALL IS MOVING FAST ENOUGH, ILL ADD CUSTOM CUBIC TRAILS HERE
                     attm += scene.getEngine().getDeltaTime() * 0.001;
 
                     let floff = Math.sin(attm * 2) * 0.1;//this plays float like anim
@@ -1911,6 +2331,7 @@ var createScene = async function () {
 
     // Radial explosion
     function explode(origin, strength, radius, cdx) {
+        genExplosion(origin);
 
         setTimeout(function (or = origin, str = strength, rad = radius) {
             let event = pH.applyRadialExplosionImpulse( // or .applyRadialExplosionForce
@@ -2263,7 +2684,7 @@ var createScene = async function () {
         ge('menu').style.display = 'block';
         ge('menu').style.pointerEvents = 'auto';
 
-        if(loadtype) replayGame();
+        if (loadtype) replayGame();
         camera.useAutoRotationBehavior = true;
     }
 
