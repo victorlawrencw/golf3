@@ -434,7 +434,7 @@ var createScene = async function () {
     const labelPlane = BABYLON.MeshBuilder.CreatePlane("labelPlane", { width: 2, height: 2, sideOrientation: BABYLON.Mesh.DOUBLESIDE }, scene);
     labelPlane.material = dytextmat;
     labelPlane.setEnabled(false);
-    labelPlane.renderingGroupId = 1;
+    labelPlane.renderingGroupId = 2;
     //scene.setRenderingAutoClearDepthStencil(1, false, false, false);
 
     labelPlane.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL;
@@ -1796,7 +1796,10 @@ var createScene = async function () {
         position_disk.edgesWidth = 2 / startbbx;
         position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
         position_disk.isVisible = false;
-        position_disk.material = shadowmat
+        position_disk.material = shadowmat;
+        position_disk.renderingGroupId = 1;
+        scene.setRenderingAutoClearDepthStencil(1, false, false, false);
+
 
 
         var pulling_disk = BABYLON.MeshBuilder.CreateDisc('holder', { tessellation: 8, radius: 100 }, scene);
