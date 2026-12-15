@@ -927,7 +927,7 @@ var createScene = async function () {
         const invish = BABYLON.MeshBuilder.CreateBox('grassHolder', { width: 500, depth: 500, height: 0.5 }, scene);
         invish.isVisible = false;
 
-        const box = BABYLON.MeshBuilder.CreateBox("box", { width: 0.4, height: 0.9, depth: 0.4 }, scene);
+        const box = BABYLON.MeshBuilder.CreateBox("box", { width: 0.7, height: 1.5, depth: 0.7 }, scene);
         box.setPivotMatrix(BABYLON.Matrix.Translation(0, 0.5, 0), false);
 
         box.parent = invish;
@@ -938,10 +938,10 @@ var createScene = async function () {
         mat.specularPower = 0.2;
         box.material = mat;
 
-        const numPatches = 30;
-        const boxesPerPatch = 12;
+        const numPatches = 50;
+        const boxesPerPatch = 20;
         const fieldSize = 200;
-        const patchRadius = 4.0;
+        const patchRadius = 7.0;
 
         const matrices = [];
 
