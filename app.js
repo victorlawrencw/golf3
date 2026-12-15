@@ -594,12 +594,10 @@ var createScene = async function () {
 
         //SPS PARTICLES EFFECT ANIMATION HERE
         spsbb.setParticles();
-        if (visibleCountb === 0) {
+        /*if (visibleCountb === 0) {
             trailPoolsp1.length = 0;
-
-            if (stop) scene.onBeforeRenderObservable.remove(renderOB);
             spsbb.dispose();
-        }
+        }*/
     });
 
 
