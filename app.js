@@ -39,6 +39,7 @@ let tpulse = 0;
 const pspeed = 0.05;
 const pamp = 0.1;
 const totalCountr = 20;
+let state = new Map();
 
 const color1 = new BABYLON.Color3(0.1, 0.9, 0.1);//green
 const color2 = new BABYLON.Color3(0.9, 0.9, 0.1);//yellow
@@ -73,7 +74,14 @@ function scaleCeilingDecimal(x, max = 3.6, steepness = 0.04) {
 function biasedRandom(min, max, power = 2) {
     return min + Math.pow(Math.random(), power) * (max - min);
 }
-
+function sch(key, val, exec){
+    if(state.get(key) == val){
+        return true
+    }
+    state.set(key, val);
+    if(exec) exec();
+    return false;
+}
 var createDefaultEngine = function () { return new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true, disableWebGL2Support: false }); };
 var createScene = async function () {
     //await audioEngine = new BABYLON.AudioEngine();
@@ -213,6 +221,15 @@ var createScene = async function () {
         arb.zoomStopsAnimation = true;
     }
     //}
+
+
+    const pipeline = new BABYLON.DefaultRenderingPipeline("miniaturePipeline", true, scene, [camera]);
+
+    pipeline.depthOfFieldEnabled = true;
+    pipeline.depthOfFieldBlurLevel = BABYLON.DepthOfFieldEffectBlurLevel.Medium;
+    pipeline.depthOfField.fStop = 1.4; // lower fStop = narrower sharp band
+    pipeline.depthOfField.focalLength = 85; // longer lens strengthens blur falloff
+
 
     const snapcam = new BABYLON.ArcRotateCamera('snapcam', 0, 0.8, 10, new BABYLON.Vector3(0, 0, 0), scene);
     snapcam.useAutoRotationBehavior = true;
@@ -691,7 +708,15 @@ var createScene = async function () {
         //let me write it mathematically and plainly first... this is still hard to understand
 
         const xcd = getBoxStates(val);
-        const outveri = []
+        const outveri = [];
+
+        sch('stretch', xcd, ()=>{
+            //play stretch sound here
+            stretched.setVolume(0.5);
+            if(xcd[0] == 1) stretched.setVolume(0.7)
+            else if(xcd[0] == 2) stretched.setVolume(0.9)
+            stretched.play();
+        })
 
         if (putted == 'Boxes') {
             for (let nmx = 0; nmx < 5; nmx++) {
@@ -701,11 +726,6 @@ var createScene = async function () {
                 const scd = xcd[nmx]; //this will choose the specific position of the box itself, will compare states next
                 echx.overlayColor = color3array[scd]
                 outveri.push(color3array[scd]);
-
-                if (scd === 2) {
-                    stretched.volume = 0.9;
-                    stretched.play()
-                }
             }
         }
         else if (putted == "Classic") {
@@ -1731,11 +1751,11 @@ var createScene = async function () {
 
                     if (m.isVisible == true) { }
                     let game_mat = scene.getMaterialByName("__GLTFLoader._default");
-                    if(game_mat){
-                    game_mat.emissiveColor = new BABYLON.Color3(.9, 0.45, 0.45);
-                    game_mat.metallic = 0.02;
-                    game_mat.roughness = 0.9;
-                    game_mat.alpha = 1;
+                    if (game_mat) {
+                        game_mat.emissiveColor = new BABYLON.Color3(.9, 0.45, 0.45);
+                        game_mat.metallic = 0.02;
+                        game_mat.roughness = 0.9;
+                        game_mat.alpha = 1;
 
                     }
 
@@ -1916,6 +1936,7 @@ var createScene = async function () {
 
         /****** SPECIAL SECTION ******/
         scene.onBeforeRenderObservable.add(() => {
+            pipeline.depthOfField.focusDistance = camera.radius * 1000;//might not work
             if (failsafe == 1) return
             else if (failsafe == 0 && scene.physicsEnabled == false) scene.physicsEnabled = true;
 
