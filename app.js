@@ -1539,7 +1539,7 @@ var createScene = async function () {
                         // 7. Animate shards with gravity & floor bounce after breaking
                         const gravity = -0.015;
                         sps.updateParticle = (particle) => {
-                            if (!isBroken) return;
+                            if (!broken) return;
 
                             particle.velocity.y += gravity;
                             particle.position.addInPlace(particle.velocity);
