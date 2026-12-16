@@ -1492,30 +1492,24 @@ var createScene = async function () {
                         function breakit(hitPoint, hitNormal, impactForce) {
                             broken = true;
 
-                            // Remove the intact mesh and its physics collider so shards don't get stuck inside it
                             m.setEnabled(false);
                             expag.dispose();
 
-                            // Sync SPS position/rotation if the intact mesh moved before breaking
                             spsm.position.copyFrom(m.position);
                             spsm.rotationQuaternion = m.rotationQuaternion?.clone();
                             spsm.setEnabled(true);
 
-                            // Compute each shard's velocity away from the exact point of impact
                             const power = Math.min(impactForce * 0.05, 0.5); // Cap max explosion speed
 
                             for (let p = 0; p < sps.nbParticles; p++) {
                                 const particle = sps.particles[p];
 
-                                // World position of this specific shard
                                 const shardWorldPos = particle.position.add(spsm.position);
 
-                                // Vector pointing from the impact point toward this shard
                                 const blastDir = shardWorldPos.subtract(hitPoint);
                                 const distance = Math.max(blastDir.length(), 0.1);
                                 blastDir.normalize();
 
-                                // Shards closer to the hit point fly faster; blend with impact direction
                                 const falloff = 1 / (1 + distance * 0.5);
                                 particle.velocity = blastDir
                                     .scale(power * falloff)
@@ -1536,7 +1530,6 @@ var createScene = async function () {
                             sps.setParticles();
                         }
 
-                        // 7. Animate shards with gravity & floor bounce after breaking
                         const gravity = -0.015;
                         sps.updateParticle = (particle) => {
                             if (!broken) return;
