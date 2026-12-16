@@ -1087,3 +1087,463 @@ console.log(getBoxStates(4.0)); // [0, 0, 1, 1, 2] -> Staggered wave across the 
             console.log('mouse out of document, pause the game');
             ge('pauseb').click()
         })*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            // 1. Get the bounding box of your imported mesh
+importedMesh.computeWorldMatrix(true);
+const bounds = importedMesh.getBoundingInfo().boundingBox;
+const min = bounds.minimumWorld;
+const max = bounds.maximumWorld;
+
+// 2. Define mini-box size and calculate valid grid points inside the mesh
+const miniSize = 0.2; // Adjust for smaller/larger chunks
+const validPositions = [];
+const ray = new BABYLON.Ray(BABYLON.Vector3.Zero(), new BABYLON.Vector3(0, 1, 0), 100);
+
+for (let x = min.x; x <= max.x; x += miniSize) {
+    for (let y = min.y; y <= max.y; y += miniSize) {
+        for (let z = min.z; z <= max.z; z += miniSize) {
+            const point = new BABYLON.Vector3(x, y, z);
+            
+            // Cast a ray upward; an odd number of hits means the point is inside the mesh
+            ray.origin = point;
+            const hits = scene.multiPickWithRay(ray, (m) => m === importedMesh);
+            if (hits && hits.length % 2 === 1) {
+                // Store local offset relative to the imported mesh's position
+                validPositions.push(point.subtract(importedMesh.getAbsolutePosition()));
+            }
+        }
+    }
+}
+
+// 3. Build the SPS using only the valid interior points
+const sps = new BABYLON.SolidParticleSystem("voxelSPS", scene);
+const miniBox = BABYLON.MeshBuilder.CreateBox("miniBox", { size: miniSize * 0.95 }, scene);
+
+sps.addShape(miniBox, validPositions.length, {
+    positionFunction: (particle, i) => {
+        particle.position.copyFrom(validPositions[i]);
+    }
+});
+
+miniBox.dispose();
+const spsMesh = sps.buildMesh();
+spsMesh.material = importedMesh.material;
+spsMesh.setEnabled(false);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//WITH MATERIAL
+
+// Helper: Extract raw RGBA pixel data from the imported mesh's diffuse/albedo texture
+async function getTexturePixelData(mesh) {
+    const mat = mesh.material;
+    // Supports both PBRMaterial (albedoTexture) and StandardMaterial (diffuseTexture)
+    const texture = mat?.albedoTexture || mat?.diffuseTexture;
+    if (!texture) return null;
+
+    // Wait for texture to finish loading if needed
+    if (!texture.isReady()) {
+        await new Promise((resolve) => texture.onLoadObservable.addOnce(resolve));
+    }
+
+    const size = texture.getSize();
+    const pixels = await texture.readPixels();
+    return { pixels, width: size.width, height: size.height };
+}
+
+// Helper: Convert UV coordinates (0..1) into a Babylon Color4
+function sampleColorAtUV(texData, uv) {
+    if (!texData || !uv) return new BABYLON.Color4(0.7, 0.7, 0.7, 1);
+
+    // Handle repeating/wrapped UVs cleanly
+    const u = ((uv.x % 1) + 1) % 1;
+    const v = ((uv.y % 1) + 1) % 1;
+
+    const px = Math.floor(u * (texData.width - 1));
+    // Flip Y depending on texture orientation
+    const py = Math.floor((1 - v) * (texData.height - 1));
+    const idx = (py * texData.width + px) * 4;
+
+    return new BABYLON.Color4(
+        texData.pixels[idx] / 255,
+        texData.pixels[idx + 1] / 255,
+        texData.pixels[idx + 2] / 255,
+        1
+    );
+}
+
+// --- Main Voxel + Texture Sampling Setup ---
+/*
+importedMesh.computeWorldMatrix(true);
+const texData = await getTexturePixelData(importedMesh);
+
+const bounds = importedMesh.getBoundingInfo().boundingBox;
+const min = bounds.minimumWorld;
+const max = bounds.maximumWorld;
+const miniSize = 0.2;
+
+const voxels = []; // Stores { position, color }
+const ray = new BABYLON.Ray(BABYLON.Vector3.Zero(), new BABYLON.Vector3(0, 1, 0), 100);
+
+for (let x = min.x; x <= max.x; x += miniSize) {
+    for (let y = min.y; y <= max.y; y += miniSize) {
+        for (let z = min.z; z <= max.z; z += miniSize) {
+            const point = new BABYLON.Vector3(x, y, z);
+            ray.origin = point;
+
+            const hits = scene.multiPickWithRay(ray, (m) => m === importedMesh);
+            if (hits && hits.length % 2 === 1) {
+                // Grab the UV coordinate where the ray exited the mesh surface
+                const uv = hits[0].getTextureCoordinates();
+                voxels.push({
+                    position: point.subtract(importedMesh.getAbsolutePosition()),
+                    color: sampleColorAtUV(texData, uv)
+                });
+            }
+        }
+    }
+}
+
+// Build the SPS with per-particle vertex colors
+const spsx = new BABYLON.SolidParticleSystem("coloredVoxelSPS", scene);
+const miniBoxx = BABYLON.MeshBuilder.CreateBox("miniBox", { size: miniSize * 0.95 }, scene);
+
+spsx.addShape(miniBox, voxels.length, {
+    positionFunction: (particle, i) => {
+        particle.position.copyFrom(voxels[i].position);
+        particle.color = voxels[i].color;
+    }
+});
+
+miniBoxx.dispose();
+const spsMesh = spsx.buildMesh();
+
+// IMPORTANT: Use a clean material with vertex colors enabled (do NOT reuse the textured material)
+const voxelMat = new BABYLON.StandardMaterial("voxelMat", scene);
+voxelMat.specularColor = new BABYLON.Color3(0.1, 0.1, 0.1); // Subtle shine
+spsMesh.material = voxelMat;
+spsMesh.setEnabled(false);
+
+
+
+
+
+
+    async function breakables(importedMesh) {
+        // Helper: Extract raw RGBA pixel data from the imported mesh's diffuse/albedo texture
+        async function getTexturePixelData(mesh) {
+            const mat = mesh.material;
+            // Supports both PBRMaterial (albedoTexture) and StandardMaterial (diffuseTexture)
+            const texture = mat?.albedoTexture || mat?.diffuseTexture;
+            if (!texture) return null;
+
+            // Wait for texture to finish loading if needed
+            if (!texture.isReady()) {
+                await new Promise((resolve) => texture.onLoadObservable.addOnce(resolve));
+            }
+
+            const size = texture.getSize();
+            const pixels = await texture.readPixels();
+            return { pixels, width: size.width, height: size.height };
+        }
+
+        // Helper: Convert UV coordinates (0..1) into a Babylon Color4
+        function sampleColorAtUV(texData, uv) {
+            if (!texData || !uv) return new BABYLON.Color4(0.7, 0.7, 0.7, 1);
+
+            // Handle repeating/wrapped UVs cleanly
+            const u = ((uv.x % 1) + 1) % 1;
+            const v = ((uv.y % 1) + 1) % 1;
+
+            const px = Math.floor(u * (texData.width - 1));
+            // Flip Y depending on texture orientation
+            const py = Math.floor((1 - v) * (texData.height - 1));
+            const idx = (py * texData.width + px) * 4;
+
+            return new BABYLON.Color4(
+                texData.pixels[idx] / 255,
+                texData.pixels[idx + 1] / 255,
+                texData.pixels[idx + 2] / 255,
+                1
+            );
+        }
+
+        // --- Main Voxel + Texture Sampling Setup ---
+        importedMesh.computeWorldMatrix(true);
+        const texData = await getTexturePixelData(importedMesh);
+
+        const bounds = importedMesh.getBoundingInfo().boundingBox;
+        const min = bounds.minimumWorld;
+        const max = bounds.maximumWorld;
+        const miniSize = 0.2;
+
+        const voxels = []; // Stores { position, color }
+        const ray = new BABYLON.Ray(BABYLON.Vector3.Zero(), new BABYLON.Vector3(0, 1, 0), 100);
+
+        for (let x = min.x; x <= max.x; x += miniSize) {
+            for (let y = min.y; y <= max.y; y += miniSize) {
+                for (let z = min.z; z <= max.z; z += miniSize) {
+                    const point = new BABYLON.Vector3(x, y, z);
+                    ray.origin = point;
+
+                    const hits = scene.multiPickWithRay(ray, (m) => m === importedMesh);
+                    if (hits && hits.length % 2 === 1) {
+                        // Grab the UV coordinate where the ray exited the mesh surface
+                        const uv = hits[0].getTextureCoordinates();
+                        voxels.push({
+                            position: point.subtract(importedMesh.getAbsolutePosition()),
+                            color: sampleColorAtUV(texData, uv)
+                        });
+                    }
+                }
+            }
+        }
+
+        // Build the SPS with per-particle vertex colors
+        const sps = new BABYLON.SolidParticleSystem("coloredVoxelSPS", scene);
+        const miniBox = BABYLON.MeshBuilder.CreateBox("miniBox", { size: miniSize * 0.95 }, scene);
+
+        sps.addShape(miniBox, voxels.length, {
+            positionFunction: (particle, i) => {
+                particle.position.copyFrom(voxels[i].position);
+                particle.color = voxels[i].color;
+            }
+        });
+
+        miniBox.dispose();
+        const spsMesh = sps.buildMesh();
+
+        // IMPORTANT: Use a clean material with vertex colors enabled (do NOT reuse the textured material)
+        const voxelMat = new BABYLON.StandardMaterial("voxelMat", scene);
+        voxelMat.specularColor = new BABYLON.Color3(0.1, 0.1, 0.1); // Subtle shine
+        spsMesh.material = voxelMat;
+        spsMesh.setEnabled(false);
+
+        return spsMesh();
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//FULL CODE SAMPLE
+
+/*
+const createScene = async function () {
+    const scene = new BABYLON.Scene(engine);
+
+    const camera = new BABYLON.ArcRotateCamera("cam", -Math.PI / 2, Math.PI / 2.3, 6, new BABYLON.Vector3(0, 1.2, 0), scene);
+    camera.attachControl(canvas, true);
+    new BABYLON.HemisphericLight("hemi", new BABYLON.Vector3(0, 1, 0), scene);
+
+    const havokInstance = await HavokPhysics();
+    scene.enablePhysics(new BABYLON.Vector3(0, -9.81, 0), new BABYLON.HavokPlugin(true, havokInstance));
+
+    const ground = BABYLON.MeshBuilder.CreateGround("floor", { width: 15, height: 15 }, scene);
+    new BABYLON.PhysicsAggregate(ground, BABYLON.PhysicsShapeType.BOX, { mass: 0, restitution: 0.3 }, scene);
+
+    // 1. Load BoomBox and merge all geometry sub-meshes into one target mesh
+    const loaded = await BABYLON.SceneLoader.ImportMeshAsync("", "scenes/", "BoomBox.glb", scene);
+    const subMeshes = loaded.meshes.filter((m) => m.getTotalVertices() > 0);
+    
+    // Save material before merging
+    const originalMat = subMeshes[0].material;
+    const targetMesh = BABYLON.Mesh.MergeMeshes(subMeshes, true, true, undefined, false, false);
+    targetMesh.scaling.scaleInPlace(80);
+    targetMesh.rotation.y = Math.PI;
+    targetMesh.position.set(0, 1.2, 0);
+    targetMesh.computeWorldMatrix(true);
+    targetMesh.bakeCurrentTransformIntoVertices();
+    targetMesh.material = originalMat;
+
+    // Make sure backfaces are pickable so raycasting counts both entry and exit walls
+    targetMesh.isPickable = true;
+    if (targetMesh.material) targetMesh.material.backFaceCulling = false;
+
+    // 2. Read albedo texture pixels
+    const tex = originalMat?.albedoTexture || originalMat?.diffuseTexture;
+    if (tex && !tex.isReady()) await new Promise((res) => tex.onLoadObservable.addOnce(res));
+    const texSize = tex ? tex.getSize() : null;
+    const pixels = tex ? await tex.readPixels() : null;
+
+    function getColorFromUV(uv) {
+        if (!pixels || !uv) return new BABYLON.Color4(0.3, 0.3, 0.3, 1);
+        const u = ((uv.x % 1) + 1) % 1;
+        const v = ((uv.y % 1) + 1) % 1;
+        const px = Math.floor(u * (texSize.width - 1));
+        const py = Math.floor(v * (texSize.height - 1));
+        const i = (py * texSize.width + px) * 4;
+        return new BABYLON.Color4(pixels[i] / 255, pixels[i + 1] / 255, pixels[i + 2] / 255, 1);
+    }
+
+    // 3. Scan bounding box using double-sided raycasting to fill the whole volume
+    const bounds = targetMesh.getBoundingInfo().boundingBox;
+    const min = bounds.minimumWorld;
+    const max = bounds.maximumWorld;
+    const step = 0.12;
+    const voxels = [];
+    const ray = new BABYLON.Ray(BABYLON.Vector3.Zero(), new BABYLON.Vector3(0, 0, 1), 50);
+
+    for (let x = min.x; x <= max.x; x += step) {
+        for (let y = min.y; y <= max.y; y += step) {
+            for (let z = min.z; z <= max.z; z += step) {
+                const pt = new BABYLON.Vector3(x, y, z);
+                ray.origin = pt;
+
+                // With backFaceCulling = false, a ray from inside hits an odd number of walls
+                const hits = scene.multiPickWithRay(ray, (m) => m === targetMesh);
+                if (hits && hits.length % 2 === 1) {
+                    voxels.push({
+                        offset: pt.subtract(targetMesh.getAbsolutePosition()),
+                        color: getColorFromUV(hits[0].getTextureCoordinates())
+                    });
+                }
+            }
+        }
+    }
+
+    console.log("Generated voxels:", voxels.length);
+
+    // 4. Build SPS with all generated mini-boxes
+    const sps = new BABYLON.SolidParticleSystem("boomboxVoxels", scene);
+    const cube = BABYLON.MeshBuilder.CreateBox("cube", { size: step * 0.92 }, scene);
+    sps.addShape(cube, voxels.length, {
+        positionFunction: (p, i) => {
+            p.position.copyFrom(voxels[i].offset);
+            p.color = voxels[i].color;
+        }
+    });
+    cube.dispose();
+
+    const spsMesh = sps.buildMesh();
+    const voxelMat = new BABYLON.StandardMaterial("voxelMat", scene);
+    voxelMat.specularColor = new BABYLON.Color3(0.15, 0.15, 0.15);
+    spsMesh.material = voxelMat;
+    spsMesh.setEnabled(false);
+
+    // Restore backface culling on original mesh
+    if (targetMesh.material) targetMesh.material.backFaceCulling = true;
+
+    // 5. Havok Physics on the intact BoomBox
+    const boxAgg = new BABYLON.PhysicsAggregate(targetMesh, BABYLON.PhysicsShapeType.BOX, { mass: 2, restitution: 0.2 }, scene);
+    boxAgg.body.setCollisionCallbackEnabled(true);
+
+    let broken = false;
+    boxAgg.body.getCollisionObservable().add((evt) => {
+        if (broken || evt.impulse < 4.0) return;
+        broken = true;
+
+        const hitPos = evt.point || targetMesh.getAbsolutePosition();
+        const hitNorm = evt.normal || new BABYLON.Vector3(0, 1, 0);
+
+        spsMesh.position.copyFrom(targetMesh.position);
+        if (targetMesh.rotationQuaternion) spsMesh.rotationQuaternion = targetMesh.rotationQuaternion.clone();
+
+        targetMesh.setEnabled(false);
+        boxAgg.dispose();
+        spsMesh.setEnabled(true);
+
+        const force = Math.min(evt.impulse * 0.02, 0.45);
+        const worldMat = spsMesh.computeWorldMatrix(true);
+
+        for (let i = 0; i < sps.nbParticles; i++) {
+            const p = sps.particles[i];
+            const worldPos = BABYLON.Vector3.TransformCoordinates(p.position, worldMat);
+            const dir = worldPos.subtract(hitPos);
+            const dist = Math.max(dir.length(), 0.1);
+            dir.normalize();
+
+            const falloff = 1 / (1 + dist * 0.6);
+            p.velocity = dir.scale(force * falloff)
+                .add(hitNorm.scale(-force * 0.4))
+                .add(new BABYLON.Vector3((Math.random() - 0.5) * 0.05, Math.random() * 0.1, (Math.random() - 0.5) * 0.05));
+            p.rotationVelocity = new BABYLON.Vector3((Math.random() - 0.5) * 0.25, (Math.random() - 0.5) * 0.25, (Math.random() - 0.5) * 0.25);
+        }
+        sps.setParticles();
+    });
+
+    sps.updateParticle = (p) => {
+        if (!broken) return;
+        p.velocity.y -= 0.012;
+        p.position.addInPlace(p.velocity);
+        p.rotation.addInPlace(p.rotationVelocity);
+
+        if (p.position.y + spsMesh.position.y < step * 0.5) {
+            p.position.y = step * 0.5 - spsMesh.position.y;
+            p.velocity.y *= -0.35;
+            p.velocity.x *= 0.75;
+            p.velocity.z *= 0.75;
+            p.rotationVelocity.scaleInPlace(0.6);
+        }
+    };
+
+    scene.onBeforeRenderObservable.add(() => {
+        if (broken) sps.setParticles();
+    });
+
+    // Click to shoot
+    scene.onPointerDown = (evt, pick) => {
+        if (evt.button !== 0 || !pick.hit) return;
+        const shot = BABYLON.MeshBuilder.CreateSphere("shot", { diameter: 0.4 }, scene);
+        shot.position.copyFrom(camera.position);
+        const shotAgg = new BABYLON.PhysicsAggregate(shot, BABYLON.PhysicsShapeType.SPHERE, { mass: 3 }, scene);
+        const aim = pick.pickedPoint.subtract(camera.position).normalize();
+        shotAgg.body.applyImpulse(aim.scale(55), shot.getAbsolutePosition());
+    };
+
+    return scene;
+};*/
