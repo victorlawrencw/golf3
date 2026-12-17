@@ -149,7 +149,7 @@ var createScene = async function () {
 
     // Scene
     let scene = new BABYLON.Scene(engine);
-    scene.clearColor = new BABYLON.Color3(0.1, 0.61, 0.9);
+    scene.clearColor = new BABYLON.Color3(0.1, 0.51, 0.9);
     scene.collisionsEnabled = true;
 
     const hvk = await HavokPhysics();
@@ -412,7 +412,7 @@ var createScene = async function () {
     //BABYLON.Scene.FOGMODE_LINEAR;
 
     scene.fogColor = new BABYLON.Color3(0.9, 0.8, 0.8);
-    scene.fogDensity = 0.006;
+    scene.fogDensity = 0.0025;
 
     let positions = waterground.getVerticesData(BABYLON.VertexBuffer.PositionKind);
     const numberOfVertices = positions.length / 3;
@@ -1151,7 +1151,7 @@ var createScene = async function () {
                     }
 
                     m.position = m.position;
-                    m.enableEdgesRendering(0.007);
+                    m.enableEdgesRendering(0.07);
                     m.edgesColor = new BABYLON.Color4(0.8, 0.8, 0.8, 0.6);
                     m.edgesWidth = 1;
 
