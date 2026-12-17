@@ -1409,6 +1409,7 @@ var createScene = async function () {
             putt.scaling.y = 1.7;
             putt.renderOverlay = true;
             putt.overlayAlpha = 0.5
+            putt.renderingGroupId = 1
         }
 
 
