@@ -456,6 +456,7 @@ var createScene = async function () {
         if (scene.activeCamera == camera) {
             freecam.position = camera.position;
             scene.activeCamera = freecam;
+            freecam.target = gM('ball').getAbsolutePosition();
         }
         else {
             scene.activeCamera = camera;
