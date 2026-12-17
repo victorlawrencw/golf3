@@ -468,6 +468,10 @@ var createScene = async function () {
     }
 
 
+
+
+
+    /*
     const spsbb = new BABYLON.SolidParticleSystem("boxtrail", scene);
 
     const boxMsps = BABYLON.MeshBuilder.CreateBox("box", { size: 0.2 }, scene);
@@ -560,18 +564,99 @@ var createScene = async function () {
     spsbbMesh.setEnabled(false);//hide it first and keep animating below the hood
     //WILL REMOVE THE TRAILMESH ITSELF LATER(removed already, testing left), THIS IS MORE DYNAMIC AND BETTER.... I THINK
 
+    */
 
 
+
+        // 2. Setup Solid Particle System (SPS)
+    const particleCount = 10;
+    const SPS = new BABYLON.SolidParticleSystem("SPS", scene);
+    const boxModelx = BABYLON.MeshBuilder.CreateBox("box", { size: 0.1 }, scene);
+    
+    SPS.addShape(boxModelx, particleCount);
+    boxModelx.dispose(); // Dispose original template mesh
+
+    const spsMesh = SPS.buildMesh();
+    const boxMat = new BABYLON.StandardMaterial("boxMat", scene);
+    boxMat.diffuseColor = new BABYLON.Color3(1, 1, 1);
+    spsMesh.material = boxMat;
+    
+
+    // 3. Helper function to spawn/reset a particle under the sphere
+    const recycleParticle = (particle) => {
+        // Spawn slightly below the sphere's current center
+        if(!gM('ball')) return;
+
+        particle.position.copyFrom(gM('ball').position);
+        particle.position.y -= 1.0;
+
+        // Random outward horizontal velocity (spin out effect)
+        const angle = Math.random() * Math.PI * 9;
+        const speed = 0.05 + Math.random() * 0.1;
+        particle.velocity.x = Math.cos(angle) * speed;
+        particle.velocity.z = Math.sin(angle) * speed;
+        particle.velocity.y = -0.02 - Math.random() * 0.05; // Slight downward drift
+
+        // Random initial rotation and spin speed
+        particle.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+        particle.props = {
+            rotSpeedX: (Math.random() - 0.5) * 0.2,
+            rotSpeedY: (Math.random() - 0.5) * 0.2,
+            rotSpeedZ: (Math.random() - 0.5) * 0.2,
+            life: 0,
+            maxLife: 20 + Math.random() * 40 // Frames before resetting
+        };
+        
+        particle.scaling.set(1, 1, 1);
+    };
+
+    // Initialize particles with staggered lifespans so they don't all spawn at once
+    SPS.initParticles = () => {
+        for (let p = 0; p < SPS.nbParticles; p++) {
+            recycleParticle(SPS.particles[p]);
+            SPS.particles[p].props.life = Math.floor(Math.random() * SPS.particles[p].props.maxLife);
+        }
+    };
+
+    // 4. Update each particle every frame
+    SPS.updateParticle = (particle) => {
+        if(!gM('ball')) return;
+
+        particle.props.life++;
+
+        // Reset particle when its lifespan ends
+        if (particle.props.life >= particle.props.maxLife) {
+            recycleParticle(particle);
+            return particle;
+        }
+
+        // Apply movement
+        particle.position.addInPlace(particle.velocity);
+
+        // Apply spin
+        particle.rotation.x += particle.props.rotSpeedX;
+        particle.rotation.y += particle.props.rotSpeedY;
+        particle.rotation.z += particle.props.rotSpeedZ;
+
+        // Shrink smoothly as it reaches the end of its life
+        const lifeRatio = 1 - (particle.props.life / particle.props.maxLife);
+        particle.scaling.set(lifeRatio, lifeRatio, lifeRatio);
+
+        return particle;
+    };
+
+    SPS.initParticles();
+    SPS.setParticles();
 
 
     function genBoxTrail(stop, ballpos) {
         if (stop == 0) {
             //disable the spsmesh
-            if (spsbbMesh.isEnabled() == true) spsbbMesh.setEnabled(false);
+            if (spsMesh.isEnabled() == true) spsMesh.setEnabled(false);
         }
         else {
-            if (spsbbMesh.isEnabled() == false) spsbbMesh.setEnabled(true);
-            spsbbMesh.position = ballpos;//update the particles position
+            if (spsMesh.isEnabled() == false) spsMesh.setEnabled(true);
+            spsMesh.position = ballpos;//update the particles position
         }
     }
 
@@ -608,7 +693,7 @@ var createScene = async function () {
 
 
         //SPS PARTICLES EFFECT ANIMATION HERE
-        spsbb.setParticles();
+        SPS.setParticles();
         /*if (visibleCountb === 0) {
             trailPoolsp1.length = 0;
             spsbb.dispose();
