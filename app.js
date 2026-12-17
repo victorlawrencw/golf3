@@ -455,11 +455,12 @@ var createScene = async function () {
         //toggle camera if user wants to look around, also disables picking, no ball playing on freecam
         if (scene.activeCamera == camera) {
             freecam.position = camera.position;
-            scene.activeCamera = freecam
+            scene.activeCamera = freecam;
         }
         else {
-            scene.activeCamera = camera
+            scene.activeCamera = camera;
         }
+        showToast('Camera switched', 1, 2000);
     }
 
 
