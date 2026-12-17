@@ -1207,7 +1207,7 @@ flex-wrap: nowrap;
   position: fixed;
   left: 0;
   right: 0;
-  height: 200px; /* Adjust how tall the blur zone is */
+  height: 150px; /* Adjust how tall the blur zone is */
   z-index: 4;   /* Keep above content, but below modals/menus */
   pointer-events: none; /* Crucial: lets users click links beneath the blur */
   

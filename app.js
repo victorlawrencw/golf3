@@ -247,7 +247,7 @@ var createScene = async function () {
 
     var elight = new BABYLON.DirectionalLight("Light1", new BABYLON.Vector3(1, -1, 1), scene);
     elight.diffuse = new BABYLON.Color3(1, 0.9, 0.8);
-    elight.specular = new BABYLON.Color3(0.79, 1, 0.79);
+    elight.specular = new BABYLON.Color3(0.79, 0.79, 1);
 
     var elight2 = new BABYLON.DirectionalLight("Light2", new BABYLON.Vector3(-1, -1, -1), scene);
     elight2.diffuse = new BABYLON.Color3(0.9, 0.9, 0.9);
@@ -318,15 +318,16 @@ var createScene = async function () {
     pureColorMat.ambientColor = new BABYLON.Color3(0.7, 0.7, 0.7);
     waterground.material = pureColorMat;
 
+    
 
-    const shadowGenerator = new BABYLON.CascadedShadowGenerator(1024, elight);/*
+    const shadowGenerator = new BABYLON.ShadowGenerator(1024, elight);/*
     shadowGenerator.usePercentageCloserFiltering = true;
     shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_MEDIUM;
     shadowGenerator.useContactHardeningShadow = false;
-    shadowGenerator.lambda = 0.9;
+    shadowGenerator.lambda = 0.9;*/
     shadowGenerator.bias = 0.005;
-    shadowGenerator.normalBias = 0.02;*/
-    shadowGenerator.useExponentialShadowMap = true;
+    shadowGenerator.normalBias = 0.02;
+    shadowGenerator.useCloseExponentialShadowMap = true;
     shadowGenerator.transparencyShadow = true;
     shadowGenerator.enableSoftTransparentShadow = true;
 
@@ -589,7 +590,7 @@ var createScene = async function () {
     const recycleParticle = (particle) => {
         // Spawn slightly below the sphere's current center
         let ranpso = BABYLON.Vector3.Zero();
-        if (gM('ball')) ranpso = gM('ball').position;
+        if (gM('ball')) ranpso = gM('ball').getAbsolutePosition();
 
         particle.position.copyFrom(ranpso);
         particle.position.y -= 1.0;
@@ -654,6 +655,7 @@ var createScene = async function () {
 
     SPS.initParticles();
     SPS.setParticles();
+    spsMesh.setEnabled(false);
 
 
     function genBoxTrail(stop, ballpos) {
@@ -663,7 +665,7 @@ var createScene = async function () {
         }
         else {
             if (spsMesh.isEnabled() == false) spsMesh.setEnabled(true);
-            spsMesh.position = ballpos;//update the particles position
+            //spsMesh.position = ballpos;//update the particles position
         }
     }
 
@@ -978,8 +980,13 @@ var createScene = async function () {
                 trailM.alpha = 0.08; //SWEET IN THE MIDDLE
 
                 ball.renderOutline = true;
-                ball.outlineWidth = 0.04;
+                ball.outlineWidth = 0.01;
                 ball.outlineColor = new BABYLON.Color3(1, 1, 1);
+
+                let nhll = new BABYLON.HighlightLayer('hllk', scene);
+                nhll.addMesh(ball);
+                nhll.blurHorizontalSize = 0.04;
+                nhll.blurVerticalSize = 0.04;
 
                 ball.material = ballmat;
                 //trail.material = trailM;
@@ -1167,10 +1174,14 @@ var createScene = async function () {
 
                                     shadowGenerator.forceBackFacesOnly = true;
 
-                                    shadowGenerator.addShadowCaster(coursex);
                                     coursex.receiveShadows = true;
                                 }
                                 else {/*load normal material*/ }
+                                const clonedc = m.clone('shadowcourse', null, false, false);
+                                clonedc.position.y = m.getAbsolutePosition().y+0.5;
+                                clonedc.visibility = 0;
+                                shadowGenerator.addShadowCaster(clonedc);
+
                                 m.renderOutline = true;
                                 m.outlineWidth = 0.06;
                                 m.outlineColor = new BABYLON.Color3(1, 1, 1);
