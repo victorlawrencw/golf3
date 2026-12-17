@@ -871,6 +871,9 @@ button{cursor: pointer;}
     display: flex;
     flex-flow: row wrap;
 }
+.panels{
+    z-index: 5;
+}
 #bottomM div div{
     display: inline-block;
 }
@@ -1196,4 +1199,32 @@ flex-wrap: nowrap;
 
 .buttons{
     touch-action: manipulation;
+}
+
+
+
+.edge-blur {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 120px; /* Adjust how tall the blur zone is */
+  z-index: 4;   /* Keep above content, but below modals/menus */
+  pointer-events: none; /* Crucial: lets users click links beneath the blur */
+  
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Top edge: strongest at the very top, fades down */
+.edge-blur.top {
+  top: 0;
+  mask-image: linear-gradient(to bottom, black 20%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 20%, transparent 100%);
+}
+
+/* Bottom edge: strongest at the very bottom, fades up */
+.edge-blur.bottom {
+  bottom: 0;
+  mask-image: linear-gradient(to top, black 20%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, black 20%, transparent 100%);
 }

@@ -313,9 +313,9 @@ var createScene = async function () {
     waterground.receiveShadows = true;
 
     const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
-    pureColorMat.diffuseColor = new BABYLON.Color3(0, 0.71, 1);
+    pureColorMat.diffuseColor = BABYLON.Color3.FromHexString('#2792da');
     pureColorMat.specularColor = new BABYLON.Color3(0, 0, 0);
-    pureColorMat.specularPower = 0.3;
+    pureColorMat.ambientColor = new BABYLON.Color3(0.7,0.7,0.7);
     waterground.material = pureColorMat;
 
 
@@ -454,10 +454,14 @@ var createScene = async function () {
         if (scene.activeCamera == camera) {
             freecam.position = camera.position;
             scene.activeCamera = freecam;
+            camera.detachControl()
+            freecam.attachControl(canvas, true);
             freecam.target = gM('ball').getAbsolutePosition();
         }
         else {
             scene.activeCamera = camera;
+            freecam.detachControl()
+            camera.attachControl(canvas, true);
         }
         showToast('Camera switched', 1, 2000);
     }
@@ -881,7 +885,7 @@ var createScene = async function () {
                 trailM.alpha = 0.08; //SWEET IN THE MIDDLE
 
                 ball.enableEdgesRendering(0.99);
-                ball.edgesColor = new BABYLON.Color4(0.2, 0.2, 0.2, 0.5);
+                ball.edgesColor = new BABYLON.Color4(0.9, 0.9, 0.9, 0.9);
                 ball.edgesWidth = 0.7;
 
                 ball.material = ballmat;
@@ -1148,7 +1152,7 @@ var createScene = async function () {
 
                     m.position = m.position;
                     m.enableEdgesRendering(0.007);
-                    m.edgesColor = new BABYLON.Color4(0.2, 0.2, 0.2, 0.5);
+                    m.edgesColor = new BABYLON.Color4(0.8, 0.8, 0.8, 0.6);
                     m.edgesWidth = 1;
 
                     if (ms == (task.loadedMeshes.length - 1) && failsafe == 1) {
@@ -1198,7 +1202,7 @@ var createScene = async function () {
         position_disk.isVisible = false;
         position_disk.material = shadowmat;
         position_disk.renderingGroupId = 1;
-        scene.setRenderingAutoClearDepthStencil(1, false, false, false);
+        scene.setRenderingAutoClearDepthStencil(1, true, false, false);
 
 
 
