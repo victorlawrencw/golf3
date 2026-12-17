@@ -1850,8 +1850,9 @@ var createScene = async function () {
             console.warn(`Blocked disposed mesh "${mesh.name}" (ID: ${mesh.uniqueId}) from re-entering the scene.`);
             console.trace('main cause');
             unq1 = mesh.uniqueId;
+            console.log(unq1)
 
-            queueMicrotask(() => { scene.removeMesh(mesh, true); })
+            //queueMicrotask(() => { scene.removeMesh(mesh, true); })
         }
     });
 
