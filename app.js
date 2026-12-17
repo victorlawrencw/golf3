@@ -1475,6 +1475,7 @@ var createScene = async function () {
         const binfo = ge('Binfo');
         const angvel = ge('angvel');
         const endx = gM("end");
+        const playbutt = ge("play");
 
 
         /****** SPECIAL SECTION ******/
@@ -1654,7 +1655,7 @@ var createScene = async function () {
 
                     }
                     else if (putted == "Boxes") {
-                        if (pulling_disk.isEnabled() == false || pulser.isVisible == false) { pulling_disk.setEnabled(true); if (ge("play").disabled == false) { pulser.isVisible = true } }
+                        if (pulling_disk.isEnabled() == false || pulser.isVisible == false) { pulling_disk.setEnabled(true); if (playbutt.disabled == false) { pulser.isVisible = true } }
 
                         for (var pn = 0; pn < 5; pn++) {
                             puttzz[pn].isVisible = true;
