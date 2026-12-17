@@ -22,7 +22,6 @@ let courseloc;
 let kicked = 0;
 let blinkk = 1;
 let intid = null;
-sessionStorage.setItem('kicks', 3);
 let userusername;
 let ball;
 let importedmeshes = [];
@@ -40,6 +39,7 @@ const pspeed = 0.05;
 const pamp = 0.1;
 const totalCountr = 20;
 let state = new Map();
+state.set('kicks', 3);
 
 const color1 = new BABYLON.Color3(0.1, 0.9, 0.1);//green
 const color2 = new BABYLON.Color3(0.9, 0.9, 0.1);//yellow
@@ -350,7 +350,7 @@ var createScene = async function () {
     genClouds(scene, shadowGenerator);
 
 
-    sessionStorage.setItem('kicks', 3);
+    state.set('kicks', 3)
     //ADDS ALL THE KICKS INDICATORS
     {
         ge('infoblock').innerHTML = '';
@@ -985,11 +985,7 @@ var createScene = async function () {
                     else if (mname.indexOf("start") > -1) {
                         {
                             ball.physicsBody.disablePreStep = false;
-                            //Starting point
-                            let startpoint = m.position;
-
-
-                            sessionStorage.setItem('checkpoint', JSON.stringify(rvec(startloc)));
+                            state.set('checkpoint', rvec(startloc));
                             ball.position = startloc;
 
                             m.dispose();
@@ -1112,7 +1108,7 @@ var createScene = async function () {
                         }
                     }
                     else if (mname.indexOf("kicks") > -1) {
-                        sessionStorage.setItem('kicks', mname.slice(5));
+                        state.set('kicks', mname.slice(5));
                         ge('infoblock').innerHTML = '';
 
                         //ADDS ALL THE KICKS INDICATORS
@@ -1168,7 +1164,7 @@ var createScene = async function () {
 
 
         ge('resetball').onclick = function () {
-            let resetpos = JSON.parse(sessionStorage.getItem('checkpoint'));
+            let resetpos = state.get('checkpoint');
             let bal = gM('ball');
             bal.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
             bal.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
@@ -1423,7 +1419,7 @@ var createScene = async function () {
 
 
                 //let this calc the difference in position of the ball.
-                let lastpos = JSON.parse(sessionStorage.getItem('checkpoint'));
+                let lastpos = state.get('checkpoint');
                 const taggedMeshes = gT('courseCHILD');
                 const hitAny = taggedMeshes.some((target) => ball.intersectsMesh(target, true));
 
@@ -1651,7 +1647,7 @@ var createScene = async function () {
             if (gM("putt4").position.z > 0.5) {
                 //set as new checkpoint as well :)
                 let newpos = rvec(ball.position);
-                sessionStorage.setItem('checkpoint', JSON.stringify(newpos));
+                state.set('checkpoint', newpos);
                 if (strr > 3.5) { scene.getPhysicsEngine().setSubTimeStep(1000 / 60) }
                 //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
                 ball.physicsBody.applyImpulse(strr, ball.getAbsolutePosition());
@@ -1660,7 +1656,7 @@ var createScene = async function () {
                 else { hardhit.volume = Math.min(strr / 4); hardhit.play() }
 
                 kicked++;
-                sessionStorage.setItem('kicks', parseInt(sessionStorage.getItem('kicks')) - 1);
+                state.set('kicks', (state.get('kicks')-1));
                 //now we remove one indicator
                 ge('infoblock').childNodes[0].remove();
                 document.getElementById('kicked').innerHTML = 'played ' + kicked + ' times';
@@ -2067,13 +2063,13 @@ var createScene = async function () {
 
     function checkkicks() {
         //if(intid != null) clearInterval(intid);
-        if (parseInt(sessionStorage.getItem('kicks')) == 1) {
+        if (state.get('kicks') == 1) {
             let cho = ge('infoblock');
             Array.from(cho.children).forEach((e) => {
                 e.className = 'buttons duds red'
             })
         }
-        else if (parseInt(sessionStorage.getItem('kicks')) == 2) {
+        else if (state.get('kicks') == 2) {
             let cho = ge('infoblock');
             Array.from(cho.children).forEach((e) => {
                 e.className = 'buttons duds yellow'
