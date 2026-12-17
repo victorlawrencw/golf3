@@ -1358,8 +1358,8 @@ var createScene = async function () {
         pulling_disk.position = ball.position;
         position_disk.parent = pulling_disk;
         pulling_disk.material = blmat;
-        pulling_disk.renderingGroupId = 1;
-        scene.setRenderingAutoClearDepthStencil(1, true, true, false);
+        position_disk.renderingGroupId = 1;
+        //scene.setRenderingAutoClearDepthStencil(1, true, true, false);
 
 
         // 4. Enable needAlphaBlending for alpha support
