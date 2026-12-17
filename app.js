@@ -319,13 +319,14 @@ var createScene = async function () {
     waterground.material = pureColorMat;
 
 
-    const shadowGenerator = new BABYLON.CascadedShadowGenerator(2048, elight);
+    const shadowGenerator = new BABYLON.CascadedShadowGenerator(2048, elight);/*
     shadowGenerator.usePercentageCloserFiltering = true;
     shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_MEDIUM;
     shadowGenerator.useContactHardeningShadow = false;
     shadowGenerator.lambda = 0.9;
     shadowGenerator.bias = 0.005;
-    shadowGenerator.normalBias = 0.02;
+    shadowGenerator.normalBias = 0.02;*/
+    shadowGenerator.useExponentialShadowMap = true;
     shadowGenerator.transparencyShadow = true;
     shadowGenerator.enableSoftTransparentShadow = true;
 
