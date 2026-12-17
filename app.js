@@ -242,16 +242,9 @@ var createScene = async function () {
 
     scene.activeCamera = camera;
 
-    //LIGHT
-    /*
-    const dlight = new BABYLON.DirectionalLight("Lightx", new BABYLON.Vector3(0, -1, 0), scene);
-    light.specularPower=0.1;
-    light.intensity=0.9;
-    light.specular=new BABYLON.Color3(0.5,0.5,0.5);
-    light.diffuse=new BABYLON.Color3(1,1,1);
-    light.direction=new BABYLON.Vector3(1,0,1)
-    light.position = new BABYLON.Vector3(0, 10, 0);
-    */
+
+    const freecam = new BABYLON.FreeCamera('free cam', BABYLON.Vector3.Zero(), scene);
+    
 
     var elight = new BABYLON.DirectionalLight("Light1", new BABYLON.Vector3(1, -1, 1), scene);
     elight.diffuse = new BABYLON.Color3(1, 0.9, 0.8);
@@ -337,12 +330,6 @@ var createScene = async function () {
     shadowGenerator.transparencyShadow = true;
     shadowGenerator.enableSoftTransparentShadow = true;
 
-    /*  shadowGenerator.usePercentageCloserFiltering = false;
-  shadowGenerator.useContactHardeningShadow = false;
-  shadowGenerator.numCascades = 4;
-  shadowGenerator.shadowMaxZ = 50; // Keep as low as your scene allows
-  shadowGenerator.lambda = 0.9;*/
-
 
 
     const generateRandomString = (length = 10) => Math.random().toString(20).substr(2, length);
@@ -359,9 +346,9 @@ var createScene = async function () {
 
 
 
-    //CREATE RANDOM PATCHES OF BOXES TO SIMULATE LOW POLY GRASSES
-    genBoxes();
-    genClouds();
+    //CREATE RANDOM PATCHES OF BOXES TO SIMULATE LOW POLY GRASSES AND CLOUDS
+    genBoxes(scene, shadowGenerator);
+    genClouds(scene, shadowGenerator);
 
 
     sessionStorage.setItem('kicks', 3);
@@ -463,9 +450,17 @@ var createScene = async function () {
 
 
 
+ge('showinfo').onclick = togglecam();
 
-
-
+function togglecam(){
+    //toggle camera if user wants to look around, also disables picking, no ball playing on freecam
+    if(scene.activeCamera == camera){
+        scene.activeCamera = freecam
+    }
+    else{
+        scene.activeCamera = camera
+    }
+}
 
 
     const spsbb = new BABYLON.SolidParticleSystem("boxtrail", scene);
@@ -958,7 +953,7 @@ var createScene = async function () {
                     }
                     else if (mname.indexOf('breakable')) {
                         //create voxels for the breakable, experimental
-                        const vox = await createVoxelDestructible(scene, meshes, {
+                        const vox = await createVoxelDestructible(scene, m, {
                             voxelSize: 0.25, fitTo: 6, shadowGenerator: shadowGenerator, fillDepth:3
                         });
                         vox.addImpactor(ball)
@@ -1744,7 +1739,7 @@ var createScene = async function () {
 
     // Radial explosion
     function explode(origin, strength, radius, cdx) {
-        genExplosion(origin);
+        genExplosion(origin, scene);
 
         setTimeout(function (or = origin, str = strength, rad = radius) {
             let event = pH.applyRadialExplosionImpulse( // or .applyRadialExplosionForce

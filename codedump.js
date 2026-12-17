@@ -1352,6 +1352,14 @@ spsMesh.setEnabled(false);
 
 
 
+        /*  shadowGenerator.usePercentageCloserFiltering = false;
+  shadowGenerator.useContactHardeningShadow = false;
+  shadowGenerator.numCascades = 4;
+  shadowGenerator.shadowMaxZ = 50; // Keep as low as your scene allows
+  shadowGenerator.lambda = 0.9;*/
+
+
+
 
 
 

@@ -325,7 +325,7 @@ async function createVoxelDestructible(scene, source, options) {
 
 
 
-    function genClouds() {
+    function genClouds(scene, shadowGenerator) {
         const incl = BABYLON.MeshBuilder.CreateBox("cloudHolder", { width: 500, depth: 500, height: 10 }, scene);
 
         incl.isVisible = false;
@@ -512,7 +512,7 @@ async function createVoxelDestructible(scene, source, options) {
 
     }
 
-    function genBoxes(options) {
+    function genBoxes(scene, shadowGenerator) {
         //main holder
         const invish = BABYLON.MeshBuilder.CreateBox('grassHolder', { width: 500, depth: 500, height: 0.5 }, scene);
         invish.isVisible = false;
@@ -559,15 +559,13 @@ async function createVoxelDestructible(scene, source, options) {
 
         box.thinInstanceAdd(matrices);
         shadowGenerator.addShadowCaster(box);
-
-
     }
 
 
 
 
     //ONE OFF USE EXPLOSIONS
-    function genExplosion(exploc) {
+    function genExplosion(exploc, scene) {
         const mainCount = 70;
         const trailSegmentCount = 70;
         const totalCount = mainCount + trailSegmentCount;
