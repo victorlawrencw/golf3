@@ -979,14 +979,13 @@ var createScene = async function () {
                 trailM.diffuseColor = new BABYLON.Color3(0.8, 0.7, 0.7); //A PERFECT GRAY!
                 trailM.alpha = 0.08; //SWEET IN THE MIDDLE
 
-                //ball.renderOutline = true;
-                //ball.outlineWidth = 0.01;
-                //ball.outlineColor = new BABYLON.Color3(1, 1, 1);
-
-                let nhll = new BABYLON.HighlightLayer('hllk', scene);
-                nhll.addMesh(ball);
-                nhll.blurHorizontalSize = 0.04;
-                nhll.blurVerticalSize = 0.04;
+                const nol = new BABYLON.SelectionOutlineLayer('outlay', scene);
+                nol.outlineColor = BABYLON.Color3.White();
+                nol.outlineThickness = 2;
+                nol.occlusionStrength = 0.8;
+                nol.occlusionThreshold = 0.0001;
+                
+                nol.addSelection(ball);
 
                 ball.material = ballmat;
                 //trail.material = trailM;
