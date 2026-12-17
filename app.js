@@ -456,13 +456,13 @@ var createScene = async function () {
         if (scene.activeCamera == camera) {
             freecam.position = camera.position;
             scene.activeCamera = freecam;
-            camera.detachControl()
+            camera.detachControl(canvas)
             freecam.attachControl(canvas, true);
             freecam.target = gM('ball').getAbsolutePosition();
         }
         else {
             scene.activeCamera = camera;
-            freecam.detachControl()
+            freecam.detachControl(canvas)
             camera.attachControl(canvas, true);
         }
         showToast('Camera switched', 1, 2000);
@@ -1793,7 +1793,7 @@ var createScene = async function () {
             var thx = scene.pick(scene.pointerX, scene.pointerY);
             var thxc = thx.hit;
 
-            camera.attachControl(canvas, true);
+            scene.activeCamera.attachControl(canvas, true);
 
             if (gM("putt4").position.z > 0.5) {
                 //set as new checkpoint as well :)
@@ -1846,7 +1846,7 @@ var createScene = async function () {
             var pickResultx = scene.pick(scene.pointerX, scene.pointerY);
             if (actt == true) {
                 var distancex = BABYLON.Vector3.Distance(pickResultx.pickedPoint, pulling_disk.position);
-                if (distancex < 30) setTimeout(function () { camera.detachControl(canvas); mousemovef() }, 0);
+                if (distancex < 30) setTimeout(function () { scene.activeCamera.detachControl(canvas); mousemovef() }, 0);
             }
             else { }
         }
@@ -2187,7 +2187,7 @@ var createScene = async function () {
 
 
     ge("captureb").onclick = async function () {
-        BABYLON.Tools.CreateScreenshot(engine, camera, { precision: 3 }, async function (png) {
+        BABYLON.Tools.CreateScreenshot(engine, scene.activeCamera, { precision: 3 }, async function (png) {
             try {
                 const response = await fetch(png);
                 const blob = await response.blob();
