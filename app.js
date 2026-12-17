@@ -222,10 +222,11 @@ var createScene = async function () {
         arb.idleRotationSpinupTime = 4000;
         arb.zoomStopsAnimation = true;
     }
-    //}
+
+    const freecam = new BABYLON.FreeCamera('free cam', BABYLON.Vector3.Zero(), scene);
 
 
-    const pipeline = new BABYLON.DefaultRenderingPipeline("miniaturePipeline", true, scene, [camera]);
+    const pipeline = new BABYLON.DefaultRenderingPipeline("miniaturePipeline", true, scene, [camera, freecam]);
 
     pipeline.depthOfFieldEnabled = true;
     pipeline.depthOfFieldBlurLevel = BABYLON.DepthOfFieldEffectBlurLevel.Medium;
@@ -243,8 +244,6 @@ var createScene = async function () {
     scene.activeCamera = camera;
 
 
-    const freecam = new BABYLON.FreeCamera('free cam', BABYLON.Vector3.Zero(), scene);
-    
 
     var elight = new BABYLON.DirectionalLight("Light1", new BABYLON.Vector3(1, -1, 1), scene);
     elight.diffuse = new BABYLON.Color3(1, 0.9, 0.8);
@@ -450,17 +449,18 @@ var createScene = async function () {
 
 
 
-ge('showinfo').onclick = togglecam();
+    ge('showinfo').onclick = togglecam();
 
-function togglecam(){
-    //toggle camera if user wants to look around, also disables picking, no ball playing on freecam
-    if(scene.activeCamera == camera){
-        scene.activeCamera = freecam
+    function togglecam() {
+        //toggle camera if user wants to look around, also disables picking, no ball playing on freecam
+        if (scene.activeCamera == camera) {
+            freecam.position = camera.position;
+            scene.activeCamera = freecam
+        }
+        else {
+            scene.activeCamera = camera
+        }
     }
-    else{
-        scene.activeCamera = camera
-    }
-}
 
 
     const spsbb = new BABYLON.SolidParticleSystem("boxtrail", scene);
@@ -945,16 +945,16 @@ function togglecam(){
 
                         let thr = 3;
                         let massx = 1;
-                        
+
                         if (mname.length > iom + 5) thr = Number(mname.slice(iom + 5, iom + 6));
                         if (mname.length > iom + 6) massx = Number(mname.slice(iom + 6, iom + 7));
 
-                        await createShards(m, {mass:massx, threshhold:thr});
+                        await createShards(m, { mass: massx, threshhold: thr });
                     }
                     else if (mname.indexOf('breakable')) {
                         //create voxels for the breakable, experimental
                         const vox = await createVoxelDestructible(scene, m, {
-                            voxelSize: 0.25, fitTo: 6, shadowGenerator: shadowGenerator, fillDepth:3
+                            voxelSize: 0.25, fitTo: 6, shadowGenerator: shadowGenerator, fillDepth: 3
                         });
                         vox.addImpactor(ball)
                     }
