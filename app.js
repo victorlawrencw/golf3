@@ -979,9 +979,9 @@ var createScene = async function () {
                 trailM.diffuseColor = new BABYLON.Color3(0.8, 0.7, 0.7); //A PERFECT GRAY!
                 trailM.alpha = 0.08; //SWEET IN THE MIDDLE
 
-                ball.renderOutline = true;
-                ball.outlineWidth = 0.01;
-                ball.outlineColor = new BABYLON.Color3(1, 1, 1);
+                //ball.renderOutline = true;
+                //ball.outlineWidth = 0.01;
+                //ball.outlineColor = new BABYLON.Color3(1, 1, 1);
 
                 let nhll = new BABYLON.HighlightLayer('hllk', scene);
                 nhll.addMesh(ball);
