@@ -568,26 +568,30 @@ var createScene = async function () {
 
 
 
-        // 2. Setup Solid Particle System (SPS)
-    const particleCount = 10;
-    const SPS = new BABYLON.SolidParticleSystem("SPS", scene);
-    const boxModelx = BABYLON.MeshBuilder.CreateBox("box", { size: 0.1 }, scene);
-    
+
+
+
+
+    const particleCount = 6;
+    const SPS = new BABYLON.SolidParticleSystem("SPSx", scene);
+    const boxModelx = BABYLON.MeshBuilder.CreateBox("boxxxx", { size: 0.1 }, scene);
+
     SPS.addShape(boxModelx, particleCount);
     boxModelx.dispose(); // Dispose original template mesh
 
     const spsMesh = SPS.buildMesh();
     const boxMat = new BABYLON.StandardMaterial("boxMat", scene);
-    boxMat.diffuseColor = new BABYLON.Color3(1, 1, 1);
+    boxMat.specularColor = new BABYLON.Color3(0, 0, 0)
     spsMesh.material = boxMat;
-    
+
 
     // 3. Helper function to spawn/reset a particle under the sphere
     const recycleParticle = (particle) => {
         // Spawn slightly below the sphere's current center
-        if(!gM('ball')) return;
+        let ranpso = BABYLON.Vector3.Zero();
+        if (gM('ball')) ranpso = gM('ball').position;
 
-        particle.position.copyFrom(gM('ball').position);
+        particle.position.copyFrom(ranpso);
         particle.position.y -= 1.0;
 
         // Random outward horizontal velocity (spin out effect)
@@ -595,7 +599,7 @@ var createScene = async function () {
         const speed = 0.05 + Math.random() * 0.1;
         particle.velocity.x = Math.cos(angle) * speed;
         particle.velocity.z = Math.sin(angle) * speed;
-        particle.velocity.y = -0.02 - Math.random() * 0.05; // Slight downward drift
+        particle.velocity.y = 0.07 - Math.random() * 0.05; // Slight downward drift
 
         // Random initial rotation and spin speed
         particle.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
@@ -606,8 +610,11 @@ var createScene = async function () {
             life: 0,
             maxLife: 20 + Math.random() * 40 // Frames before resetting
         };
-        
-        particle.scaling.set(1, 1, 1);
+        const taggedMeshes = gT('courseCHILD');
+        const hitAny = taggedMeshes.some((target) => ball.intersectsMesh(target, true));
+        if (hitAny) particle.color = new BABYLON.Color3(0.6, 0.43, 0.41);
+        else particle.color = new BABYLON.Color3(1,1,1);
+            particle.scaling.set(1, 1, 1);
     };
 
     // Initialize particles with staggered lifespans so they don't all spawn at once
@@ -620,7 +627,7 @@ var createScene = async function () {
 
     // 4. Update each particle every frame
     SPS.updateParticle = (particle) => {
-        if(!gM('ball')) return;
+        if (!gM('ball')) return;
 
         particle.props.life++;
 
@@ -1221,12 +1228,12 @@ var createScene = async function () {
 
                                     if (colvalue > 2) {
                                         //when ball hits a surface hard
-                                        ball.outlineWidth=0.09;
+                                        ball.outlineWidth = 0.09;
                                         impactx.volume = Math.min(colvalue / 15, 1.0);
                                         impactx.play();
 
                                         //basically a short flash on hard impact
-                                        setTimeout(() => {ball.outlineWidth=0.05 }, 80)
+                                        setTimeout(() => { ball.outlineWidth = 0.05 }, 80)
                                         //identifier... function for alerting the user of the ball hit... some sort of assurance when sound is disabled. Already implemented hehe
                                     }
                                 }
