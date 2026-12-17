@@ -1481,8 +1481,8 @@ var createScene = async function () {
             let avl = ball.physicsBody.getAngularVelocity();
             let t_v = BABYLON.Vector3.Distance(bv, BABYLON.Vector3.Zero());
 
-            ge('Binfo').innerHTML = (t_v).toFixed(2) + 'm/s';
-            ge('angvel').innerHTML = (BABYLON.Vector3.Distance(avl, BABYLON.Vector3.Zero())).toFixed(2) + 'm/s';
+            ge('Binfo').innerHTML = 'v = '+(t_v).toFixed(2) + 'm/s';
+            ge('angvel').innerHTML = 'w = '+(BABYLON.Vector3.Distance(avl, BABYLON.Vector3.Zero())).toFixed(2) + 'm/s';
 
             let getkicks = parseInt(sessionStorage.getItem('kicks'));
 
