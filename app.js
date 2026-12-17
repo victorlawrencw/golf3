@@ -320,16 +320,16 @@ var createScene = async function () {
 
     
 
-    const shadowGenerator = new BABYLON.ShadowGenerator(1024, elight);/*
+    const shadowGenerator = new BABYLON.ShadowGenerator(1024, elight);
     shadowGenerator.usePercentageCloserFiltering = true;
-    shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_MEDIUM;
+    shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_HIGH;
     shadowGenerator.useContactHardeningShadow = false;
-    shadowGenerator.lambda = 0.9;*/
+    shadowGenerator.lambda = 0.9;
     shadowGenerator.bias = 0.005;
-    shadowGenerator.normalBias = 0.02;
+    shadowGenerator.normalBias = 0.02;/*
     shadowGenerator.useCloseExponentialShadowMap = true;
     shadowGenerator.transparencyShadow = true;
-    shadowGenerator.enableSoftTransparentShadow = true;
+    shadowGenerator.enableSoftTransparentShadow = true;*/
 
 
 
@@ -981,8 +981,8 @@ var createScene = async function () {
 
                 const nol = new BABYLON.SelectionOutlineLayer('outlay', scene);
                 nol.outlineColor = BABYLON.Color3.White();
-                nol.outlineThickness = 2;
-                nol.occlusionStrength = 0.8;
+                nol.outlineThickness = 1;
+                nol.occlusionStrength = 0.1;
                 nol.occlusionThreshold = 0.0001;
                 
                 nol.addSelection(ball);
@@ -1085,7 +1085,7 @@ var createScene = async function () {
                             let bouncerx = m;
                             let restitution = 3;
                             if (mname.length > iom + 7) restitution = Number(mname.slice(iom + 7, iom + 8)) * 0.1;
-                            new BABYLON.PhysicsAggregate(bouncerx, BABYLON.PhysicsShapeType.MESH, { mass: 1, restitution: restitution, friction: 0 }, scene);
+                            new BABYLON.PhysicsAggregate(bouncerx, BABYLON.PhysicsShapeType.CONVEX_HULL, { mass: 1, restitution: restitution, friction: 0 }, scene);
                             m.renderOutline = true;
                             m.outlineWidth = 0.04;
                             m.outlineColor = new BABYLON.Color3(1, 1, 1);
@@ -1105,7 +1105,7 @@ var createScene = async function () {
                             if (mname.length == 6) mass = 1;
                             if (mname.length > iom + 7) restitution = Number(mname.slice(iom + 7, iom + 8)) * 0.1;
                             if (mname.length > iom + 8) friction = Number(mname.slice(iom + 8, iom + 9)) * 0.1;
-                            new BABYLON.PhysicsAggregate(m, BABYLON.PhysicsShapeType.CONVEXHULL, { mass: mass, restitution: restitution, friction: friction }, scene);
+                            new BABYLON.PhysicsAggregate(m, BABYLON.PhysicsShapeType.CONVEX_HULL, { mass: mass, restitution: restitution, friction: friction }, scene);
                             shadowGenerator.addShadowCaster(m);
                             m.receiveShadows = true;
 
@@ -1581,7 +1581,7 @@ var createScene = async function () {
                     const trail = gM('trail');
                     //dispose the ball first... or rather make it invisible +the trail
                     ball.isVisible = false;
-                    spsbbMesh.isVisible = false;//replced trailmesh
+                    spsMesh.isVisible = false;//replced trailmesh
 
 
                     if (camera.lockedTarget != null) {
