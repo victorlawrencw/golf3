@@ -80,6 +80,9 @@ function sch(key, val, exec) {
         return true
     }
     //if the state has change, execute the value
+    console.log('saved ', state.get(key));
+    console.log('value', val)
+
     state.set(key, val);
     if (exec) exec();
     return false;
