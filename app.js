@@ -77,6 +77,7 @@ function biasedRandom(min, max, power = 2) {
 function sch(key, val, exec) {
     if (state.get(key) == val) {
         //if the state remains the same
+        console.log('same!')
         return true
     }
     //if the state has change, execute the value
@@ -326,10 +327,11 @@ var createScene = async function () {
     const shadowGenerator = new BABYLON.ShadowGenerator(1024, elight);
     shadowGenerator.usePercentageCloserFiltering = true;
     shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_HIGH;
-    shadowGenerator.useContactHardeningShadow = false;
-    shadowGenerator.lambda = 0.9;
+    //shadowGenerator.useContactHardeningShadow = false;
+    //shadowGenerator.lambda = 0.9;
     shadowGenerator.bias = 0.005;
-    shadowGenerator.normalBias = 0.02;/*
+    shadowGenerator.normalBias = 0.02;
+    /*
     shadowGenerator.useCloseExponentialShadowMap = true;
     shadowGenerator.transparencyShadow = true;
     shadowGenerator.enableSoftTransparentShadow = true;*/
