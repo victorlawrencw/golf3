@@ -248,14 +248,17 @@ var createScene = async function () {
     scene.activeCamera = camera;
 
 
-
     var elight = new BABYLON.DirectionalLight("Light1", new BABYLON.Vector3(1, -1, 1), scene);
     elight.diffuse = new BABYLON.Color3(1, 0.9, 0.8);
     elight.specular = new BABYLON.Color3(0.79, 0.79, 1);
+    elight.autoCalcShadowZBounds = true;
+    elight.shadowMaxZ = 50;
+    elight.shadowMinZ = 1;
 
     var elight2 = new BABYLON.DirectionalLight("Light2", new BABYLON.Vector3(-1, -1, -1), scene);
     elight2.diffuse = new BABYLON.Color3(0.9, 0.9, 0.9);
     elight2.specular = new BABYLON.Color3(1, 0.75, 0.66);
+    elight2.intensity = 0.7
 
     var elight3 = new BABYLON.DirectionalLight("Light3", new BABYLON.Vector3(1, -1, -1), scene);
     elight3.diffuse = new BABYLON.Color3(0.9, 0.9, 0.9);
@@ -322,7 +325,7 @@ var createScene = async function () {
     pureColorMat.ambientColor = new BABYLON.Color3(0.7, 0.7, 0.7);
     waterground.material = pureColorMat;
 
-    
+
 
     const shadowGenerator = new BABYLON.ShadowGenerator(1024, elight);
     shadowGenerator.usePercentageCloserFiltering = true;
@@ -418,7 +421,7 @@ var createScene = async function () {
     scene.fogMode = BABYLON.Scene.FOGMODE_EXP2;
     //BABYLON.Scene.FOGMODE_LINEAR;
 
-    scene.fogColor = new BABYLON.Color3(0.9, 0.8, 0.8);
+    scene.fogColor = new BABYLON.Color3(0.2, 0.5, 0.8);
     scene.fogDensity = 0.0025;
 
     let positions = waterground.getVerticesData(BABYLON.VertexBuffer.PositionKind);
@@ -616,14 +619,14 @@ var createScene = async function () {
             life: 0,
             maxLife: 20 + Math.random() * 40 // Frames before resetting
         };
+
         const taggedMeshes = gT('courseCHILD');
         const hitAny = taggedMeshes.some((target) => ball.intersectsMesh(target, true));
         if (hitAny) particle.color = new BABYLON.Color3(0.6, 0.43, 0.41);
-        else particle.color = new BABYLON.Color3(1,1,1);
-            particle.scaling.set(1, 1, 1);
+        else particle.color = new BABYLON.Color3(1, 1, 1);
+        particle.scaling.set(1, 1, 1);
     };
 
-    // Initialize particles with staggered lifespans so they don't all spawn at once
     SPS.initParticles = () => {
         for (let p = 0; p < SPS.nbParticles; p++) {
             recycleParticle(SPS.particles[p]);
@@ -631,27 +634,22 @@ var createScene = async function () {
         }
     };
 
-    // 4. Update each particle every frame
     SPS.updateParticle = (particle) => {
         if (!gM('ball')) return;
 
         particle.props.life++;
 
-        // Reset particle when its lifespan ends
         if (particle.props.life >= particle.props.maxLife) {
             recycleParticle(particle);
             return particle;
         }
 
-        // Apply movement
         particle.position.addInPlace(particle.velocity);
 
-        // Apply spin
         particle.rotation.x += particle.props.rotSpeedX;
         particle.rotation.y += particle.props.rotSpeedY;
         particle.rotation.z += particle.props.rotSpeedZ;
 
-        // Shrink smoothly as it reaches the end of its life
         const lifeRatio = 1 - (particle.props.life / particle.props.maxLife);
         particle.scaling.set(lifeRatio, lifeRatio, lifeRatio);
 
@@ -663,7 +661,7 @@ var createScene = async function () {
     spsMesh.setEnabled(false);
 
 
-    function genBoxTrail(stop, ballpos) {
+    function genBoxTrail(stop) {
         if (stop == 0) {
             //disable the spsmesh
             if (spsMesh.isEnabled() == true) spsMesh.setEnabled(false);
@@ -708,10 +706,6 @@ var createScene = async function () {
 
         //SPS PARTICLES EFFECT ANIMATION HERE
         SPS.setParticles();
-        /*if (visibleCountb === 0) {
-            trailPoolsp1.length = 0;
-            spsbb.dispose();
-        }*/
     });
 
 
@@ -945,7 +939,7 @@ var createScene = async function () {
 
 
             wateragg.body.setPrestepType(BABYLON.PhysicsPrestepType.TELEPORT);
-            water.position.y = (min.y - (startbbx * 2));
+            water.position.y = (min.y);//the most lowest meshes' end, this ensures the ball hits the limit fast enough
             gM('grassHolder').position.y = min.y
             waterground.position.y = (min.y + (startbbx));
 
@@ -977,7 +971,6 @@ var createScene = async function () {
                         break;
                 }
 
-                //let trail = new BABYLON.TrailMesh('trail', ball, scene, startbbx, 20, true);
 
 
                 let trailM = new BABYLON.StandardMaterial('trailm', scene);
@@ -989,7 +982,7 @@ var createScene = async function () {
                 nol.outlineThickness = 1;
                 nol.occlusionStrength = 0.1;
                 nol.occlusionThreshold = 0.0001;
-                
+
                 nol.addSelection(ball);
 
                 ball.material = ballmat;
@@ -1022,7 +1015,7 @@ var createScene = async function () {
                     importedmeshes.push(m.uniqueId)
 
                     //ALL EXPLOSIVES WILL BE VISIBLE, and They give out a radial explosion
-                    //The variable are as follows: radius(0-9), strength(0-9) and Countdown(0-9) eg explosive34 ... the origin equals the position of the explosive itself
+                    //The variable are as follows: radius(0-9), strength(0-9) and Countdown(0-9 seconds) eg explosive34 ... the origin equals the position of the explosive itself
                     //This will also include some normal variables... not realy important
                     if (mname.indexOf("explosive") > -1) {
                         {
@@ -1035,14 +1028,14 @@ var createScene = async function () {
                             let cdx = 0;
                             if (mname.length > iom + 9) radius = Number(mname.slice(iom + 9, iom + 10));
                             if (mname.length > iom + 10) strength = Number(mname.slice(iom + 10, iom + 11)) * 0.1;
-                            if (mname.length > iom + 11) cdx = Number(mname.slice(iom + 11, iom + 12)) * 0.1;
+                            if (mname.length > iom + 11) cdx = Number(mname.slice(iom + 11, iom + 12)) * 1000;
 
 
                             const expag = new BABYLON.PhysicsAggregate(explosivex, BABYLON.PhysicsShapeType.MESH, { mass: 1, restitution: 0, friction: 0 }, scene);
                             expag.setCollisionCallbackEnabled(true);
                             (explosivex.physicsBody.getCollisionObservable).add(function (collision) {
                                 //if it collided against ball, it will explode
-                                if (collision.collidedAgainst.transformNode.name == 'ball') { explode(origin, strength, radius, cdx); explosivex.dispose() }
+                                if (collision.collidedAgainst.transformNode.name == 'ball') { explode(origin, strength, radius, cdx, explosivex); explosivex.dispose() }
                             });
                             m.renderOutline = true;
                             m.outlineWidth = 0.06;
@@ -1182,7 +1175,7 @@ var createScene = async function () {
                                 }
                                 else {/*load normal material*/ }
                                 const clonedc = m.clone('shadowcourse', null, false, false);
-                                clonedc.position.y = m.getAbsolutePosition().y+0.5;
+                                clonedc.position.y = m.getAbsolutePosition().y + 0.5;
                                 clonedc.visibility = 0;
                                 shadowGenerator.addShadowCaster(clonedc);
 
@@ -1478,52 +1471,62 @@ var createScene = async function () {
 
 
         /****** SPECIAL SECTION ******/
-        scene.onBeforeRenderObservable.add(() => {
+        scene.onBeforeRenderObservable.add(async () => {
             pipeline.depthOfField.focusDistance = camera.radius * 1000;//might not work
-            if (failsafe == 1) return
+            if(failsafe == 1) return
             else if (failsafe == 0 && scene.physicsEnabled == false) scene.physicsEnabled = true;
 
             let bv = ball.physicsBody.getLinearVelocity();
             let avl = ball.physicsBody.getAngularVelocity();
             let t_v = BABYLON.Vector3.Distance(bv, BABYLON.Vector3.Zero());
 
-            ge('Binfo').innerHTML = 'v = '+(t_v).toFixed(2) + 'm/s';
-            ge('angvel').innerHTML = 'w = '+(BABYLON.Vector3.Distance(avl, BABYLON.Vector3.Zero())).toFixed(2) + 'm/s';
+            ge('Binfo').innerHTML = 'v = ' + (t_v).toFixed(2) + 'm/s';
+            ge('angvel').innerHTML = 'w = ' + (BABYLON.Vector3.Distance(avl, BABYLON.Vector3.Zero())).toFixed(2) + 'm/s';
 
             let getkicks = parseInt(sessionStorage.getItem('kicks'));
 
             if (kicked != 0 && getkicks == 0 && ball.intersectsPoint(gM("end").position, true) == false && t_v < 0.05 && xyz == 0) {
                 //USER LOST
                 //ge("loseimage").style.display = "block";
-                ge('losewinin').innerHTML = "YOU LOSE";
-                ge('losewinin').style.color = "var(--pink)";
-                camera.useAutoRotationBehavior = true;
-                if (engine.isFullscreen) {
-                    engine.exitFullscreen();
-                }
 
-                showToast('YOU LOST, BRO!', 2, 5000);
-                ge("won").style.display = "flex";
-                //Calculate finish time
-                const stt = parseInt(sessionStorage.getItem('start time'));
-                const endtime = ((Date.now() - stt) / 1000).toFixed(2);
+                setTimeout(()=>{
+                let chp = state.get('checkpoint');
+                const exp = genExplosion(new BABYLON.Vector3(chp.x, chp.y, chp.z));
+                exp.scaling.multiplyInPlace(new BABYLON.Vector3(3,3,3)); //BIGGER EXPLOSION
+                }, 500)
+
+                setTimeout(()=>{
+
+                    ge('losewinin').innerHTML = "YOU LOSE";
+                    ge('losewinin').style.color = "var(--pink)";
+                    camera.useAutoRotationBehavior = true;
+                    if (engine.isFullscreen) {
+                        engine.exitFullscreen();
+                    }
+
+                    showToast('YOU LOST, BRO!', 2, 5000);
+                    ge("won").style.display = "flex";
+                    //Calculate finish time
+                    const stt = parseInt(sessionStorage.getItem('start time'));
+                    const endtime = ((Date.now() - stt) / 1000).toFixed(2);
 
 
-                ge('wintime').innerHTML = 'Time : ' + endtime + 's';
-                xyz = 1
+                    ge('wintime').innerHTML = 'Time : ' + endtime + 's';
+                    xyz = 1
 
-                //Save to SERVER if user is logged in!
-                if (Parse.User.current()) {
-                    const levels = Parse.Object.extend("record");
-                    const lve = new levels();
-                    lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'lost' }).then((levels) => {
-                        console.log('saved info');
-                    },
-                        (error) => {
-                            console.log(error)
-                        }
-                    );
-                }
+                    //Save to SERVER if user is logged in!
+                    if (Parse.User.current()) {
+                        const levels = Parse.Object.extend("record");
+                        const lve = new levels();
+                        lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'lost' }).then((levels) => {
+                            console.log('saved info');
+                        },
+                            (error) => {
+                                console.log(error)
+                            }
+                        );
+                    }
+                }, 2000)
 
             }
 
@@ -1891,8 +1894,8 @@ var createScene = async function () {
     });
 
     // Radial explosion
-    function explode(origin, strength, radius, cdx) {
-        genExplosion(origin, scene);
+    function explode(origin, strength, radius, cdx, orm) {
+        genExplosion(origin, scene, orm);
 
         setTimeout(function (or = origin, str = strength, rad = radius) {
             let event = pH.applyRadialExplosionImpulse( // or .applyRadialExplosionForce

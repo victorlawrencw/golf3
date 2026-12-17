@@ -326,6 +326,7 @@ async function createVoxelDestructible(scene, source, options) {
 
 
     function genClouds(scene, shadowGenerator) {
+        //THIS CLOUD WILL LOOK MORE BOXY THAN POLYGONAL, MORE TO FIT STYLE, HOPE E WORK O
         const incl = BABYLON.MeshBuilder.CreateBox("cloudHolder", { width: 500, depth: 500, height: 10 }, scene);
 
         incl.isVisible = false;
@@ -344,7 +345,7 @@ async function createVoxelDestructible(scene, source, options) {
 
         // Cloud settings
         const numPatches = 100;
-        const boxesPerPatch = 10;
+        const boxesPerPatch = 5;
         const count = numPatches * boxesPerPatch;
         const fieldSize = 500;
         const patchRadius = 4;
@@ -387,14 +388,14 @@ async function createVoxelDestructible(scene, source, options) {
                     ),
 
                     scale: new BABYLON.Vector3(
-                        4.5 + Math.random() * 2,
-                        1.8 + Math.random() * 1.5,
-                        3.5 + Math.random() * 2
+                        1.5 + Math.random() * 2,
+                        1.5 + Math.random() * 1.5,
+                        4.5 + Math.random() * 2
                     ),
 
                     rotation: new BABYLON.Vector3(
                         0,
-                        Math.random() * Math.PI * 2,
+                        0,//Math.random() * Math.PI * 2,//NO ROTATION FOR NOW
                         0
                     ),
 
@@ -565,7 +566,7 @@ async function createVoxelDestructible(scene, source, options) {
 
 
     //ONE OFF USE EXPLOSIONS
-    function genExplosion(exploc, scene) {
+    function genExplosion(exploc, scene, orm) {
         const mainCount = 70;
         const trailSegmentCount = 70;
         const totalCount = mainCount + trailSegmentCount;
@@ -596,14 +597,14 @@ async function createVoxelDestructible(scene, source, options) {
         const colorCharcoal = new BABYLON.Color4(0.12, 0.12, 0.14, 1.0);
         const colorRed = new BABYLON.Color4(0.95, 0.15, 0.05, 1.0);
         const colorYellow = new BABYLON.Color4(1.00, 0.85, 0.10, 1.0);
-        const colorAsh = new BABYLON.Color4(0.2, 0.2, 0.2, 1.0);
+        //const colorAsh = new BABYLON.Color4(0.2, 0.2, 0.2, 1.0);
 
         const spawnRadius = 0.05;
         const maxHeight = 5.0;
         const maxDistance = 10.0;
         const baseSpread = 0.1;
         let visibleCount;
-        let outlierGravity = 0.012;
+        //let outlierGravity = 0.012;
 
 
         function spawnTrailSegment(x, y, z, baseScale, color) {
@@ -812,6 +813,9 @@ async function createVoxelDestructible(scene, source, options) {
                 sps.dispose();
             }
         }, -1, true);
+
+
+        return spsMesh
     }
     //END EXPLOSION PARTICLES
 

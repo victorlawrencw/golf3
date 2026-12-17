@@ -824,6 +824,8 @@
 		}
 
 
+		let submitting;
+
 		/*LOGIN AND SIGNUPS STARTS HERE*/
 		async function signUP() {
 			const user = new Parse.User();
@@ -834,23 +836,25 @@
 				const reguser = await user.signUp();
 				console.log('user signed up');
 				afterlogin();
+				submitting = false;
 				return reguser
 			} catch (error) {
+				submitting = false;
 				alert("Error: " + error.code + " " + error.message);
 			}
 		}
 
 		ge('userlogin').addEventListener('submit', async (e) => {
-			console.log('submitted');
 			e.preventDefault();
-			console.log('after preventDefault');
+			if(submitting == true){showToast('Please wait...'); return}
 
 			const logged = Parse.User.current();
-			console.log(logged);
+
 			if (!logged || logged == null) {
-				console.log('trying')
+				submitting = true;
+				showToast('logging in...', 1, 1000);
+
 				try {
-					console.log('aftertry')
 					const user = await Parse.User.logIn(ge('usernameee').value, ge('passworddd').value);
 					console.log('user logged in: +', user.get('username'));
 					await afterlogin();
@@ -859,6 +863,7 @@
 				catch (err) {
 					console.log('signingup instead')
 					//LAUNCH SIGNUP CODE
+					showToast('Signing up instead...', 1, 1000);
 					signUP();
 				}
 			}
