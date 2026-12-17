@@ -951,9 +951,9 @@ var createScene = async function () {
 
                         await createShards(m, { mass: massx, threshhold: thr });
                     }
-                    else if (mname.indexOf('breakable')) {
+                    else if (mname.indexOf('breakable') >-1) {
                         //create voxels for the breakable, experimental
-                        const vox = await createVoxelDestructible(scene, m, {
+                        const vox = await createVoxelDestructible(scene, [m], {
                             voxelSize: 0.25, fitTo: 6, shadowGenerator: shadowGenerator, fillDepth: 3
                         });
                         vox.addImpactor(ball)
@@ -1000,6 +1000,7 @@ var createScene = async function () {
                             finishPoint = m;
                             m.material.alpha = 0;
                             m.isVisible = false;
+                            console.log('end added: '+ m.uniqueId)
                             m.visibility = 0
                         }
                     }
