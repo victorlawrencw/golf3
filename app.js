@@ -315,7 +315,7 @@ var createScene = async function () {
     const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
     pureColorMat.diffuseColor = BABYLON.Color3.FromHexString('#2792da');
     pureColorMat.specularColor = new BABYLON.Color3(0, 0, 0);
-    pureColorMat.ambientColor = new BABYLON.Color3(0.7,0.7,0.7);
+    pureColorMat.ambientColor = new BABYLON.Color3(0.7, 0.7, 0.7);
     waterground.material = pureColorMat;
 
 
@@ -450,7 +450,7 @@ var createScene = async function () {
 
 
 
-    ge('showinfo').onclick = function (){
+    ge('showinfo').onclick = function () {
         //toggle camera if user wants to look around, also disables picking, no ball playing on freecam
         if (scene.activeCamera == camera) {
             freecam.position = camera.position;
@@ -885,9 +885,9 @@ var createScene = async function () {
                 trailM.diffuseColor = new BABYLON.Color3(0.8, 0.7, 0.7); //A PERFECT GRAY!
                 trailM.alpha = 0.08; //SWEET IN THE MIDDLE
 
-                ball.enableEdgesRendering(0.99);
-                ball.edgesColor = new BABYLON.Color4(0.9, 0.9, 0.9, 0.9);
-                ball.edgesWidth = 0.7;
+                ball.renderOutline = true;
+                ball.outlineWidth = 0.04;
+                ball.outlineColor = new BABYLON.Color3(1, 1, 1);
 
                 ball.material = ballmat;
                 //trail.material = trailM;
@@ -940,7 +940,12 @@ var createScene = async function () {
                             (explosivex.physicsBody.getCollisionObservable).add(function (collision) {
                                 //if it collided against ball, it will explode
                                 if (collision.collidedAgainst.transformNode.name == 'ball') { explode(origin, strength, radius, cdx); explosivex.dispose() }
-                            })
+                            });
+                            m.renderOutline = true;
+                            m.outlineWidth = 0.06;
+                            m.outlineColor = new BABYLON.Color3(1, 1, 1);
+                            shadowGenerator.addShadowCaster(m);
+                            m.receiveShadows = true;
                         }
                     }
                     else if (mname.indexOf("glass") > -1) {
@@ -955,13 +960,25 @@ var createScene = async function () {
                         if (mname.length > iom + 6) massx = Number(mname.slice(iom + 6, iom + 7));
 
                         await createShards(m, { mass: massx, threshhold: thr });
+                        shadowGenerator.addShadowCaster(m);
+                        m.receiveShadows = true;
+                        m.renderOutline = true;
+                        m.outlineWidth = 0.05;
+                        m.outlineColor = new BABYLON.Color3(1, 1, 1);
+
                     }
-                    else if (mname.indexOf('breakable') >-1) {
+                    else if (mname.indexOf('breakable') > -1) {
                         //create voxels for the breakable, experimental
                         const vox = await createVoxelDestructible(scene, [m], {
                             voxelSize: 0.25, fitTo: 6, shadowGenerator: shadowGenerator, fillDepth: 3
                         });
-                        vox.addImpactor(ball)
+                        vox.addImpactor(ball);
+                        vox.renderOutline = true;
+                        vox.outlineWidth = 0.06;
+                        vox.outlineColor = new BABYLON.Color3(1, 1, 1);
+                        shadowGenerator.addShadowCaster(vox);
+                        vox.receiveShadows = true;
+
                     }
 
                     else if (mname.indexOf("bouncer") > -1) {
@@ -970,7 +987,13 @@ var createScene = async function () {
                             let bouncerx = m;
                             let restitution = 3;
                             if (mname.length > iom + 7) restitution = Number(mname.slice(iom + 7, iom + 8)) * 0.1;
-                            new BABYLON.PhysicsAggregate(bouncerx, BABYLON.PhysicsShapeType.MESH, { mass: 1, restitution: restitution, friction: 0 }, scene)
+                            new BABYLON.PhysicsAggregate(bouncerx, BABYLON.PhysicsShapeType.MESH, { mass: 1, restitution: restitution, friction: 0 }, scene);
+                            m.renderOutline = true;
+                            m.outlineWidth = 0.04;
+                            m.outlineColor = new BABYLON.Color3(1, 1, 1);
+                            shadowGenerator.addShadowCaster(m);
+                            m.receiveShadows = true;
+
                         }
                     }
 
@@ -986,7 +1009,12 @@ var createScene = async function () {
                             if (mname.length > iom + 8) friction = Number(mname.slice(iom + 8, iom + 9)) * 0.1;
                             new BABYLON.PhysicsAggregate(m, BABYLON.PhysicsShapeType.CONVEXHULL, { mass: mass, restitution: restitution, friction: friction }, scene);
                             shadowGenerator.addShadowCaster(m);
-                            m.receiveShadows = true
+                            m.receiveShadows = true;
+
+                            m.renderOutline = true;
+                            m.outlineWidth = 0.06;
+                            m.outlineColor = new BABYLON.Color3(1, 1, 1);
+
                         }
                     }
                     else if (mname.indexOf("start") > -1) {
@@ -1007,7 +1035,7 @@ var createScene = async function () {
                             finishPoint = m;
                             m.material.alpha = 0;
                             m.isVisible = false;
-                            console.log('end added: '+ m.uniqueId)
+                            console.log('end added: ' + m.uniqueId)
                             m.visibility = 0
                         }
                     }
@@ -1051,6 +1079,10 @@ var createScene = async function () {
                                     coursex.receiveShadows = true;
                                 }
                                 else {/*load normal material*/ }
+                                m.renderOutline = true;
+                                m.outlineWidth = 0.06;
+                                m.outlineColor = new BABYLON.Color3(1, 1, 1);
+
 
                             }
                             else {
@@ -1072,7 +1104,11 @@ var createScene = async function () {
                                         containerShape.addChildFromParent(parentNode, childShape, childMesh);
                                         shadowGenerator.addShadowCaster(childMesh);
                                         childMesh.receiveShadows = true;
-                                        BABYLON.Tags.AddTagsTo(childMesh, 'courseCHILD')
+                                        BABYLON.Tags.AddTagsTo(childMesh, 'courseCHILD');
+                                        childMesh.renderOutline = true;
+                                        childMesh.outlineWidth = 0.06;
+                                        childMesh.outlineColor = new BABYLON.Color3(1, 1, 1);
+
                                     }
                                 });
 
@@ -1100,13 +1136,12 @@ var createScene = async function () {
 
                                     if (colvalue > 2) {
                                         //when ball hits a surface hard
-                                        const tmm = scene.getMaterialByName('trailm');
-                                        tmm.diffuseColor = new BABYLON.Color3(1, 1, 1);
+                                        ball.outlineWidth=0.09;
                                         impactx.volume = Math.min(colvalue / 15, 1.0);
                                         impactx.play();
 
                                         //basically a short flash on hard impact
-                                        setTimeout(() => { tmm.diffuseColor = new BABYLON.Color3(0.8, 0.7, 0.7) }, 50)
+                                        setTimeout(() => {ball.outlineWidth=0.05 }, 80)
                                         //identifier... function for alerting the user of the ball hit... some sort of assurance when sound is disabled. Already implemented hehe
                                     }
                                 }
@@ -1135,6 +1170,11 @@ var createScene = async function () {
                         shadowGenerator.addShadowCaster(m);
                         m.receiveShadows = true;
 
+                        m.renderOutline = true;
+                        m.outlineWidth = 0.04;
+                        m.outlineColor = new BABYLON.Color3(1, 1, 1);
+
+
                     }
                     else if (mname == "background") {
                         {
@@ -1156,9 +1196,6 @@ var createScene = async function () {
                     }
 
                     m.position = m.position;
-                    m.enableEdgesRendering(0.07);
-                    m.edgesColor = new BABYLON.Color4(0.8, 0.8, 0.8, 0.6);
-                    m.edgesWidth = 1;
 
                     if (ms == (task.loadedMeshes.length - 1) && failsafe == 1) {
                         //this is the last mesh or node in the loaded task..
@@ -1182,6 +1219,8 @@ var createScene = async function () {
             bal.position.x = resetpos.x;
             bal.position.y = resetpos.y;
             bal.position.z = resetpos.z;
+
+            labelPlane.position = bal.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
             showToast('Ball reset', 1, 3000)
         }
         ge('fullscreen').onclick = function () {
@@ -1206,8 +1245,6 @@ var createScene = async function () {
         position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
         position_disk.isVisible = false;
         position_disk.material = shadowmat;
-        position_disk.renderingGroupId = 1;
-        scene.setRenderingAutoClearDepthStencil(1, true, false, false);
 
 
 
@@ -1218,6 +1255,8 @@ var createScene = async function () {
         pulling_disk.position = ball.position;
         position_disk.parent = pulling_disk;
         pulling_disk.material = blmat;
+        pulling_disk.renderingGroupId = 1;
+        scene.setRenderingAutoClearDepthStencil(1, true, true, false);
 
 
         // 4. Enable needAlphaBlending for alpha support
@@ -1666,7 +1705,7 @@ var createScene = async function () {
                 else { hardhit.volume = Math.min(strr / 4); hardhit.play() }
 
                 kicked++;
-                state.set('kicks', (state.get('kicks')-1));
+                state.set('kicks', (state.get('kicks') - 1));
                 //now we remove one indicator
                 ge('infoblock').childNodes[0].remove();
                 document.getElementById('kicked').innerHTML = 'played ' + kicked + ' times';
