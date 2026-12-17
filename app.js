@@ -573,7 +573,7 @@ var createScene = async function () {
 
 
 
-    const particleCount = 6;
+    const particleCount = 10;
     const SPS = new BABYLON.SolidParticleSystem("SPSx", scene);
     const boxModelx = BABYLON.MeshBuilder.CreateBox("boxxxx", { size: 0.1 }, scene);
 
@@ -1617,7 +1617,7 @@ var createScene = async function () {
                                         BABYLON.Animation.CreateAndStartAnimation('camerapan', camera, 'target', 60, 30, camera.target.clone(), ball.position,
                                             BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease).onAnimationEnd = () => {
                                                 camera.lockedTarget = ball;
-                                                spsbbMesh.isVisible = true;
+                                                spsMesh.isVisible = true;
                                                 animswitch = 0;
                                                 resetalready = false;
                                                 console.log(resetalready + ' animation done ' + Date.now())
