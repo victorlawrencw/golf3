@@ -1363,6 +1363,39 @@ spsMesh.setEnabled(false);
 
 
 
+        function vecToLocal(vector, mesh) {
+            var m = mesh.getWorldMatrix();
+            var v = BABYLON.Vector3.TransformCoordinates(vector, m);
+            return v;
+        }
+
+
+  
+        function castRay() {
+            var origin = pulling_disk.position;
+
+            var forward = new BABYLON.Vector3(0, 0, 1);
+            forward = vecToLocal(forward, pulling_disk);
+
+            var direction = forward.subtract(origin);
+            direction = BABYLON.Vector3.Normalize(direction);
+
+            var length = 100;
+
+            var ray = new BABYLON.Ray(origin, direction, length);
+
+            var hit = scene.pickWithRay(ray);
+
+            if (hit.pickedMesh) {
+                //hit.pickedMesh.scaling.y += 0.01;
+            }
+        }
+
+
+
+
+
+
 
 
 

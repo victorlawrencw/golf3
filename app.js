@@ -230,12 +230,12 @@ var createScene = async function () {
     const freecam = new BABYLON.FreeCamera('free cam', BABYLON.Vector3.Zero(), scene);
 
 
-    const pipeline = new BABYLON.DefaultRenderingPipeline("miniaturePipeline", true, scene, [camera, freecam]);
+    /*const pipeline = new BABYLON.DefaultRenderingPipeline("miniaturePipeline", true, scene, [camera, freecam]);
 
     pipeline.depthOfFieldEnabled = true;
     pipeline.depthOfFieldBlurLevel = BABYLON.DepthOfFieldEffectBlurLevel.Medium;
     pipeline.depthOfField.fStop = 1.4; // lower fStop = narrower sharp band
-    pipeline.depthOfField.focalLength = 85; // longer lens strengthens blur falloff
+    pipeline.depthOfField.focalLength = 85; // longer lens strengthens blur falloff*/
 
 
     const snapcam = new BABYLON.ArcRotateCamera('snapcam', 0, 0.8, 10, new BABYLON.Vector3(0, 0, 0), scene);
@@ -248,9 +248,10 @@ var createScene = async function () {
     scene.activeCamera = camera;
 
 
-    var elight = new BABYLON.DirectionalLight("Light1", new BABYLON.Vector3(1, -1, 1), scene);
+    var elight = new BABYLON.DirectionalLight("Light1", new BABYLON.Vector3(1, -2, 1), scene);
     elight.diffuse = new BABYLON.Color3(1, 0.9, 0.8);
     elight.specular = new BABYLON.Color3(0.79, 0.79, 1);
+    elight.position = new BABYLON.Vector3(6,12,6)
     elight.autoCalcShadowZBounds = true;
     elight.shadowMaxZ = 50;
     elight.shadowMinZ = 1;
@@ -329,7 +330,7 @@ var createScene = async function () {
 
     const shadowGenerator = new BABYLON.ShadowGenerator(1024, elight);
     shadowGenerator.usePercentageCloserFiltering = true;
-    shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_HIGH;
+    //shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_HIGH;
     //shadowGenerator.useContactHardeningShadow = false;
     //shadowGenerator.lambda = 0.9;
     shadowGenerator.bias = 0.005;
@@ -621,7 +622,7 @@ var createScene = async function () {
         };
 
         const taggedMeshes = gT('courseCHILD');
-        const hitAny = taggedMeshes.some((target) => ball.intersectsMesh(target, true));
+        const hitAny = taggedMeshes.some((target) => ball.intersectsMesh(target));
         if (hitAny) particle.color = new BABYLON.Color3(0.6, 0.43, 0.41);
         else particle.color = new BABYLON.Color3(1, 1, 1);
         particle.scaling.set(1, 1, 1);
@@ -1308,6 +1309,7 @@ var createScene = async function () {
             }
         }
 
+        let puttzz = [];
 
 
         ge('resetball').onclick = function () {
@@ -1406,8 +1408,9 @@ var createScene = async function () {
             putt.scaling.z = 2.3;
             putt.scaling.y = 1.7;
             putt.renderOverlay = true;
-            putt.overlayAlpha = 0.5
-            putt.renderingGroupId = 1
+            putt.overlayAlpha = 0.5;
+            putt.renderingGroupId = 1;
+            puttzz.push(putt);
         }
 
 
@@ -1468,11 +1471,15 @@ var createScene = async function () {
         }
 
 
+        const taggedMeshes = gT('courseCHILD');
+        const binfo = ge('Binfo');
+        const angvel = ge('angvel');
+        const endx = gM("end");
 
 
         /****** SPECIAL SECTION ******/
         scene.onBeforeRenderObservable.add(async () => {
-            pipeline.depthOfField.focusDistance = camera.radius * 1000;//might not work
+            //pipeline.depthOfField.focusDistance = camera.radius * 1000;//might not work
             if(failsafe == 1) return
             else if (failsafe == 0 && scene.physicsEnabled == false) scene.physicsEnabled = true;
 
@@ -1480,12 +1487,12 @@ var createScene = async function () {
             let avl = ball.physicsBody.getAngularVelocity();
             let t_v = BABYLON.Vector3.Distance(bv, BABYLON.Vector3.Zero());
 
-            ge('Binfo').innerHTML = 'v = ' + (t_v).toFixed(2) + 'm/s';
-            ge('angvel').innerHTML = 'w = ' + (BABYLON.Vector3.Distance(avl, BABYLON.Vector3.Zero())).toFixed(2) + 'm/s';
+            binfo.innerHTML = 'v = ' + (t_v).toFixed(2) + 'm/s';
+            angvel.innerHTML = 'w = ' + (BABYLON.Vector3.Distance(avl, BABYLON.Vector3.Zero())).toFixed(2) + 'm/s';
 
-            let getkicks = parseInt(sessionStorage.getItem('kicks'));
+            let getkicks = parseInt(state.get('kicks'));
 
-            if (kicked != 0 && getkicks == 0 && ball.intersectsPoint(gM("end").position, true) == false && t_v < 0.05 && xyz == 0) {
+            if (kicked != 0 && getkicks == 0 && ball.intersectsPoint(endx.position, false) == false && t_v < 0.05 && xyz == 0) {
                 //USER LOST
                 //ge("loseimage").style.display = "block";
 
@@ -1530,7 +1537,7 @@ var createScene = async function () {
 
             }
 
-            else if (ball.intersectsPoint(gM("end").position, true) == true && xyz == 0) {
+            else if (ball.intersectsPoint(endx.position, false) == true && xyz == 0) {
                 showToast('WINNNNNNNN!', 2, 5000);
                 //USER WIN
                 //Calculate finish time
@@ -1547,13 +1554,6 @@ var createScene = async function () {
 
                 ge('wintime').innerHTML = 'Time :- ' + endtime + ' seconds';
 
-                //GET AND SET DATA FOR WIN ON SERVER SIDE AND CLIENT SIDE
-                /*let dB = JSON.parse(ls.getItem('dB'));
-                if (dB.levels.findIndex(d => d.link == courseloc) == -1) { dB.levels.push({ link: courseloc, score: stoppedx, finishTime: finishTime }) }
-                else {
-                    dB.levels.find(d => d.link == courseloc) = { link: courseloc, score: stoppedx, finishTime: finishTime }
-                }
-                ls.setItem('dB', JSON.stringify(dB));*/
                 xyz = 1;
 
                 //ask if user wants to replay or go to menu to load a new course
@@ -1580,14 +1580,10 @@ var createScene = async function () {
 
                 //let this calc the difference in position of the ball.
                 let lastpos = state.get('checkpoint');
-                const taggedMeshes = gT('courseCHILD');
-                const hitAny = taggedMeshes.some((target) => ball.intersectsMesh(target, true));
+                const hitAny = taggedMeshes.some((target) => ball.intersectsMesh(target, false));
 
-                // if(unq1 == null||unq1 == undefined){}
-                //else{if(scene.getMeshByUniqueId(unq1).isDisposed() == false)scene.getMeshByUniqueId(unq1).dispose()}
 
-                if (ball.intersectsMesh(water, true) && kicked != 0) {
-                    const trail = gM('trail');
+                if (ball.intersectsMesh(water, false) && kicked != 0) {
                     //dispose the ball first... or rather make it invisible +the trail
                     ball.isVisible = false;
                     spsMesh.isVisible = false;//replced trailmesh
@@ -1652,7 +1648,7 @@ var createScene = async function () {
                     if (putted == "Classic") {
 
                         if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { labelPlane.setEnabled(true); labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0)); updateImpulse('0'); pulling_disk.setEnabled(true); position_disk.isVisible = true; }
-                        gM('inpointer').isVisible = true;
+                        inpointer.isVisible = true;
                         position_disk.scaling.setAll(1);
                         inmat.alpha = 1;
 
@@ -1661,7 +1657,7 @@ var createScene = async function () {
                         if (pulling_disk.isEnabled() == false || pulser.isVisible == false) { pulling_disk.setEnabled(true); if (ge("play").disabled == false) { pulser.isVisible = true } }
 
                         for (var pn = 0; pn < 5; pn++) {
-                            gM("putt" + pn.toString()).isVisible = true;
+                            puttzz[pn].isVisible = true;
                         }
                     }
                     else if (putted == 'Fill') {
@@ -1673,7 +1669,7 @@ var createScene = async function () {
                 }
                 else if (t_v > 0.07) {
                     if (stoppedx == true) {
-                        genBoxTrail(1, gM('ball').getAbsolutePosition());
+                        genBoxTrail(1, ball.getAbsolutePosition());
                     }//1 means enable spsmesh, just run once here
                     stoppedx = false;
 
@@ -1681,11 +1677,11 @@ var createScene = async function () {
                         pulling_disk.setEnabled(false);
                         position_disk.isVisible = false
                     }
-                    gM('inpointer').isVisible = false;
+                    inpointer.isVisible = false;
 
                     if (putted == 'Boxes') {
                         for (var pn = 0; pn < 5; pn++) {
-                            gM("putt" + pn.toString()).isVisible = false;
+                            puttzz[pn].isVisible = false;
                         }
                     }
                     //console.log('is movin'+t_v);
@@ -1711,7 +1707,7 @@ var createScene = async function () {
             if (putted == "Shadow") {
                 shadower.position.y = ball.position.y;
             }
-            castRay();
+            //castRay();
 
             //check if the putt was chamged on the menu or the pause
 
@@ -1749,7 +1745,7 @@ var createScene = async function () {
                     else if (putted == "Boxes") {
                         if (spect.isVisible == false) { position_disk.isVisible = false; spect.isVisible = true; pulser.isVisible = false; }
                         for (var pn = 0; pn < 5; pn++) {
-                            gM("putt" + pn.toString()).isVisible = true;
+                            puttzz[pn].isVisible = true;
                             //IF PN = 0; 0+1=1; X0.18=0.18//MAX IS 3.6(z).  EACH MUST HAVE SAME MAX AS THE FURTHEST
                         }
                     }
@@ -1765,15 +1761,12 @@ var createScene = async function () {
 
 
                     for (var pn = 0; pn < 5; pn++) {//DIFFERENCE IS JUST 1... THIS SHOULD BE SIMPLE TO USE
-                        gM("putt" + pn.toString()).position.z = distance * (0.18 * (pn + 1));
+                        puttzz[pn].position.z = distance * (0.18 * (pn + 1));
                     }
-                    tension(distance, gM("putt4").position.z)
+                    tension(distance, puttzz[4].position.z)
 
                     //sessionStorage.setItem('pull', pullpos);
                     //console.log(pickResult.pickedPoint);    
-                }
-                else {
-                    //strr = new BABYLON.Vector3().divide(new BABYLON.Vector3(2,2,2)).negate();
                 }
                 //ball.position.normalize();
                 pickResult.pickedPoint.subtract(ball.position);
@@ -1788,8 +1781,11 @@ var createScene = async function () {
             }
         }
 
+        let pickedval;
+
         scene.onPointerDown = function () {
             if (scene.pick(scene.pointerX, scene.pointerY).hit == true) {
+                pickedval = scene.pick(scene.pointerX, scene.pointerY);
                 if (BABYLON.Vector3.Distance(scene.pick(scene.pointerX, scene.pointerY).pickedPoint, ball.position) < 1) {
                     actt = true;
                 }
@@ -1801,19 +1797,20 @@ var createScene = async function () {
             actt = false;
             var thx = scene.pick(scene.pointerX, scene.pointerY);
             var thxc = thx.hit;
+            let xtrrx = BABYLON.Vector3.Distance(strr, BABYLON.Vector3.Zero())
 
             scene.activeCamera.attachControl(canvas, true);
 
-            if (gM("putt4").position.z > 0.5) {
+            if (puttzz[4].position.z > 0.5) {
                 //set as new checkpoint as well :)
                 let newpos = rvec(ball.position);
                 state.set('checkpoint', newpos);
-                if (strr > 3.5) { scene.getPhysicsEngine().setSubTimeStep(1000 / 60) }
+                if (xtrrx > 3.5) { scene.getPhysicsEngine().setSubTimeStep(1000 / 60) }
                 //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
                 ball.physicsBody.applyImpulse(strr, ball.getAbsolutePosition());
                 //use impulse to adjust volume or hit sound
-                if (strr < 2.5) { norhit.volume = Math.min(strr / 4); norhit.play() }
-                else { hardhit.volume = Math.min(strr / 4); hardhit.play() }
+                if (xtrrx < 2.5) { norhit.volume = Math.min(xtrrx / 4); norhit.play() }
+                else { hardhit.volume = Math.min(xtrrx / 4); hardhit.play() }
 
                 kicked++;
                 state.set('kicks', (state.get('kicks') - 1));
@@ -1838,11 +1835,11 @@ var createScene = async function () {
                 }
             }
 
-            gM("inpointer").position = new BABYLON.Vector3(0, 0, 0);
+            inpointer.position = new BABYLON.Vector3(0, 0, 0);
 
             for (var pn = 0; pn < 5; pn++) {
-                gM("putt" + pn.toString()).position.z = 0;
-                gM("putt" + pn.toString()).isVisible = false;
+                puttzz[pn].position.z = 0;
+                puttzz[pn].isVisible = false;
             }
             if (putted == 'Classic') { updateImpulse('0') }
             if (putted == "Shadow") {
@@ -1852,38 +1849,9 @@ var createScene = async function () {
 
 
         scene.onPointerMove = function () {
-            var pickResultx = scene.pick(scene.pointerX, scene.pointerY);
             if (actt == true) {
-                var distancex = BABYLON.Vector3.Distance(pickResultx.pickedPoint, pulling_disk.position);
-                if (distancex < 30) setTimeout(function () { scene.activeCamera.detachControl(canvas); mousemovef() }, 0);
-            }
-            else { }
-        }
-        scene.setGravity = new BABYLON.Vector3(0, -9.8, 0);
-
-        function vecToLocal(vector, mesh) {
-            var m = mesh.getWorldMatrix();
-            var v = BABYLON.Vector3.TransformCoordinates(vector, m);
-            return v;
-        }
-
-        function castRay() {
-            var origin = pulling_disk.position;
-
-            var forward = new BABYLON.Vector3(0, 0, 1);
-            forward = vecToLocal(forward, pulling_disk);
-
-            var direction = forward.subtract(origin);
-            direction = BABYLON.Vector3.Normalize(direction);
-
-            var length = 100;
-
-            var ray = new BABYLON.Ray(origin, direction, length);
-
-            var hit = scene.pickWithRay(ray);
-
-            if (hit.pickedMesh) {
-                //hit.pickedMesh.scaling.y += 0.01;
+                var distancex = BABYLON.Vector3.Distance(pickedval.pickedPoint, pulling_disk.position);
+                if (distancex < 30){scene.activeCamera.detachControl(canvas); mousemovef()}
             }
         }
 
