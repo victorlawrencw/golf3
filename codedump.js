@@ -1396,6 +1396,35 @@ spsMesh.setEnabled(false);
 
 
 
+        const csm = new BABYLON.CascadedShadowGenerator(2048, elight);
+csm.numCascades = 3;
+csm.lambda = 0.7;                 // more resolution near the camera
+csm.stabilizeCascades = true;     // reduces shimmering
+csm.autoCalcDepthBounds = true;
+csm.shadowMaxZ = 80;              // only shadow what's within ~80 units of the camera
+csm.filter = BABYLON.ShadowGenerator.FILTER_PCF;
+csm.filteringQuality = BABYLON.ShadowGenerator.QUALITY_MEDIUM;
+csm.bias = 0.0005;
+csm.normalBias = 0.02;
+
+
+
+elight.autoUpdateExtends = false;
+const R = 25; // half-size of the shadowed area around the ball
+elight.orthoLeft = -R; elight.orthoRight = R;
+elight.orthoTop = R;   elight.orthoBottom = -R;
+
+scene.onBeforeRenderObservable.add(() => {
+    if (!ball) return;
+    const dir = elight.direction.normalizeToNew();
+    elight.position = ball.getAbsolutePosition().subtract(dir.scale(60));
+});
+
+
+
+
+
+
 
 
 

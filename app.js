@@ -326,23 +326,25 @@ var createScene = async function () {
 
 
 
-    const shadowGenerator = new BABYLON.ShadowGenerator(2048, elight);
+   /* const shadowGenerator = new BABYLON.ShadowGenerator(2048, elight);
 
     shadowGenerator.usePercentageCloserFiltering = true;
 shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_MEDIUM;
 shadowGenerator.bias = 0.0005;
+shadowGenerator.normalBias = 0.02;*/
+
+
+const shadowGenerator = new BABYLON.CascadedShadowGenerator(2048, elight);
+shadowGenerator.numCascades = 3;
+shadowGenerator.lambda = 0.7;                 // more resolution near the camera
+shadowGenerator.stabilizeCascades = true;     // reduces shimmering
+shadowGenerator.autoCalcDepthBounds = true;
+shadowGenerator.shadowMaxZ = 80;              // only shadow what's within ~80 units of the camera
+shadowGenerator.filter = BABYLON.ShadowGenerator.FILTER_PCF;
+shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_MEDIUM;
+shadowGenerator.bias = 0.0005;
 shadowGenerator.normalBias = 0.02;
 
-    //shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_HIGH;
-    //shadowGenerator.useContactHardeningShadow = false;
-    //shadowGenerator.lambda = 0.9;
-    //shadowGenerator.bias = 0.005;
-    //shadowGenerator.normalBias = 0.02;
-    //shadowGenerator.forceBackFacesOnly = true;
-    /*
-    shadowGenerator.useCloseExponentialShadowMap = true;
-    shadowGenerator.transparencyShadow = true;
-    shadowGenerator.enableSoftTransparentShadow = true;*/
 
 
 
