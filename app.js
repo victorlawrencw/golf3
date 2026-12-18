@@ -253,20 +253,17 @@ var createScene = async function () {
     elight.specular = new BABYLON.Color3(0.79, 0.79, 1);
     elight.position = new BABYLON.Vector3(-25, 50, -25);
     elight.autoCalcShadowZBounds = true;
-    elight.shadowOrthoScale = 0.1;
-    elight.shadowMaxZ = 50;
-    elight.shadowMinZ = 1;
     elight.intensity = 1.2
 
     var elight2 = new BABYLON.HemisphericLight("Light2", new BABYLON.Vector3(-1, -1, -1), scene);
     elight2.diffuse = new BABYLON.Color3(0.9, 0.9, 0.9);
     elight2.specular = new BABYLON.Color3(1, 0.75, 0.66);
-    elight2.intensity = 0.7;
+    elight2.intensity = 0.5;
 
     var elight3 = new BABYLON.HemisphericLight("Light3", new BABYLON.Vector3(1, -1, -1), scene);
     elight3.diffuse = new BABYLON.Color3(0.9, 0.9, 0.9);
     elight3.specular = new BABYLON.Color3(1, 0.75, 0.66);
-    elight3.intensity = 0.5;
+    elight3.intensity = 0.4;
 
 
 
@@ -329,12 +326,12 @@ var createScene = async function () {
 
 
 
-    const shadowGenerator = new BABYLON.ShadowGenerator(1024, elight);
+    const shadowGenerator = new BABYLON.ShadowGenerator(2048, elight);
 
     shadowGenerator.usePercentageCloserFiltering = true;
 shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_MEDIUM;
 shadowGenerator.bias = 0.0005;
-shadowGenerator.normalBias = 0.005;
+shadowGenerator.normalBias = 0.02;
 
     //shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_HIGH;
     //shadowGenerator.useContactHardeningShadow = false;
