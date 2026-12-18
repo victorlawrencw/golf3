@@ -1476,6 +1476,7 @@ var createScene = async function () {
         const angvel = ge('angvel');
         const endx = gM("end");
         const playbutt = ge("play");
+        let frameCounter = 0;
 
 
         /****** SPECIAL SECTION ******/
@@ -1487,9 +1488,13 @@ var createScene = async function () {
             let bv = ball.physicsBody.getLinearVelocity();
             let avl = ball.physicsBody.getAngularVelocity();
             let t_v = BABYLON.Vector3.Distance(bv, BABYLON.Vector3.Zero());
+            const newVEL = 'v = ' + (t_v).toFixed(2) + 'm/s';
+            const newANG = 'w = ' + (BABYLON.Vector3.Distance(avl, BABYLON.Vector3.Zero())).toFixed(2) + 'm/s';
 
-            binfo.innerHTML = 'v = ' + (t_v).toFixed(2) + 'm/s';
-            angvel.innerHTML = 'w = ' + (BABYLON.Vector3.Distance(avl, BABYLON.Vector3.Zero())).toFixed(2) + 'm/s';
+            if (++frameCounter % 4 === 0) {
+            binfo.innerHTML = newVEL;
+            angvel.innerHTML = newANG;
+            }
 
             let getkicks = parseInt(state.get('kicks'));
 

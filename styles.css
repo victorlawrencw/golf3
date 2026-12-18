@@ -1152,22 +1152,20 @@ flex-wrap: nowrap;
     justify-self: end;
     flex-flow: row-reverse;
 }
-#Binfo{
+#binfo, #angvel{
     width: 100px;
-    height: 40px;
+    height: 100px;
     position: fixed;
+    font-family: dd;
+}
+#Binfo{
     bottom: 10px;
     left: 10px;
-    font-family: dd;
     font-size: 30px;
 }
 #angvel{
-    width: 100px;
-    height: 40px;
-    position: fixed;
     bottom: 60px;
     left: 10px;
-    font-family: dd;
     font-size: 20px;
 }
 .tabs, .floaters{
