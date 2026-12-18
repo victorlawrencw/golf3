@@ -809,10 +809,13 @@ var createScene = async function () {
             stretched.play();
         })
 
-        if (putted == 'Boxes') {
+        const puttzz = state.get('puttzz');
+
+        if (putted == 'Boxes'){
             for (let nmx = 0; nmx < 5; nmx++) {
+
                 //for each putt box. if nmx = 0; 0x4
-                let echx = gM('putt' + (nmx).toString());
+                let echx = puttzz[nmx];
 
                 const scd = xcd[nmx]; //this will choose the specific position of the box itself, will compare states next
                 echx.overlayColor = color3array[scd]
@@ -1328,7 +1331,9 @@ var createScene = async function () {
             }
         }
 
-        let puttzz = [];
+        state.set('puttzz', [])
+        let puttzz = state.get('puttzz');
+        
 
 
         ge('resetball').onclick = function () {
