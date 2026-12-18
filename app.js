@@ -1717,8 +1717,8 @@ var createScene = async function () {
 
 
         //NORMALIZE PICKER POSITION.
-        function mousemovef() {
-            var pickResult = scene.pick(scene.pointerX, scene.pointerY);
+        function mousemovef(pickResult) {
+            if (!pickResult.hit || !pickResult.pickedPoint) return;
             var distance = BABYLON.Vector3.Distance(pickResult.pickedPoint, pulling_disk.position);
 
             var diffX = pickResult.pickedPoint.x - pulling_disk.position.x;
@@ -1851,9 +1851,11 @@ var createScene = async function () {
 
 
         scene.onPointerMove = function () {
+            if(actt == false) return;
+            const thepick = scene.pick(scene.pointerX, scene.pointerY);
             if (actt == true) {
-                var distancex = BABYLON.Vector3.Distance(pickedval.pickedPoint, pulling_disk.position);
-                if (distancex < 30){scene.activeCamera.detachControl(canvas); mousemovef()}
+                var distancex = BABYLON.Vector3.Distance(thepick.pickedPoint, pulling_disk.position);
+                if (distancex < 30){scene.activeCamera.detachControl(canvas); mousemovef(thepick)}
             }
         }
 
