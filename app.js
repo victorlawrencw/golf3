@@ -1095,9 +1095,7 @@ var createScene = async function () {
                     vox.renderOutline = true;
                     vox.outlineWidth = 0.06;
                     vox.outlineColor = new BABYLON.Color3(1, 1, 1);
-                    shadowGenerator.addShadowCaster(vox);
                     vox.receiveShadows = true;
-
                 }
 
                 else if (mname.indexOf("bouncer") > -1) {
