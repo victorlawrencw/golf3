@@ -251,19 +251,19 @@ var createScene = async function () {
     var elight = new BABYLON.DirectionalLight("Light1", new BABYLON.Vector3(1, -2, 1), scene);
     elight.diffuse = new BABYLON.Color3(1, 0.9, 0.8);
     elight.specular = new BABYLON.Color3(0.79, 0.79, 1);
-    elight.position = new BABYLON.Vector3(-25, 50, -25);
+    elight.position = new BABYLON.Vector3(-25, 80, -25);
     elight.autoCalcShadowZBounds = true;
     elight.intensity = 1.2
 
     var elight2 = new BABYLON.HemisphericLight("Light2", new BABYLON.Vector3(-1, -1, -1), scene);
     elight2.diffuse = new BABYLON.Color3(0.9, 0.9, 0.9);
     elight2.specular = new BABYLON.Color3(1, 0.75, 0.66);
-    elight2.intensity = 0.5;
+    elight2.intensity = 0.7;
 
     var elight3 = new BABYLON.HemisphericLight("Light3", new BABYLON.Vector3(1, -1, -1), scene);
     elight3.diffuse = new BABYLON.Color3(0.9, 0.9, 0.9);
     elight3.specular = new BABYLON.Color3(1, 0.75, 0.66);
-    elight3.intensity = 0.4;
+    elight3.intensity = 0.6;
 
 
 
