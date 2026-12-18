@@ -2089,7 +2089,7 @@ var createScene = async function () {
             }
         }
         else {
-            loader.click();
+            if(loader)loader.click();
         }
 
 
