@@ -1152,7 +1152,7 @@ flex-wrap: nowrap;
     justify-self: end;
     flex-flow: row-reverse;
 }
-#binfo, #angvel{
+#Binfo, #angvel{
     width: 100px;
     height: 100px;
     position: fixed;

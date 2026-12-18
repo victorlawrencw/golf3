@@ -252,19 +252,20 @@ var createScene = async function () {
     elight.diffuse = new BABYLON.Color3(1, 0.9, 0.8);
     elight.specular = new BABYLON.Color3(0.79, 0.79, 1);
     elight.position = new BABYLON.Vector3(-25, 50, -25);
-    elight.autoCalcShadowZBounds = true;
+    elight.autoCalcShadowZBounds = false;
+    elight.shadowOrthoScale = 0.1;
     elight.shadowMaxZ = 50;
     elight.shadowMinZ = 1;
 
     var elight2 = new BABYLON.DirectionalLight("Light2", new BABYLON.Vector3(-1, -1, -1), scene);
     elight2.diffuse = new BABYLON.Color3(0.9, 0.9, 0.9);
     elight2.specular = new BABYLON.Color3(1, 0.75, 0.66);
-    elight2.intensity = 0.7
+    elight2.intensity = 0.25;
 
     var elight3 = new BABYLON.DirectionalLight("Light3", new BABYLON.Vector3(1, -1, -1), scene);
     elight3.diffuse = new BABYLON.Color3(0.9, 0.9, 0.9);
     elight3.specular = new BABYLON.Color3(1, 0.75, 0.66);
-    elight3.intensity = 0.4;
+    elight3.intensity = 0.15;
 
 
 
@@ -315,7 +316,6 @@ var createScene = async function () {
     //water.scaling = new BABYLON.Vector3(10, .001, 10);
     water.position.y = 0;
     water.material = watermat;
-    water.receiveShadows = true;
 
     let waterground = BABYLON.MeshBuilder.CreateGround('wave', { width: 300, height: 300, subdivisions: 50, updatable: true }, scene);
     waterground.receiveShadows = true;
