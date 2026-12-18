@@ -1009,7 +1009,6 @@ var createScene = async function () {
             startloc = (gM("start").getAbsolutePosition());
 
             for (let ms = 0; ms < task.loadedMeshes.length; ms++) {
-                setTimeout(async function () {
                     //WILL DEFINATELY ATTEND TO THIS LATER!
                     let m = task.loadedMeshes[ms];
                     let mname = m.name.toLowerCase();
@@ -1304,8 +1303,6 @@ var createScene = async function () {
                         failsafe = 0;
                     }
                     if (ms == (task.loadedMeshes.length - 1)) finishedsetup()
-
-                }, 10);
             }
         }
 
