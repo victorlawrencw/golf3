@@ -5,7 +5,16 @@
  * @param {number} maxThreshold   - Axis position where State 2 (final state) is reached.
  * @returns {number[]} Array of 5 states [nearest ... farthest]
  */
+//////
+/////
+/////
 
+///////////////OFFICIAL SHIPPED GAME VERSION, COMPLETE WITH MUSIC AND SOUNDS//////////////// WILL MAKE MORE DESTRUCTIBLES LATER
+
+/////
+/////
+//////
+//////
 
 let canvas = document.getElementById("renderCanvas");
 var engine = null;
@@ -38,6 +47,7 @@ let tpulse = 0;
 const pspeed = 0.05;
 const pamp = 0.1;
 const totalCountr = 20;
+let taggedM = [];
 let state = new Map();
 state.set('kicks', 3);
 
@@ -94,12 +104,6 @@ var createScene = async function () {
     const audioEngine = await BABYLON.CreateAudioEngineAsync();
     await document.fonts.load('bold 80px "ddt"');
 
-    window.addEventListener('pointerdown', () => {
-        audioEngine.unlockAsync();
-        if (BABYLON.Engine.audioEngine) {
-            BABYLON.Engine.audioEngine.unlock();
-        }
-    }, { once: true });
 
     BABYLON.Effect.ShadersStore["cupFillVertexShader"] = `
   precision highp float;
@@ -326,25 +330,27 @@ var createScene = async function () {
 
 
 
-   /* const shadowGenerator = new BABYLON.ShadowGenerator(2048, elight);
+    /* const shadowGenerator = new BABYLON.ShadowGenerator(2048, elight);
+ 
+     shadowGenerator.usePercentageCloserFiltering = true;
+ shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_MEDIUM;
+ shadowGenerator.bias = 0.0005;
+ shadowGenerator.normalBias = 0.02;*/
 
-    shadowGenerator.usePercentageCloserFiltering = true;
-shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_MEDIUM;
-shadowGenerator.bias = 0.0005;
-shadowGenerator.normalBias = 0.02;*/
+
+    const shadowGenerator = new BABYLON.CascadedShadowGenerator(2048, elight);
+    shadowGenerator.numCascades = 3;
+    shadowGenerator.lambda = 0.7;                 // more resolution near the camera
+    shadowGenerator.stabilizeCascades = true;     // reduces shimmering
+    shadowGenerator.autoCalcDepthBounds = true;
+    shadowGenerator.shadowMaxZ = 80;              // only shadow what's within ~80 units of the camera
+    shadowGenerator.filter = BABYLON.ShadowGenerator.FILTER_PCF;
+    shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_MEDIUM;
+    shadowGenerator.bias = 0.0005;
+    shadowGenerator.normalBias = 0.02;
 
 
-const shadowGenerator = new BABYLON.CascadedShadowGenerator(2048, elight);
-shadowGenerator.numCascades = 3;
-shadowGenerator.lambda = 0.7;                 // more resolution near the camera
-shadowGenerator.stabilizeCascades = true;     // reduces shimmering
-shadowGenerator.autoCalcDepthBounds = true;
-shadowGenerator.shadowMaxZ = 80;              // only shadow what's within ~80 units of the camera
-shadowGenerator.filter = BABYLON.ShadowGenerator.FILTER_PCF;
-shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_MEDIUM;
-shadowGenerator.bias = 0.0005;
-shadowGenerator.normalBias = 0.02;
-
+    scene.environmentLighting = 0.6;
 
 
 
@@ -381,7 +387,7 @@ shadowGenerator.normalBias = 0.02;
     }
 
     //load all sound tracks
-    const [hardhit, norhit, impactx, waterplop, stretched, playclick, readytoplay, sclick] = await Promise.all([
+    const [hardhit, norhit, impactx, waterplop, stretched, playclick, readytoplay, sclick, music] = await Promise.all([
         BABYLON.CreateSoundAsync('hardshot', 'assets/metal-shot.wav'),
         BABYLON.CreateSoundAsync('normalshot', 'assets/ballhit.wav'),
         BABYLON.CreateSoundAsync('impact', 'assets/mixkit-light-impact-on-the-ground-2070.wav'),
@@ -389,8 +395,19 @@ shadowGenerator.normalBias = 0.02;
         BABYLON.CreateSoundAsync('stretched', 'assets/stretch.wav'),
         BABYLON.CreateSoundAsync('click', 'assets/sounds/mixkit-camera-shutter-click-1133.wav'),
         BABYLON.CreateSoundAsync('ready', 'assets/Readyplay.wav'),
-        BABYLON.CreateSoundAsync('sclick', 'assets/sounds/mixkit-single-classic-click-1116.wav')
+        BABYLON.CreateSoundAsync('sclick', 'assets/sounds/mixkit-single-classic-click-1116.wav'),
+        BABYLON.CreateSoundAsync('music', 'assets/pripac-cozy-game-beats-323490.mp3', { autoplay: true, loop: true })
     ]);
+
+
+    window.addEventListener('pointerdown', () => {
+        audioEngine.unlockAsync();
+        if (BABYLON.Engine.audioEngine) {
+            BABYLON.Engine.audioEngine.unlock();
+            music.play()
+        }
+    }, { once: true });
+
 
     //makes a clicking sound when buttons are click
     document.addEventListener('click', (evx) => {
@@ -587,7 +604,7 @@ shadowGenerator.normalBias = 0.02;
 
 
 
-
+    let taggedMeshes = gT('courseCHILD');
     const particleCount = 10;
     const SPS = new BABYLON.SolidParticleSystem("SPSx", scene);
     const boxModelx = BABYLON.MeshBuilder.CreateBox("boxxxx", { size: 0.1 }, scene);
@@ -627,7 +644,6 @@ shadowGenerator.normalBias = 0.02;
             maxLife: 20 + Math.random() * 40 // Frames before resetting
         };
 
-        const taggedMeshes = gT('courseCHILD');
         const hitAny = taggedMeshes.some((target) => ball.intersectsMesh(target));
         if (hitAny) particle.color = new BABYLON.Color3(0.6, 0.43, 0.41);
         else particle.color = new BABYLON.Color3(1, 1, 1);
@@ -1074,7 +1090,8 @@ shadowGenerator.normalBias = 0.02;
                     const vox = await createVoxelDestructible(scene, [m], {
                         voxelSize: 0.25, fitTo: 6, shadowGenerator: shadowGenerator, fillDepth: 3
                     });
-                    vox.addImpactor(ball);
+                    vox.watch(ball);
+                    //vox.addImpactor(ball);
                     vox.renderOutline = true;
                     vox.outlineWidth = 0.06;
                     vox.outlineColor = new BABYLON.Color3(1, 1, 1);
@@ -1165,6 +1182,7 @@ shadowGenerator.normalBias = 0.02;
 
                             const aggrecou = new BABYLON.PhysicsAggregate(coursex, BABYLON.PhysicsShapeType.MESH, basephy, scene);
                             BABYLON.Tags.AddTagsTo(coursex, 'courseCHILD');
+                            taggedM.push(coursex);
 
                             if (coursex.material.name == '__GLTFLoader._default' || scene.getMaterialByName("__GLTFLoader._default")) {
                                 let newdefault = new BABYLON.StandardMaterial("newdefault", scene);
@@ -1210,6 +1228,7 @@ shadowGenerator.normalBias = 0.02;
                                     shadowGenerator.addShadowCaster(childMesh);
                                     childMesh.receiveShadows = true;
                                     BABYLON.Tags.AddTagsTo(childMesh, 'courseCHILD');
+                                    taggedM.push(childMesh);
                                     childMesh.renderOutline = true;
                                     childMesh.outlineWidth = 0.06;
                                     childMesh.outlineColor = new BABYLON.Color3(1, 1, 1);
@@ -1473,7 +1492,7 @@ shadowGenerator.normalBias = 0.02;
         }
 
 
-        const taggedMeshes = gT('courseCHILD');
+        taggedMeshes = gT('courseCHILD');
         const binfo = ge('Binfo');
         const angvel = ge('angvel');
         const endx = gM("end");
@@ -1498,20 +1517,24 @@ shadowGenerator.normalBias = 0.02;
                 angvel.innerHTML = newANG;
             }
 
-            let getkicks = parseInt(state.get('kicks'));
+            let getkicks = state.get('kicks');
 
-            if (kicked != 0 && getkicks == 0 && ball.intersectsPoint(endx.position, false) == false && t_v < 0.05 && xyz == 0) {
+            const isEND = ball.intersectsPoint(endx.position, true);
+
+            if (kicked != 0 && getkicks == 0 && isEND == false && t_v < 0.05 && xyz == 0) {
+                xyz = 1;
                 //USER LOST
                 //ge("loseimage").style.display = "block";
 
                 setTimeout(() => {
                     let chp = state.get('checkpoint');
-                    const exp = genExplosion(new BABYLON.Vector3(chp.x, chp.y, chp.z));
+                    const exp = genExplosion(new BABYLON.Vector3(chp.x, chp.y, chp.z), scene);
                     exp.scaling.multiplyInPlace(new BABYLON.Vector3(3, 3, 3)); //BIGGER EXPLOSION
-                }, 500)
+                }, 500);
 
                 setTimeout(() => {
 
+                    music.setVolume(1);
                     ge('losewinin').innerHTML = "YOU LOSE";
                     ge('losewinin').style.color = "var(--pink)";
                     camera.useAutoRotationBehavior = true;
@@ -1527,7 +1550,6 @@ shadowGenerator.normalBias = 0.02;
 
 
                     ge('wintime').innerHTML = 'Time : ' + endtime + 's';
-                    xyz = 1
 
                     //Save to SERVER if user is logged in!
                     if (Parse.User.current()) {
@@ -1539,13 +1561,13 @@ shadowGenerator.normalBias = 0.02;
                             (error) => {
                                 console.log(error)
                             }
-                        );
+                        )
                     }
                 }, 2000)
 
             }
 
-            else if (ball.intersectsPoint(endx.position, false) == true && xyz == 0) {
+            else if (isEND == true && xyz == 0) {
                 showToast('WINNNNNNNN!', 2, 5000);
                 //USER WIN
                 //Calculate finish time
@@ -1554,6 +1576,7 @@ shadowGenerator.normalBias = 0.02;
 
                 //ge("won").style.display = "block";
                 //ge("winimage").style.display = "block";
+                music.setVolume(1);
                 ge('losewinin').innerHTML = "YOU WIN";
                 ge('losewinin').style.color = "var(-green)";
                 ge("won").style.display = "flex";
@@ -1588,7 +1611,6 @@ shadowGenerator.normalBias = 0.02;
 
                 //let this calc the difference in position of the ball.
                 let lastpos = state.get('checkpoint');
-                const hitAny = taggedMeshes.some((target) => ball.intersectsMesh(target, false));
 
 
                 if (ball.intersectsMesh(water, false) && kicked != 0) {
@@ -1643,35 +1665,38 @@ shadowGenerator.normalBias = 0.02;
                         )
                     }
                 }
-                else if (t_v < 0.05 && hitAny && actt == false && stoppedx == false) {
-                    //ALLOW DRAG FUNCTION... stoppedx is a switcher for knwing if ball has stopped, actt is for knowing to enable drag
-                    if (stoppedx == false) {
-                        genBoxTrail(0);
-                        readytoplay.play();
-                        scene.getPhysicsEngine().setSubTimeStep(1000 / 120);
-                    }
+                else if (t_v < 0.05 && actt == false && stoppedx == false) {
+                    const hitAny = taggedMeshes.some((target) => ball.intersectsMesh(target, false));
 
-                    stoppedx = true;
-
-                    if (putted == "Classic") {
-
-                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { labelPlane.setEnabled(true); labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0)); updateImpulse('0'); pulling_disk.setEnabled(true); position_disk.isVisible = true; }
-                        inpointer.isVisible = true;
-                        position_disk.scaling.setAll(1);
-                        inmat.alpha = 1;
-
-                    }
-                    else if (putted == "Boxes") {
-                        if (pulling_disk.isEnabled() == false || pulser.isVisible == false) { pulling_disk.setEnabled(true); if (playbutt.disabled == false) { pulser.isVisible = true } }
-
-                        for (var pn = 0; pn < 5; pn++) {
-                            puttzz[pn].isVisible = true;
+                    if (hitAny) {                    //ALLOW DRAG FUNCTION... stoppedx is a switcher for knwing if ball has stopped, actt is for knowing to enable drag
+                        if (stoppedx == false) {
+                            genBoxTrail(0);
+                            readytoplay.play();
+                            scene.getPhysicsEngine().setSubTimeStep(1000 / 120);
                         }
-                    }
-                    else if (putted == 'Fill') {
-                        //all reset to base self
-                        if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { pulling_disk.setEnabled(true); position_disk.isVisible = true }
-                        fillMat.setFloat("fill", 0.0);
+
+                        stoppedx = true;
+
+                        if (putted == "Classic") {
+
+                            if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { labelPlane.setEnabled(true); labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0)); updateImpulse('0'); pulling_disk.setEnabled(true); position_disk.isVisible = true; }
+                            inpointer.isVisible = true;
+                            position_disk.scaling.setAll(1);
+                            inmat.alpha = 1;
+
+                        }
+                        else if (putted == "Boxes") {
+                            if (pulling_disk.isEnabled() == false || pulser.isVisible == false) { pulling_disk.setEnabled(true); if (playbutt.disabled == false) { pulser.isVisible = true } }
+
+                            for (var pn = 0; pn < 5; pn++) {
+                                puttzz[pn].isVisible = true;
+                            }
+                        }
+                        else if (putted == 'Fill') {
+                            //all reset to base self
+                            if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { pulling_disk.setEnabled(true); position_disk.isVisible = true }
+                            fillMat.setFloat("fill", 0.0);
+                        }
                     }
 
                 }
@@ -1710,8 +1735,9 @@ shadowGenerator.normalBias = 0.02;
                 }
             }
 
-            pulling_disk.position = ball.position.add(new BABYLON.Vector3(0, -0.1, 0));
-            spect.position = ball.position;
+            pulling_disk.position.set(ball.position.x, ball.position.y - 0.1, ball.position.z);
+            spect.position.copyFrom(ball.position);
+
             if (putted == "Shadow") {
                 shadower.position.y = ball.position.y;
             }
@@ -1738,10 +1764,10 @@ shadowGenerator.normalBias = 0.02;
 
                     if (putted == "Classic") {
                         position_disk.isVisible = true;
-                        //THIS WHOLE SECTION NEEDS A REVAMP
+                        //THIS WHOLE SECTION NEEDS A REVAMP -- REVAMPED
 
                         position_disk.rotation.z = Math.PI / 2;
-                        position_disk.scaling.setAll(distance * 0.95);
+                        position_disk.scaling.setAll(distance);
 
                         if (position_disk.isVisible == false) { position_disk.isVisible = true; pulser.isVisible = false; }
                         //This can be used for the pull instead of spect mesh
@@ -1778,7 +1804,7 @@ shadowGenerator.normalBias = 0.02;
                 //inpointer.position.y=distance;
                 //all i have to do is set a limit
                 let xtrr = inpointer.getAbsolutePosition();
-                let pull = pickResult.pickedPoint.subtract(ball.position);
+                //let pull = pickResult.pickedPoint.subtract(ball.position);
 
                 strr = BABYLON.Vector3.Clamp(ball.position.subtract(xtrr).multiply(new BABYLON.Vector3(1, 0, 1)), 0.01, 9);
                 inmat.alpha = 1;
@@ -1845,7 +1871,7 @@ shadowGenerator.normalBias = 0.02;
                 puttzz[pn].position.z = 0;
                 puttzz[pn].isVisible = false;
             }
-            if (putted == 'Classic') { updateImpulse('0') }
+            if (putted == 'Classic') { updateImpulse('0') ; position_disk.scaling.setAll((startbbx*5)/2)}
             if (putted == "Shadow") {
                 shadower.isVisible = false;
             }
@@ -2122,6 +2148,7 @@ shadowGenerator.normalBias = 0.02;
             ge('menu').style.display = 'none';
             ge('ingamemenu').style.display = 'flex'
         }, 200);
+        music.setVolume(0.7);
         sessionStorage.setItem('start time', Date.now());
         //transition the rotation speed.
         let auttr = setInterval(function () {
@@ -2158,6 +2185,7 @@ shadowGenerator.normalBias = 0.02;
 
     //PAUSE THE GAME... LIKE A BOSS.
     ge('pauseb').onclick = function () {
+        music.setVolume(1);
         ge("gameMenu").style.display = "block";
         ge('timeelapsed').innerHTML = "Total time: <div style='color:var(--blue)'>" + ((Date.now() - parseInt(sessionStorage.getItem('start time'))) / 1000).toFixed(2) + 's </div>';
         ge('kicked').innerHTML = 'Kicked: <div style="color:var(--green)">' + kicked + ' times</div>';

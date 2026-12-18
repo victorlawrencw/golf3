@@ -2,19 +2,28 @@ async function createVoxelDestructible(scene, source, options) {
     const o = Object.assign({
         voxelSize: 0.22,       // voxel edge length
         fitTo: null,           // number => rescale the source so its largest side equals this, centre it on x/z, rest it on y = 0
-        // null   => keep the source exactly where it is in world space
+                               // null   => keep the source exactly where it is in world space
         solid: true,           // fill the inside
         fillDepth: Infinity,   // fill only this many layers below the surface (2-3 = much cheaper, hollow core)
         flipV: false,          // flip texture V when sampling colours
-        voxelMass: 0.1,
-        collider: 0.9,         // collider size relative to the visual box (<1 leaves a gap so resting contacts don't fight)
+        chunkVoxels: 90,       // average voxels per large chunk
+        subChunkVoxels: 14,    // average voxels per fragment when a chunk shatters (0 = chunks never shatter)
+        shatterSpeed: 12,      // m/s: a hit faster than this shatters a chunk instead of pushing it whole
+        shatterDecel: 8,       // m/s lost within one frame (landing / slamming into something) shatters a moving chunk (0 = off)
+        voxelMass: 0.3,        // mass per voxel; a chunk weighs voxelMass x its voxel count
+        collider: 0.9,         // collider size relative to the visual voxels (<1 leaves a gap so resting contacts don't fight)
         friction: 0.8,
         restitution: 0,
         sampleSpacing: 0.6,    // surface sampling step in voxels (must stay < 0.7 to keep the shell closed)
-        restLinear: 0.35,      // speeds under which a loose voxel counts as resting (scaled up automatically under load)
+        sensorMargin: 0.5,     // proximity sensors: how far (in voxels) beyond a watched mesh chunks get activated
+        restLinear: 0.35,      // m/s: a loose chunk slower than this (and not spinning faster than restAngular) is "calm"
         restAngular: 1.0,
-        wakeSpeed: 2.5,        // loose voxels faster than this wake resting voxels they touch
-        checksPerFrame: 60,    // loose voxels inspected per frame for resting (raised automatically under load)
+        restTime: 0.4,         // seconds of calm before a loose chunk is put to rest (static)
+        wakeSpeed: 2.5,        // loose chunks faster than this (m/s) wake resting chunks they touch
+        chainSpeed: 7,         // loose chunks faster than this (m/s) knock intact chunks loose too (null = off)
+        collapse: true,        // chunks that are no longer connected to the ground through intact chunks fall
+        supportContact: 2,     // two chunks only hold each other up if they share at least this many voxel faces (higher = thin necks snap)
+        anchorHeight: 1.5,     // chunks reaching within this many voxels of the model's lowest point are anchored to the ground
         shadowGenerator: null, // optional BABYLON.ShadowGenerator: voxels are added as a caster
         disposeSource: true,   // dispose the source meshes once they are baked
     }, options || {});
@@ -93,13 +102,14 @@ async function createVoxelDestructible(scene, source, options) {
     // ---------- state ----------
     const vmat = new BABYLON.StandardMaterial("voxelMat", scene);
     vmat.specularColor = new BABYLON.Color3(0.15, 0.15, 0.15);
-    let voxMesh = null, body = null, mats = null, disposed = false;
-    let X, Y, Z, C, cells, state, calm, settledKey, N = 0, released = 0;
-    let grid, gx0, gy0, gz0, nx, ny, nz;           // dense grid of INTACT voxels (value = voxel index + 1)
-    const loose = []; let cursor = 0;
-    const sHash = new Map();                        // resting (static) voxels: spatial hash so they can be woken
-    const impactors = new Set();
-    const vA = new BABYLON.Vector3(), vB = new BABYLON.Vector3(), ZERO = BABYLON.Vector3.Zero();
+    let voxMesh = null, mats = null, disposed = false, N = 0;
+    let X, Y, Z, C, cells, cA, cB, cC, L0, L1;      // per voxel (final, chunk-ordered): world pos, colour, grid cell, offsets from chunk centroids
+    let grid, gx0, gy0, gz0, nx, ny, nz;
+    let chunks = [];
+    // chunk states: 0 intact (static body)  1 loose (dynamic)  2 resting (static)  3 shattered (replaced by fragments)  4 dormant fragment
+    const loose = new Set(), sensors = new Set(), pending = new Map();   // pending: unsupported chunks -> seconds until they let go
+    let supportDirty = false;
+    const vA = new BABYLON.Vector3(), vB = new BABYLON.Vector3(), ZERO = BABYLON.Vector3.Zero(), tmpR = new BABYLON.Matrix();
 
     // ---------- voxelisation ----------
     function colorAt(t, u, w) {
@@ -174,11 +184,184 @@ async function createVoxelDestructible(scene, source, options) {
         }
     }
 
+    // ---------- fracture: connected, irregular chunks by randomised region growing ----------
+    // partition(ids, K) splits a set of voxels into ~K connected regions. Seeds are spread out (best-candidate sampling);
+    // regions then grow face to face, each at its own random speed, which gives jagged, varied chunk shapes.
+    let mark, lab, stamp = 0;
+    function partition(ids, K) {
+        const n = ids.length;
+        if (K <= 1 || n < 2) return [ids.slice()];
+        const strides = [ny * nz, -ny * nz, nz, -nz, 1, -1], setId = ++stamp;
+        for (const v of ids) { mark[v] = setId; lab[v] = -1; }
+        const seeds = [ids[(Math.random() * n) | 0]];
+        while (seeds.length < K) {
+            let best = -1, bd = 0;
+            for (let t = 0; t < 6; t++) {
+                const v = ids[(Math.random() * n) | 0]; let md = 1e9;
+                for (const s of seeds) { const dx = X[v] - X[s], dy = Y[v] - Y[s], dz = Z[v] - Z[s]; md = Math.min(md, dx * dx + dy * dy + dz * dz); }
+                if (md > bd) { bd = md; best = v; }
+            }
+            if (best < 0) break;
+            seeds.push(best);
+        }
+        const speed = []; let frontier = [], remaining = n, labels = 0;
+        const addSeed = s => { lab[s] = labels++; speed.push(0.4 + Math.random() * 0.5); frontier.push(s); remaining--; };
+        seeds.forEach(addSeed);
+        const run = () => {
+            for (let guard = 0; frontier.length && guard < 100000; guard++) {
+                const next = [];
+                for (const v of frontier) {
+                    const cell = cells[v], L = lab[v], pr = speed[L]; let blocked = false;
+                    for (const st of strides) {
+                        const w = grid[cell + st] - 1;
+                        if (w < 0 || mark[w] !== setId || lab[w] >= 0) continue;
+                        if (Math.random() < pr) { lab[w] = L; remaining--; next.push(w); } else blocked = true;
+                    }
+                    if (blocked) next.push(v);
+                }
+                frontier = next;
+            }
+        };
+        run();
+        while (remaining > 0) {             // pieces not connected to any seed get their own region
+            let s = -1; for (const v of ids) if (lab[v] < 0) { s = v; break; }
+            if (s < 0) break;
+            frontier = []; addSeed(s); run();
+        }
+        let regions = Array.from({ length: labels }, () => []);
+        for (const v of ids) regions[lab[v]].push(v);
+        const minSize = Math.max(3, Math.floor(n / Math.max(1, K) * 0.25));     // fold tiny slivers into a neighbour
+        for (let r = 0; r < regions.length; r++) {
+            const reg = regions[r]; if (!reg.length || reg.length >= minSize) continue;
+            const cnt = new Map();
+            for (const v of reg) for (const st of strides) {
+                const w = grid[cells[v] + st] - 1;
+                if (w >= 0 && mark[w] === setId && lab[w] !== r) cnt.set(lab[w], (cnt.get(lab[w]) || 0) + 1);
+            }
+            let tgt = -1, bc = 0; for (const [l, c] of cnt) if (c > bc) { bc = c; tgt = l; }
+            if (tgt < 0) continue;
+            for (const v of reg) { lab[v] = tgt; regions[tgt].push(v); }
+            regions[r] = [];
+        }
+        return regions.filter(r => r.length);
+    }
+
+    function fracture() {
+        mark = new Int32Array(N).fill(-1); lab = new Int32Array(N).fill(-1); stamp = 0;
+        const all = new Array(N); for (let i = 0; i < N; i++) all[i] = i;
+        const coarse = partition(all, Math.max(1, Math.round(N / o.chunkVoxels)));
+        const groups = coarse.map(r => (o.subChunkVoxels > 0 && r.length > o.subChunkVoxels * 1.6) ? partition(r, Math.round(r.length / o.subChunkVoxels)) : [r]);
+        // reorder voxels so every chunk (coarse and fragment) owns one contiguous range of the instance buffer
+        const order = new Int32Array(N); let k = 0;
+        for (const gs of groups) for (const g of gs) for (const v of g) order[k++] = v;
+        const X2 = new Float32Array(N), Y2 = new Float32Array(N), Z2 = new Float32Array(N), C2 = new Float32Array(N * 3);
+        cA = new Int16Array(N); cB = new Int16Array(N); cC = new Int16Array(N);
+        const sx = ny * nz;
+        for (let i = 0; i < N; i++) {
+            const v = order[i], c = cells[v];
+            X2[i] = X[v]; Y2[i] = Y[v]; Z2[i] = Z[v]; C2[i * 3] = C[v * 3]; C2[i * 3 + 1] = C[v * 3 + 1]; C2[i * 3 + 2] = C[v * 3 + 2];
+            cC[i] = c % nz; cB[i] = ((c / nz) | 0) % ny; cA[i] = (c / sx) | 0;
+        }
+        // which coarse chunks touch which (shared voxel faces): the structural support graph
+        const coarseOf = new Int32Array(N), nbMaps = coarse.map(() => new Map()), strd = [sx, -sx, nz, -nz, 1, -1];
+        coarse.forEach((r, gi) => { for (const v of r) coarseOf[v] = gi; });
+        coarse.forEach((r, gi) => {
+            for (const v of r) for (const st of strd) {
+                const w = grid[cells[v] + st] - 1;
+                if (w >= 0 && coarseOf[w] !== gi) nbMaps[gi].set(coarseOf[w], (nbMaps[gi].get(coarseOf[w]) || 0) + 1);
+            }
+        });
+        X = X2; Y = Y2; Z = Z2; C = C2; grid = null; mark = lab = null;
+        L0 = new Float32Array(N * 3); L1 = new Float32Array(N * 3);
+        chunks = [];
+        const mk = (level, start, count, parent) => {
+            let cx = 0, cy = 0, cz = 0;
+            for (let j = start; j < start + count; j++) { cx += X[j]; cy += Y[j]; cz += Z[j]; }
+            cx /= count; cy /= count; cz /= count;
+            let r2 = 0; for (let j = start; j < start + count; j++) r2 = Math.max(r2, (X[j] - cx) ** 2 + (Y[j] - cy) ** 2 + (Z[j] - cz) ** 2);
+            const L = level === 0 ? L0 : L1;
+            for (let j = start; j < start + count; j++) { L[j * 3] = X[j] - cx; L[j * 3 + 1] = Y[j] - cy; L[j * 3 + 2] = Z[j] - cz; }
+            return { id: chunks.length, level, start, count, parent, kids: [], cx, cy, cz, rad: Math.sqrt(r2) + V * 0.87, ox: 0, oy: 0, oz: 0,
+                state: level === 0 ? 0 : 4, nb: [], anchored: false, pinned: false, node: null, body: null, shape: null, calm: 0, age: 0, px: 0, py: 0, pz: 0, qx: 0, qy: 0, qz: 0, qw: 1, vx: 0, vy: 0, vz: 0 };
+        };
+        let cur = 0; const fineSpecs = [];
+        for (const gs of groups) {
+            const start = cur, cnt = gs.reduce((a, g) => a + g.length, 0);
+            const c = mk(0, start, cnt, -1); chunks.push(c);
+            if (gs.length > 1) for (const g of gs) { fineSpecs.push([cur, g.length, c.id]); cur += g.length; } else cur += cnt;
+        }
+        const anchorY = S.mn[1] + V * o.anchorHeight;
+        chunks.forEach((c, gi) => {
+            c.nb = Array.from(nbMaps[gi]);
+            let minY = 1e9; for (let j = c.start; j < c.start + c.count; j++) minY = Math.min(minY, Y[j] - V / 2);
+            c.anchored = minY <= anchorY;
+        });
+        // a connected group of chunks with no ground contact at all (a floating object) is held in place by design
+        const seen = new Uint8Array(chunks.length);
+        for (const root of chunks) {
+            if (seen[root.id]) continue;
+            const comp = [root], stack = [root]; seen[root.id] = 1; let anchored = root.anchored;
+            while (stack.length) for (const [id, f] of stack.pop().nb) if (f >= o.supportContact && !seen[id]) { seen[id] = 1; comp.push(chunks[id]); stack.push(chunks[id]); anchored = anchored || chunks[id].anchored; }
+            if (!anchored) for (const c of comp) c.pinned = true;
+        }
+        for (const [st, cn, pid] of fineSpecs) {
+            const f = mk(1, st, cn, pid), c = chunks[pid];
+            f.ox = f.cx - c.cx; f.oy = f.cy - c.cy; f.oz = f.cz - c.cz;
+            chunks.push(f); c.kids.push(f.id);
+        }
+    }
+
+    // ---------- chunk colliders: voxels merged into as few boxes as possible, as one compound shape ----------
+    function buildShape(c) {
+        let a0 = 1e9, b0 = 1e9, c0 = 1e9, a1 = -1e9, b1 = -1e9, c1 = -1e9;
+        for (let j = c.start; j < c.start + c.count; j++) {
+            a0 = Math.min(a0, cA[j]); a1 = Math.max(a1, cA[j]); b0 = Math.min(b0, cB[j]); b1 = Math.max(b1, cB[j]); c0 = Math.min(c0, cC[j]); c1 = Math.max(c1, cC[j]);
+        }
+        const da = a1 - a0 + 1, db = b1 - b0 + 1, dc = c1 - c0 + 1, occ = new Uint8Array(da * db * dc);
+        const at = (a, b, cc) => (a * db + b) * dc + cc;
+        for (let j = c.start; j < c.start + c.count; j++) occ[at(cA[j] - a0, cB[j] - b0, cC[j] - c0)] = 1;
+        const shape = new BABYLON.PhysicsShapeContainer(scene);
+        const gap = (1 - o.collider) * V;
+        for (let a = 0; a < da; a++) for (let b = 0; b < db; b++) for (let cc = 0; cc < dc; cc++) {
+            if (occ[at(a, b, cc)] !== 1) continue;
+            let e = cc; while (e + 1 < dc && occ[at(a, b, e + 1)] === 1) e++;
+            let f = b;
+            for (let ok = true; ok && f + 1 < db;) { for (let k = cc; k <= e; k++) if (occ[at(a, f + 1, k)] !== 1) { ok = false; break; } if (ok) f++; }
+            let g = a;
+            for (let ok = true; ok && g + 1 < da;) { for (let j = b; j <= f && ok; j++) for (let k = cc; k <= e; k++) if (occ[at(g + 1, j, k)] !== 1) { ok = false; break; } if (ok) g++; }
+            for (let i = a; i <= g; i++) for (let j = b; j <= f; j++) for (let k = cc; k <= e; k++) occ[at(i, j, k)] = 2;
+            const wx = (gx0 + a0 + (a + g + 1) / 2) * V - c.cx, wy = (gy0 + b0 + (b + f + 1) / 2) * V - c.cy, wz = (gz0 + c0 + (cc + e + 1) / 2) * V - c.cz;
+            const box = new BABYLON.PhysicsShapeBox(new BABYLON.Vector3(wx, wy, wz), BABYLON.Quaternion.Identity(),
+                new BABYLON.Vector3((g - a + 1) * V - gap, (f - b + 1) * V - gap, (e - cc + 1) * V - gap), scene);
+            box.material = { friction: o.friction, restitution: o.restitution };
+            shape.addChild(box);
+        }
+        return shape;
+    }
+    function makeBody(c, type, x, y, z, q) {
+        if (!c.shape) c.shape = buildShape(c);
+        const node = new BABYLON.TransformNode("chunk", scene);
+        node.position.set(x, y, z); node.rotationQuaternion = q ? q.clone() : BABYLON.Quaternion.Identity();
+        node.computeWorldMatrix(true);
+        const body = new BABYLON.PhysicsBody(node, type, false, scene);
+        body.shape = c.shape;
+        c.node = node; c.body = body;
+        if (type === BABYLON.PhysicsMotionType.DYNAMIC) dynamicProps(c);
+    }
+    function dynamicProps(c) {
+        c.body.setMassProperties({ mass: c.count * o.voxelMass });
+        c.body.setLinearDamping(0.05); c.body.setAngularDamping(0.5);
+    }
+    function freeChunk(c) {
+        if (c.body) { c.body.dispose(); c.node.dispose(); c.body = c.node = null; }
+        if (c.shape) { c.shape.dispose(); c.shape = null; }
+    }
+
     function build() {
-        if (voxMesh) { if (voxMesh.physicsBody) voxMesh.physicsBody.dispose(); voxMesh.dispose(); }
-        voxelize();
-        state = new Uint8Array(N); calm = new Uint8Array(N); settledKey = new Int32Array(N);
-        released = 0; loose.length = 0; cursor = 0; sHash.clear();
+        for (const c of chunks) freeChunk(c);
+        loose.clear(); pending.clear(); supportDirty = false;
+        if (voxMesh) voxMesh.dispose();
+        voxelize(); fracture();
         voxMesh = BABYLON.MeshBuilder.CreateBox("voxels", { size: V }, scene);   // VOXEL-sized => instance matrices need no scale
         voxMesh.material = vmat; voxMesh.alwaysSelectAsActiveMesh = true; voxMesh.isPickable = false; voxMesh.doNotSyncBoundingInfo = true;
         mats = new Float32Array(N * 16);
@@ -187,103 +370,204 @@ async function createVoxelDestructible(scene, source, options) {
             BABYLON.Matrix.TranslationToRef(X[i], Y[i], Z[i], m); m.copyToArray(mats, i * 16);
             cols[i * 4] = C[i * 3]; cols[i * 4 + 1] = C[i * 3 + 1]; cols[i * 4 + 2] = C[i * 3 + 2]; cols[i * 4 + 3] = 1;
         }
-        voxMesh.thinInstanceSetBuffer("matrix", mats, 16, false);   // non-static: Havok writes transforms back here
+        voxMesh.thinInstanceSetBuffer("matrix", mats, 16, false);   // we write chunk poses into this buffer ourselves
         voxMesh.thinInstanceSetBuffer("color", cols, 4, true);
         if (o.shadowGenerator) o.shadowGenerator.addShadowCaster(voxMesh);
-        body = new BABYLON.PhysicsBody(voxMesh, BABYLON.PhysicsMotionType.STATIC, false, scene);   // one body per instance, static until hit
-        const h = V * o.collider;
-        body.shape = new BABYLON.PhysicsShapeBox(BABYLON.Vector3.Zero(), BABYLON.Quaternion.Identity(), new BABYLON.Vector3(h, h, h), scene);
-        body.shape.material = { friction: o.friction, restitution: o.restitution };
+        for (const c of chunks) if (c.level === 0) makeBody(c, BABYLON.PhysicsMotionType.STATIC, c.cx, c.cy, c.cz, null);   // intact chunks: static
     }
 
-    // ---------- resting voxels registry ----------
-    const cellOf = v => Math.max(-120, Math.min(120, Math.floor(v / V)));
-    const skey = (a, b, c) => ((a + 128) * 256 + (b + 128)) * 256 + (c + 128);
-    function addSettled(i, x, y, z) {
-        const k = skey(cellOf(x), cellOf(y), cellOf(z)); settledKey[i] = k;
-        let a = sHash.get(k); if (!a) { a = []; sHash.set(k, a); } a.push(i);
+    // write the chunk's pose into its voxels' instance matrices
+    function writeChunk(c) {
+        const p = c.node.position; BABYLON.Matrix.FromQuaternionToRef(c.node.rotationQuaternion, tmpR);
+        const m = tmpR.asArray(), m0 = m[0], m1 = m[1], m2 = m[2], m4 = m[4], m5 = m[5], m6 = m[6], m8 = m[8], m9 = m[9], m10 = m[10];
+        const L = c.level === 0 ? L0 : L1;
+        for (let j = c.start, e = c.start + c.count; j < e; j++) {
+            const lx = L[j * 3], ly = L[j * 3 + 1], lz = L[j * 3 + 2], q = j * 16;
+            mats[q] = m0; mats[q + 1] = m1; mats[q + 2] = m2; mats[q + 3] = 0;
+            mats[q + 4] = m4; mats[q + 5] = m5; mats[q + 6] = m6; mats[q + 7] = 0;
+            mats[q + 8] = m8; mats[q + 9] = m9; mats[q + 10] = m10; mats[q + 11] = 0;
+            mats[q + 12] = p.x + lx * m0 + ly * m4 + lz * m8; mats[q + 13] = p.y + lx * m1 + ly * m5 + lz * m9; mats[q + 14] = p.z + lx * m2 + ly * m6 + lz * m10; mats[q + 15] = 1;
+        }
     }
-    function removeSettled(i) {
-        const a = sHash.get(settledKey[i]); if (!a) return;
-        const j = a.indexOf(i); if (j >= 0) a.splice(j, 1);
-        if (!a.length) sHash.delete(settledKey[i]);
+    // does any voxel centre of the chunk satisfy test(x, y, z)?
+    function chunkHit(c, test) {
+        const p = c.node.position; BABYLON.Matrix.FromQuaternionToRef(c.node.rotationQuaternion, tmpR);
+        const m = tmpR.asArray(), L = c.level === 0 ? L0 : L1;
+        for (let j = c.start, e = c.start + c.count; j < e; j++) {
+            const lx = L[j * 3], ly = L[j * 3 + 1], lz = L[j * 3 + 2];
+            if (test(p.x + lx * m[0] + ly * m[4] + lz * m[8], p.y + lx * m[1] + ly * m[5] + lz * m[9], p.z + lx * m[2] + ly * m[6] + lz * m[10])) return true;
+        }
+        return false;
     }
-    function nearSettled(x, y, z, r, fn) {
-        if (!sHash.size) return;
-        let found = null;
-        for (let a = cellOf(x - r), a1 = cellOf(x + r); a <= a1; a++) for (let b = cellOf(y - r), b1 = cellOf(y + r); b <= b1; b++) for (let c = cellOf(z - r), c1 = cellOf(z + r); c <= c1; c++) {
-            const arr = sHash.get(skey(a, b, c)); if (!arr) continue;
-            for (let k = 0; k < arr.length; k++) {
-                const i = arr[k], q = i * 16, dx = mats[q + 12] - x, dy = mats[q + 13] - y, dz = mats[q + 14] - z;
-                if (dx * dx + dy * dy + dz * dz <= r * r) (found || (found = [])).push(i, dx, dy, dz);
+
+    // ---------- activation: static -> dynamic, shattering ----------
+    // how much of a foreign mesh's speed a chunk picks up; a kinematic mesh (no body => infinite mass) hands over its full speed
+    const transfer = (m, count) => isFinite(m) ? Math.min(0.8, 1.6 * m / (m + count * o.voxelMass)) : 1.05;
+    function setLoose(c, vx, vy, vz) {
+        const p = c.node.position, q = c.node.rotationQuaternion;
+        c.state = 1; c.calm = 0; c.age = 0;
+        c.px = p.x; c.py = p.y; c.pz = p.z; c.qx = q.x; c.qy = q.y; c.qz = q.z; c.qw = q.w; c.vx = vx; c.vy = vy; c.vz = vz;
+        loose.add(c);
+    }
+    function launch(c, vx, vy, vz) {                       // intact / resting chunk -> loose
+        if (c.state !== 0 && c.state !== 2) return;
+        if (c.state === 0 && o.collapse) supportDirty = true;       // an intact chunk is leaving the structure
+        c.body.setMotionType(BABYLON.PhysicsMotionType.DYNAMIC); dynamicProps(c);
+        c.body.setLinearVelocity(vA.set(vx, vy, vz));
+        c.body.setAngularVelocity(vB.set((Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4));
+        setLoose(c, vx, vy, vz);
+        wakeAbove(c.node.position.x, c.node.position.y, c.node.position.z, c.rad, c);
+    }
+    function wakeAbove(x, y, z, rad, except) {            // resting chunks sitting on top of something that just moved fall too
+        for (const j of chunks) {
+            if (j === except || j.state !== 2) continue;
+            const p = j.node.position;
+            if (p.y < y + 0.05) continue;
+            const dx = p.x - x, dy = p.y - y, dz = p.z - z, r = (rad + j.rad) * 0.8;
+            if (dx * dx + dy * dy + dz * dz < r * r) launch(j, 0, 0, 0);
+        }
+    }
+    // coarse chunk -> its fragments, inheriting the parent's motion. velFn(x, y, z) adds the impulse for the fragment at that position.
+    function shatter(c, velFn) {
+        const p = c.node.position, q = c.node.rotationQuaternion.clone(), px = p.x, py = p.y, pz = p.z, rad = c.rad;
+        let lx = 0, ly = 0, lz = 0, ax = 0, ay = 0, az = 0;
+        if (c.state === 1) {
+            const lv = c.body.getLinearVelocity(), av = c.body.getAngularVelocity();
+            lx = lv.x; ly = lv.y; lz = lv.z; ax = av.x; ay = av.y; az = av.z; loose.delete(c);
+        }
+        if (c.state === 0 && o.collapse) supportDirty = true;
+        freeChunk(c); c.state = 3;
+        BABYLON.Matrix.FromQuaternionToRef(q, tmpR); const m = tmpR.asArray();
+        for (const id of c.kids) {
+            const k = chunks[id];
+            const rx = k.ox * m[0] + k.oy * m[4] + k.oz * m[8], ry = k.ox * m[1] + k.oy * m[5] + k.oz * m[9], rz = k.ox * m[2] + k.oy * m[6] + k.oz * m[10];
+            makeBody(k, BABYLON.PhysicsMotionType.DYNAMIC, px + rx, py + ry, pz + rz, q);
+            const imp = velFn(px + rx, py + ry, pz + rz);
+            const vx = lx + (ay * rz - az * ry) + imp[0], vy = ly + (az * rx - ax * rz) + imp[1], vz = lz + (ax * ry - ay * rx) + imp[2];
+            k.body.setLinearVelocity(vA.set(vx, vy, vz));
+            k.body.setAngularVelocity(vB.set(ax + (Math.random() - 0.5) * 5, ay + (Math.random() - 0.5) * 5, az + (Math.random() - 0.5) * 5));
+            setLoose(k, vx, vy, vz);
+        }
+        wakeAbove(px, py, pz, rad, c);
+    }
+    // a foreign mesh with velocity (vx, vy, vz) and mass m hits chunk c
+    function hitChunk(c, vx, vy, vz, m) {
+        const sp = Math.hypot(vx, vy, vz);
+        if (c.kids.length && sp > o.shatterSpeed) {
+            const f = transfer(m, o.subChunkVoxels);
+            shatter(c, () => [vx * f + (Math.random() - 0.5) * 3, vy * f + Math.random() * 2, vz * f + (Math.random() - 0.5) * 3]);
+        } else {
+            const f = transfer(m, c.count);
+            launch(c, vx * f + (Math.random() - 0.5) * 1.5, vy * f + Math.random(), vz * f + (Math.random() - 0.5) * 1.5);
+        }
+    }
+    function settle(c) {
+        c.body.setLinearVelocity(ZERO); c.body.setAngularVelocity(ZERO);
+        c.body.setMotionType(BABYLON.PhysicsMotionType.STATIC);
+        c.state = 2; loose.delete(c);
+    }
+
+    // ---------- proximity sensors ----------
+    // A watched mesh carries ONE inflated bounding volume (swept along its velocity) and is tested against the chunks'
+    // bounding spheres, then against their voxels. Nothing is computed while no foreign mesh is near.
+    function segDist2(px, py, pz, ax, ay, az, bx, by, bz) {
+        const abx = bx - ax, aby = by - ay, abz = bz - az, l2 = abx * abx + aby * aby + abz * abz;
+        let t = l2 > 1e-9 ? ((px - ax) * abx + (py - ay) * aby + (pz - az) * abz) / l2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const dx = ax + abx * t - px, dy = ay + aby * t - py, dz = az + abz * t - pz;
+        return dx * dx + dy * dy + dz * dz;
+    }
+    function sense(sn, dt) {
+        const m = sn.mesh; m.computeWorldMatrix(true);
+        const bb = m.getBoundingInfo().boundingBox, c = bb.centerWorld;
+        let vx = 0, vy = 0, vz = 0;
+        if (sn.body) { const v = sn.body.getLinearVelocity(); vx = v.x; vy = v.y; vz = v.z; }
+        else if (sn.pc) { vx = (c.x - sn.pc[0]) / dt; vy = (c.y - sn.pc[1]) / dt; vz = (c.z - sn.pc[2]) / dt; }
+        sn.pc = sn.pc || [0, 0, 0]; sn.pc[0] = c.x; sn.pc[1] = c.y; sn.pc[2] = c.z;
+        const sx = vx * dt, sy = vy * dt, sz = vz * dt, pad = V * 0.5 + o.sensorMargin * V + (sn.radius || 0), pad2 = pad * pad;
+        let x0, y0, z0, x1, y1, z1;
+        if (sn.radius) { x0 = c.x; y0 = c.y; z0 = c.z; x1 = c.x; y1 = c.y; z1 = c.z; }
+        else { x0 = bb.minimumWorld.x; y0 = bb.minimumWorld.y; z0 = bb.minimumWorld.z; x1 = bb.maximumWorld.x; y1 = bb.maximumWorld.y; z1 = bb.maximumWorld.z; }
+        x0 = Math.min(x0, x0 + sx) - pad; x1 = Math.max(x1, x1 + sx) + pad;
+        y0 = Math.min(y0, y0 + sy) - pad; y1 = Math.max(y1, y1 + sy) + pad;
+        z0 = Math.min(z0, z0 + sz) - pad; z1 = Math.max(z1, z1 + sz) + pad;
+        const test = sn.radius ? (x, y, z) => segDist2(x, y, z, c.x, c.y, c.z, c.x + sx, c.y + sy, c.z + sz) <= pad2
+                               : (x, y, z) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && z >= z0 && z <= z1;
+        let any = false;
+        const kin = !sn.body, sp = Math.hypot(vx, vy, vz);
+        for (const k of chunks) {
+            if (k.state !== 0 && k.state !== 2 && !(kin && k.state === 1)) continue;
+            const p = k.node.position;
+            if (p.x + k.rad < x0 || p.x - k.rad > x1 || p.y + k.rad < y0 || p.y - k.rad > y1 || p.z + k.rad < z0 || p.z - k.rad > z1) continue;   // broad phase
+            if (!chunkHit(k, test)) continue;                                                                                                  // narrow phase
+            if (k.state === 1) {      // already loose: a kinematic mesh can't be outrun, so carry the chunk along at least as fast as the mesh moves
+                if (sp < 0.01) continue;
+                const lv = k.body.getLinearVelocity(), dx = vx / sp, dy = vy / sp, dz = vz / sp, add = sp * 1.05 - (lv.x * dx + lv.y * dy + lv.z * dz);
+                if (add > 0) { k.body.setLinearVelocity(vA.set(lv.x + dx * add, lv.y + dy * add, lv.z + dz * add)); k.calm = 0; }
+                continue;
+            }
+            hitChunk(k, vx, vy, vz, sn.mass); any = true;
+        }
+        if (any && sn.body) sn.body.setLinearVelocity(vA.set(vx * 0.92, vy * 0.92, vz * 0.92));
+    }
+
+    // ---------- loose chunks: write poses, detect rest, shatter on slams, wake neighbours ----------
+    function stepLoose(dt) {
+        const inv = 1 / dt, load = 1 + loose.size / 100, rl = o.restLinear * load, ra = o.restAngular * load, ws2 = o.wakeSpeed ** 2, cs2 = o.chainSpeed ? o.chainSpeed ** 2 : Infinity;
+        for (const c of loose) {
+            const p = c.node.position, q = c.node.rotationQuaternion;
+            const vx = (p.x - c.px) * inv, vy = (p.y - c.py) * inv, vz = (p.z - c.pz) * inv, sp2 = vx * vx + vy * vy + vz * vz;
+            const dot = Math.abs(q.x * c.qx + q.y * c.qy + q.z * c.qz + q.w * c.qw), ang = 2 * Math.sqrt(2 * Math.max(0, 1 - dot)) * inv;
+            writeChunk(c); dirty = true; c.age++;
+            if (o.shatterDecel && c.kids.length && c.age > 3) {                       // slammed into something: big chunks burst
+                const dx = vx - c.vx, dy = vy - c.vy, dz = vz - c.vz;
+                if (dx * dx + dy * dy + dz * dz > o.shatterDecel ** 2) {
+                    const sp = Math.sqrt(c.vx * c.vx + c.vy * c.vy + c.vz * c.vz), cx = p.x, cy = p.y, cz = p.z;
+                    shatter(c, (kx, ky, kz) => { const ex = kx - cx, ey = ky - cy + 0.01, ez = kz - cz, l = Math.hypot(ex, ey, ez) || 1, f = sp * 0.3; return [ex / l * f, ey / l * f, ez / l * f]; });
+                    continue;
+                }
+            }
+            c.px = p.x; c.py = p.y; c.pz = p.z; c.qx = q.x; c.qy = q.y; c.qz = q.z; c.qw = q.w; c.vx = vx; c.vy = vy; c.vz = vz;
+            if (sp2 < rl * rl && ang < ra) { c.calm += dt; if (c.calm >= o.restTime) settle(c); continue; }
+            c.calm = 0;
+            if (sp2 > ws2) {                                                           // fast chunk: wake what it touches, break intact neighbours if very fast
+                const mass = c.count * o.voxelMass;
+                for (const j of chunks) {
+                    if (j.state !== 0 && j.state !== 2) continue;
+                    const jp = j.node.position, dx = jp.x - p.x, dy = jp.y - p.y, dz = jp.z - p.z, r = (c.rad + j.rad) * 0.75;
+                    if (dx * dx + dy * dy + dz * dz > r * r) continue;
+                    if (j.state === 2) launch(j, vx * 0.5, vy * 0.5, vz * 0.5);
+                    else if (sp2 > cs2) hitChunk(j, vx, vy, vz, mass);
+                }
             }
         }
-        if (found) for (let k = 0; k < found.length; k += 4) fn(found[k], found[k + 1], found[k + 2], found[k + 3]);
-    }
-    function settle(i, at) {
-        body.setLinearVelocity(ZERO, i); body.setAngularVelocity(ZERO, i);
-        body.setMotionType(BABYLON.PhysicsMotionType.STATIC, i);
-        state[i] = 2; const q = i * 16; addSettled(i, mats[q + 12], mats[q + 13], mats[q + 14]);
-        loose[at] = loose[loose.length - 1]; loose.pop();
     }
 
-    // ---------- breaking / waking ----------
-    function activate(i, vx, vy, vz) {
-        body.setMotionType(BABYLON.PhysicsMotionType.DYNAMIC, i);
-        body.setMassProperties({ mass: o.voxelMass }, i);
-        body.setAngularDamping(0.6, i);
-        body.setLinearVelocity(vA.set(vx, vy, vz), i);
-        body.setAngularVelocity(vB.set((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6), i);
-        loose.push(i); calm[i] = 0;
-    }
-    function release(i, vx, vy, vz) {          // intact -> loose
-        if (state[i] !== 0) return;
-        state[i] = 1; released++; grid[cells[i]] = 0;
-        activate(i, vx, vy, vz);
-        nearSettled(X[i], Y[i] + V, Z[i], V * 0.8, j => wake(j, 0, 0, 0));    // resting voxels that were on top fall too
-    }
-    function wake(i, vx, vy, vz) {             // resting -> loose
-        if (state[i] !== 2) return;
-        removeSettled(i); state[i] = 1;
-        activate(i, vx, vy, vz);
-        const q = i * 16;
-        nearSettled(mats[q + 12], mats[q + 13] + V, mats[q + 14], V * 0.8, j => wake(j, 0, 0, 0));
-    }
-    const hit = (i, vx, vy, vz) => (state[i] === 0 ? release(i, vx, vy, vz) : wake(i, vx, vy, vz));
-    function near(x, y, z, r, fn) {            // intact voxels within r, straight from the dense grid
-        const a0 = Math.max(0, Math.floor((x - r) / V) - gx0), a1 = Math.min(nx - 1, Math.floor((x + r) / V) - gx0);
-        const b0 = Math.max(0, Math.floor((y - r) / V) - gy0), b1 = Math.min(ny - 1, Math.floor((y + r) / V) - gy0);
-        const c0 = Math.max(0, Math.floor((z - r) / V) - gz0), c1 = Math.min(nz - 1, Math.floor((z + r) / V) - gz0);
-        for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) for (let c = c0; c <= c1; c++) {
-            const i = grid[(a * ny + b) * nz + c] - 1; if (i < 0) continue;
-            const dx = X[i] - x, dy = Y[i] - y, dz = Z[i] - z;
-            if (dx * dx + dy * dy + dz * dz <= r * r) fn(i, dx, dy, dz);
+    // ---------- structural support ----------
+    // Everything still intact that is connected to an anchored chunk (through intact chunks sharing enough faces) stays up.
+    // The rest lets go after a short random delay, so collapses ripple instead of dropping in one frame.
+    function supportCheck() {
+        const seen = new Uint8Array(chunks.length), stack = [];
+        for (const c of chunks) if (c.level === 0 && c.state === 0 && (c.anchored || c.pinned)) { seen[c.id] = 1; stack.push(c); }
+        while (stack.length) for (const [id, f] of stack.pop().nb) {
+            const n = chunks[id];
+            if (f >= o.supportContact && n.state === 0 && !seen[id]) { seen[id] = 1; stack.push(n); }
         }
+        for (const c of chunks) if (c.level === 0 && c.state === 0 && !seen[c.id] && !pending.has(c)) pending.set(c, 0.05 + Math.random() * 0.35);
     }
-    function both(x, y, z, r, fn) { near(x, y, z, r, fn); nearSettled(x, y, z, r, fn); }
 
-    // ---------- per-frame ----------
+    let dirty = false;
     function update() {
-        if (disposed) return;
-        for (const imp of impactors) {   // swept radius: reach voxels the impactor touches this frame, so it punches through instead of bouncing off statics
-            const p = imp.mesh.getAbsolutePosition(), v = imp.body.getLinearVelocity(), r = imp.r + V + v.length() / 60;
-            let any = false;
-            both(p.x, p.y, p.z, r, i => { hit(i, v.x * 0.5 + (Math.random() - 0.5) * 3, v.y * 0.5 + Math.random() * 2, v.z * 0.5 + (Math.random() - 0.5) * 3); any = true; });
-            if (any) imp.body.setLinearVelocity(v.scale(0.92));
+        if (disposed || (!sensors.size && !loose.size && !pending.size && !supportDirty)) return;   // idle: nothing is near and nothing moves
+        const dt = Math.min(Math.max(scene.getEngine().getDeltaTime() / 1000, 1 / 240), 0.1);
+        for (const sn of sensors) sense(sn, dt);
+        if (supportDirty) { supportDirty = false; supportCheck(); }
+        for (const [c, t] of pending) {
+            if (c.state !== 0) { pending.delete(c); continue; }
+            if (t - dt > 0) pending.set(c, t - dt);
+            else { pending.delete(c); launch(c, (Math.random() - 0.5) * 0.6, 0, (Math.random() - 0.5) * 0.6); }
         }
-        // Rest system, round-robin. Thresholds and check rate scale with the number of loose voxels.
-        const load = 1 + loose.length / 600, rl2 = (o.restLinear * load) ** 2, ra2 = (o.restAngular * load) ** 2, ws2 = o.wakeSpeed ** 2;
-        const checks = Math.max(o.checksPerFrame, Math.ceil(loose.length / 8));
-        for (let n = 0; n < checks && loose.length; n++) {
-            cursor = (cursor + 1) % loose.length;
-            const i = loose[cursor], lv = body.getLinearVelocity(i), s2 = lv.lengthSquared();
-            if (s2 < rl2 && body.getAngularVelocity(i).lengthSquared() < ra2) {
-                if (++calm[i] >= 3) settle(i, cursor);
-            } else {
-                calm[i] = 0;
-                if (s2 > ws2) { const q = i * 16; nearSettled(mats[q + 12], mats[q + 13], mats[q + 14], V * 1.3, j => wake(j, lv.x * 0.5, lv.y * 0.5, lv.z * 0.5)); }
-            }
-        }
+        if (loose.size) stepLoose(dt);
+        if (dirty) { voxMesh.thinInstanceBufferUpdated("matrix"); dirty = false; }
     }
     const observer = scene.onBeforeRenderObservable.add(update);
 
@@ -297,32 +581,62 @@ async function createVoxelDestructible(scene, source, options) {
     return {
         get mesh() { return voxMesh; },
         bounds,
-        // explosion: voxels within `radius` of `center` fly outwards
-        blast(center, radius, force = 9, lift = 4) {
-            both(center.x, center.y, center.z, radius, (i, dx, dy, dz) => {
-                const l = Math.hypot(dx, dy, dz) || 1, f = force * (0.75 + Math.random() * 0.5);
-                hit(i, dx / l * f, dy / l * f + lift, dz / l * f);
-            });
+        // explosion: chunks within `radius` of `center` burst into fragments that fly outwards
+        blast(center, radius, force = 14, lift = 4) {
+            const r2 = radius * radius, test = (x, y, z) => (x - center.x) ** 2 + (y - center.y) ** 2 + (z - center.z) ** 2 <= r2;
+            for (const c of chunks) {
+                if (c.state !== 0 && c.state !== 2) continue;
+                const p = c.node.position, dx = p.x - center.x, dy = p.y - center.y, dz = p.z - center.z, r = radius + c.rad;
+                if (dx * dx + dy * dy + dz * dz > r * r || !chunkHit(c, test)) continue;
+                const vel = (x, y, z) => {
+                    const ex = x - center.x, ey = y - center.y, ez = z - center.z, l = Math.hypot(ex, ey, ez) || 1;
+                    const f = force * (0.75 + Math.random() * 0.5) * Math.max(0.3, 1 - l / (radius * 2));
+                    return [ex / l * f, ey / l * f + lift, ez / l * f];
+                };
+                if (c.kids.length) shatter(c, vel); else { const v = vel(p.x, p.y, p.z); launch(c, v[0], v[1], v[2]); }
+            }
         },
-        // one-off hit: voxels within `radius` get `velocity` (a Vector3), e.g. from your own projectile code
-        impact(center, radius, velocity) {
-            both(center.x, center.y, center.z, radius, i => hit(i, velocity.x * 0.5 + (Math.random() - 0.5) * 3, velocity.y * 0.5 + Math.random() * 2, velocity.z * 0.5 + (Math.random() - 0.5) * 3));
+        // one-off hit: chunks within `radius` of `center` are hit by something moving at `velocity` (a Vector3) with the given mass
+        impact(center, radius, velocity, mass = 5) {
+            const r2 = radius * radius, test = (x, y, z) => (x - center.x) ** 2 + (y - center.y) ** 2 + (z - center.z) ** 2 <= r2;
+            for (const c of chunks) {
+                if (c.state !== 0 && c.state !== 2) continue;
+                const p = c.node.position, dx = p.x - center.x, dy = p.y - center.y, dz = p.z - center.z, r = radius + c.rad;
+                if (dx * dx + dy * dy + dz * dz > r * r || !chunkHit(c, test)) continue;
+                hitChunk(c, velocity.x, velocity.y, velocity.z, mass);
+            }
         },
-        // keep breaking things for as long as this mesh/body moves through it; returns a function that removes it
-        addImpactor(mesh, physicsBody, radius) {
-            const imp = { mesh, body: physicsBody, r: radius }; impactors.add(imp);
-            return () => impactors.delete(imp);
+        // Proximity sensor for ANY foreign mesh: chunks near its (inflated, velocity-swept) bounding volume are released.
+        //   opts.body   physics body to read velocity from (otherwise velocity is estimated from the mesh's motion)
+        //   opts.radius treat the mesh as a sphere of this radius (tighter than its bounding box)
+        //   opts.mass   how heavy the mesh is, for momentum transfer (default: the body's mass; with no body the mesh is
+        //               treated as kinematic / unstoppable: it hands chunks its full speed and keeps carrying loose chunks it overlaps)
+        // Works for kinematic / animated meshes with no physics body at all. Returns a function that removes the sensor.
+        watch(mesh, opts) {
+            let mass = opts && opts.mass;
+            if (!mass && opts && opts.body) { try { mass = opts.body.getMassProperties().mass; } catch (e) { /* older versions */ } }
+            const hasBody = !!(opts && opts.body);
+            const sn = { mesh, body: opts && opts.body, radius: opts && opts.radius, mass: mass || (hasBody ? 5 : Infinity), pc: null }; sensors.add(sn);
+            return () => sensors.delete(sn);
         },
+        addImpactor(mesh, physicsBody, radius) { return this.watch(mesh, { body: physicsBody, radius }); },
         reset() { build(); },
-        stats() { return { total: N, intact: N - released, moving: loose.length, resting: released - loose.length }; },
+        stats() {
+            const s = { total: N, intact: 0, moving: 0, resting: 0, bodies: 0 };
+            for (const c of chunks) {
+                if (c.body) s.bodies++;
+                if (c.state === 0) s.intact += c.count; else if (c.state === 1) s.moving += c.count; else if (c.state === 2) s.resting += c.count;
+            }
+            return s;
+        },
         dispose() {
-            disposed = true; scene.onBeforeRenderObservable.remove(observer); impactors.clear();
-            if (voxMesh) { if (voxMesh.physicsBody) voxMesh.physicsBody.dispose(); voxMesh.dispose(); }
+            disposed = true; scene.onBeforeRenderObservable.remove(observer); sensors.clear(); loose.clear();
+            for (const c of chunks) freeChunk(c);
+            if (voxMesh) voxMesh.dispose();
             vmat.dispose();
         },
     };
 }
-
 
 
     function genClouds(scene, shadowGenerator) {
