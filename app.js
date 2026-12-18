@@ -13,7 +13,7 @@ var scene = null;
 var sceneToRender = null;
 let loader = null;
 let loadtype;
-var strr;
+var strr = BABYLON.Vector3.Zero();
 let stoppedx;
 let file;
 let ximg;
@@ -252,7 +252,7 @@ var createScene = async function () {
     elight.diffuse = new BABYLON.Color3(1, 0.9, 0.8);
     elight.specular = new BABYLON.Color3(0.79, 0.79, 1);
     elight.position = new BABYLON.Vector3(-25, 50, -25);
-    elight.autoCalcShadowZBounds = false;
+    elight.autoCalcShadowZBounds = true;
     elight.shadowOrthoScale = 0.1;
     elight.shadowMaxZ = 50;
     elight.shadowMinZ = 1;
