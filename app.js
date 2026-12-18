@@ -799,7 +799,7 @@ var createScene = async function () {
         }
         else if (putted == "Classic") {
             //I forgot what classic is again...
-            let impval = BABYLON.Vector3.Distance(BABYLON.Vector3.Clamp(gM('ball').position.subtract(gM('inpointer').getAbsolutePosition()).multiply(new BABYLON.Vector3(1, 0, 1)), 0.01, 9), BABYLON.Vector3.Zero());
+            let impval = (BABYLON.Vector3.Clamp(gM('ball').position.subtract(gM('inpointer').getAbsolutePosition()).multiply(new BABYLON.Vector3(1, 0, 1)), 0.01, 9)).length();
             updateImpulse(impval.toFixed(2), val);
         }
         else if (putted == "Fill") {
@@ -1487,9 +1487,9 @@ var createScene = async function () {
 
             let bv = ball.physicsBody.getLinearVelocity();
             let avl = ball.physicsBody.getAngularVelocity();
-            let t_v = BABYLON.Vector3.Distance(bv, BABYLON.Vector3.Zero());
+            let t_v = bv.length();
             const newVEL = 'v = ' + (t_v).toFixed(2) + 'm/s';
-            const newANG = 'w = ' + (BABYLON.Vector3.Distance(avl, BABYLON.Vector3.Zero())).toFixed(2) + 'm/s';
+            const newANG = 'w = ' + (avl.length()).toFixed(2) + 'm/s';
 
             if (++frameCounter % 4 === 0) {
             binfo.innerHTML = newVEL;
@@ -1713,10 +1713,6 @@ var createScene = async function () {
             if (putted == "Shadow") {
                 shadower.position.y = ball.position.y;
             }
-            //castRay();
-
-            //check if the putt was chamged on the menu or the pause
-
         });
 
 
@@ -1803,7 +1799,7 @@ var createScene = async function () {
             actt = false;
             var thx = scene.pick(scene.pointerX, scene.pointerY);
             var thxc = thx.hit;
-            let xtrrx = BABYLON.Vector3.Distance(strr, BABYLON.Vector3.Zero())
+            let xtrrx = strr.length();
 
             scene.activeCamera.attachControl(canvas, true);
 
