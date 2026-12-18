@@ -165,7 +165,7 @@ var createScene = async function () {
     //timesstep
     // };
 
-    let helper = scene.createDefaultEnvironment({ enableGroundShadow: true, createGround: false, skyboxSize: 300 });
+    let helper = scene.createDefaultEnvironment({ enableGroundShadow: false, createGround: false, skyboxSize: 300 });
     helper.setMainColor(new BABYLON.Color3(0.1, 0.61, 0.9));
 
 
@@ -251,7 +251,7 @@ var createScene = async function () {
     var elight = new BABYLON.DirectionalLight("Light1", new BABYLON.Vector3(1, -2, 1), scene);
     elight.diffuse = new BABYLON.Color3(1, 0.9, 0.8);
     elight.specular = new BABYLON.Color3(0.79, 0.79, 1);
-    elight.position = new BABYLON.Vector3(6,12,6)
+    elight.position = new BABYLON.Vector3(-25, 50, -25);
     elight.autoCalcShadowZBounds = true;
     elight.shadowMaxZ = 50;
     elight.shadowMinZ = 1;
@@ -335,6 +335,7 @@ var createScene = async function () {
     //shadowGenerator.lambda = 0.9;
     shadowGenerator.bias = 0.005;
     shadowGenerator.normalBias = 0.02;
+    shadowGenerator.forceBackFacesOnly = true;
     /*
     shadowGenerator.useCloseExponentialShadowMap = true;
     shadowGenerator.transparencyShadow = true;
@@ -1009,300 +1010,299 @@ var createScene = async function () {
             startloc = (gM("start").getAbsolutePosition());
 
             for (let ms = 0; ms < task.loadedMeshes.length; ms++) {
-                    //WILL DEFINATELY ATTEND TO THIS LATER!
-                    let m = task.loadedMeshes[ms];
-                    let mname = m.name.toLowerCase();
-                    importedmeshes.push(m.uniqueId)
+                //WILL DEFINATELY ATTEND TO THIS LATER!
+                let m = task.loadedMeshes[ms];
+                let mname = m.name.toLowerCase();
+                importedmeshes.push(m.uniqueId)
 
-                    //ALL EXPLOSIVES WILL BE VISIBLE, and They give out a radial explosion
-                    //The variable are as follows: radius(0-9), strength(0-9) and Countdown(0-9 seconds) eg explosive34 ... the origin equals the position of the explosive itself
-                    //This will also include some normal variables... not realy important
-                    if (mname.indexOf("explosive") > -1) {
-                        {
-                            //EXPLOSIVES with countdown
-                            let iom = mname.indexOf("explosive");
-                            let explosivex = m;
-                            let origin = explosivex.getAbsolutePosition();
-                            let radius = 2;
-                            let strength = 0.7;
-                            let cdx = 0;
-                            if (mname.length > iom + 9) radius = Number(mname.slice(iom + 9, iom + 10));
-                            if (mname.length > iom + 10) strength = Number(mname.slice(iom + 10, iom + 11)) * 0.1;
-                            if (mname.length > iom + 11) cdx = Number(mname.slice(iom + 11, iom + 12)) * 1000;
+                //ALL EXPLOSIVES WILL BE VISIBLE, and They give out a radial explosion
+                //The variable are as follows: radius(0-9), strength(0-9) and Countdown(0-9 seconds) eg explosive34 ... the origin equals the position of the explosive itself
+                //This will also include some normal variables... not realy important
+                if (mname.indexOf("explosive") > -1) {
+                    {
+                        //EXPLOSIVES with countdown
+                        let iom = mname.indexOf("explosive");
+                        let explosivex = m;
+                        let origin = explosivex.getAbsolutePosition();
+                        let radius = 2;
+                        let strength = 0.7;
+                        let cdx = 0;
+                        if (mname.length > iom + 9) radius = Number(mname.slice(iom + 9, iom + 10));
+                        if (mname.length > iom + 10) strength = Number(mname.slice(iom + 10, iom + 11)) * 0.1;
+                        if (mname.length > iom + 11) cdx = Number(mname.slice(iom + 11, iom + 12)) * 1000;
 
 
-                            const expag = new BABYLON.PhysicsAggregate(explosivex, BABYLON.PhysicsShapeType.MESH, { mass: 1, restitution: 0, friction: 0 }, scene);
-                            expag.setCollisionCallbackEnabled(true);
-                            (explosivex.physicsBody.getCollisionObservable).add(function (collision) {
-                                //if it collided against ball, it will explode
-                                if (collision.collidedAgainst.transformNode.name == 'ball') { explode(origin, strength, radius, cdx, explosivex); explosivex.dispose() }
-                            });
-                            m.renderOutline = true;
-                            m.outlineWidth = 0.06;
-                            m.outlineColor = new BABYLON.Color3(1, 1, 1);
-                            shadowGenerator.addShadowCaster(m);
-                            m.receiveShadows = true;
-                        }
-                    }
-                    else if (mname.indexOf("glass") > -1) {
-                        //The imported GLASS will be replaced by SPS or PCS with its corresponding shape - this one might be hard
-                        //WILL BE IMPLEMENTED LATER... IMPLEMENTED NOW, NOT TESTED YET
-                        let iom = mname.indexOf("glass");
-
-                        let thr = 3;
-                        let massx = 1;
-
-                        if (mname.length > iom + 5) thr = Number(mname.slice(iom + 5, iom + 6));
-                        if (mname.length > iom + 6) massx = Number(mname.slice(iom + 6, iom + 7));
-
-                        await createShards(m, { mass: massx, threshhold: thr });
-                        shadowGenerator.addShadowCaster(m);
-                        m.receiveShadows = true;
-                        m.renderOutline = true;
-                        m.outlineWidth = 0.05;
-                        m.outlineColor = new BABYLON.Color3(1, 1, 1);
-
-                    }
-                    else if (mname.indexOf('breakable') > -1) {
-                        //create voxels for the breakable, experimental
-                        const vox = await createVoxelDestructible(scene, [m], {
-                            voxelSize: 0.25, fitTo: 6, shadowGenerator: shadowGenerator, fillDepth: 3
+                        const expag = new BABYLON.PhysicsAggregate(explosivex, BABYLON.PhysicsShapeType.MESH, { mass: 1, restitution: 0, friction: 0 }, scene);
+                        expag.setCollisionCallbackEnabled(true);
+                        (explosivex.physicsBody.getCollisionObservable).add(function (collision) {
+                            //if it collided against ball, it will explode
+                            if (collision.collidedAgainst.transformNode.name == 'ball') { explode(origin, strength, radius, cdx, explosivex); explosivex.dispose() }
                         });
-                        vox.addImpactor(ball);
-                        vox.renderOutline = true;
-                        vox.outlineWidth = 0.06;
-                        vox.outlineColor = new BABYLON.Color3(1, 1, 1);
-                        shadowGenerator.addShadowCaster(vox);
-                        vox.receiveShadows = true;
-
-                    }
-
-                    else if (mname.indexOf("bouncer") > -1) {
-                        {
-                            let iom = mname.indexOf("bouncer");
-                            let bouncerx = m;
-                            let restitution = 3;
-                            if (mname.length > iom + 7) restitution = Number(mname.slice(iom + 7, iom + 8)) * 0.1;
-                            new BABYLON.PhysicsAggregate(bouncerx, BABYLON.PhysicsShapeType.CONVEX_HULL, { mass: 1, restitution: restitution, friction: 0 }, scene);
-                            m.renderOutline = true;
-                            m.outlineWidth = 0.04;
-                            m.outlineColor = new BABYLON.Color3(1, 1, 1);
-                            shadowGenerator.addShadowCaster(m);
-                            m.receiveShadows = true;
-
-                        }
-                    }
-
-                    else if (mname.indexOf("custom") > -1) {
-                        {
-                            let iom = mname.indexOf("custom");
-                            //Will be executed in the order of MASS, RESTITUTION, FRICTION --- MASS is required
-                            let mass = Number(mname.slice(iom + 6, iom + 7)) * 0.1;
-                            let restitution = 0;
-                            let friction = 0.5;
-                            if (mname.length == 6) mass = 1;
-                            if (mname.length > iom + 7) restitution = Number(mname.slice(iom + 7, iom + 8)) * 0.1;
-                            if (mname.length > iom + 8) friction = Number(mname.slice(iom + 8, iom + 9)) * 0.1;
-                            new BABYLON.PhysicsAggregate(m, BABYLON.PhysicsShapeType.CONVEX_HULL, { mass: mass, restitution: restitution, friction: friction }, scene);
-                            shadowGenerator.addShadowCaster(m);
-                            m.receiveShadows = true;
-
-                            m.renderOutline = true;
-                            m.outlineWidth = 0.06;
-                            m.outlineColor = new BABYLON.Color3(1, 1, 1);
-
-                        }
-                    }
-                    else if (mname.indexOf("start") > -1) {
-                        {
-                            ball.physicsBody.disablePreStep = false;
-                            state.set('checkpoint', rvec(startloc));
-                            ball.position = startloc;
-
-                            m.dispose();
-
-                            if (putted == 'Classic') labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
-
-                        }
-                    }
-                    else if (mname.indexOf("end") > -1) {
-                        {
-                            //Sets a new finish point
-                            finishPoint = m;
-                            m.material.alpha = 0;
-                            m.isVisible = false;
-                            console.log('end added: ' + m.uniqueId)
-                            m.visibility = 0
-                        }
-                    }
-                    else if (mname == "water") {
-                        let water = m;
-                    }
-                    else if (mname.indexOf("course") > -1) {
-                        {
-                            let iom = mname.indexOf("course");
-                            let coursex = m;
-
-                            let restitution = 0;
-                            let friction = 400;
-                            coursex.isPickable = false;
-                            if (mname.length > iom + 7) restitution = Number(mname.slice(iom + 7, iom + 8)) * 0.1;
-                            if (mname.length > iom + 8) friction = Number(mname.slice(iom + 8, iom + 9)) * 0.1;
-                            let basephy = { restitution: restitution, friction: friction };
-
-                            if (m.getChildMeshes().length == 0) {
-                                //HE HAS NO CHILD... CHILDLESS.... Cant make a good joke out of this
-
-                                //const baseShape = new BABYLON.PhysicsBody(coursex, BABYLON.PhysicsMotionType.DYNAMIC, false, scene);
-                                //baseShape.setMassProperties({ mass: 0 });
-                                //baseShape.material = basephy;
-
-                                const aggrecou = new BABYLON.PhysicsAggregate(coursex, BABYLON.PhysicsShapeType.MESH, basephy, scene);
-                                BABYLON.Tags.AddTagsTo(coursex, 'courseCHILD');
-
-                                if (coursex.material.name == '__GLTFLoader._default' || scene.getMaterialByName("__GLTFLoader._default")) {
-                                    let newdefault = new BABYLON.StandardMaterial("newdefault", scene);
-
-                                    newdefault.specularColor = new BABYLON.Color3(.3, .3, .3);
-                                    newdefault.specularPower = 1;
-                                    newdefault.ambientColor = new BABYLON.Color3(.1, .1, .1);
-                                    newdefault.diffuseColor = new BABYLON.Color3(.9, .9, .9);
-                                    //coursex.material = newdefault;
-
-                                    shadowGenerator.forceBackFacesOnly = true;
-
-                                    coursex.receiveShadows = true;
-                                }
-                                else {/*load normal material*/ }
-                                const clonedc = m.clone('shadowcourse', null, false, false);
-                                clonedc.position.y = m.getAbsolutePosition().y + 0.5;
-                                clonedc.visibility = 0;
-                                shadowGenerator.addShadowCaster(clonedc);
-
-                                m.renderOutline = true;
-                                m.outlineWidth = 0.06;
-                                m.outlineColor = new BABYLON.Color3(1, 1, 1);
-
-
-                            }
-                            else {
-                                //if it does have child meshes inside it
-                                const parentNode = coursex;
-
-                                const parentBody = new BABYLON.PhysicsBody(
-                                    parentNode,
-                                    BABYLON.PhysicsMotionType.DYNAMIC,
-                                    false,
-                                    scene
-                                );
-
-                                const containerShape = new BABYLON.PhysicsShapeContainer(scene);
-
-                                parentNode.getChildMeshes().forEach((childMesh) => {
-                                    if (childMesh.getTotalVertices() > 0) {
-                                        const childShape = new BABYLON.PhysicsShapeConvexHull(childMesh, scene);
-                                        containerShape.addChildFromParent(parentNode, childShape, childMesh);
-                                        shadowGenerator.addShadowCaster(childMesh);
-                                        childMesh.receiveShadows = true;
-                                        BABYLON.Tags.AddTagsTo(childMesh, 'courseCHILD');
-                                        childMesh.renderOutline = true;
-                                        childMesh.outlineWidth = 0.06;
-                                        childMesh.outlineColor = new BABYLON.Color3(1, 1, 1);
-
-                                    }
-                                });
-
-                                //Assigning the compound shape and mass to the parent body
-                                parentBody.shape = containerShape;
-                                parentBody.shape.material = basephy;
-                                parentBody.setMassProperties({ mass: 0 });
-                            }
-
-
-
-                            ball.physicsBody.disablePreStep = true;
-                            ball.physicsBody.setLinearVelocity(new BABYLON.Vector3(0, 0, 0));
-
-                            //CHECK IF BALL COLLIDES WITH PHYSICAL MATERIAL TO PLAY SOUND
-                            ball.physicsBody.setCollisionCallbackEnabled(true);
-                            ball.physicsBody.getCollisionObservable().add(function (collision) {
-                                //if it collided against the course itself
-                                const colvalue =
-                                    typeof collision.impulse === "number"
-                                        ? collision.impulse
-                                        : collision.impulse?.length() ?? 0;
-
-                                if ((collision.collidedAgainst.transformNode.name.toLowerCase()).indexOf('course') > -1) {
-
-                                    if (colvalue > 2) {
-                                        //when ball hits a surface hard
-                                        ball.outlineWidth = 0.09;
-                                        impactx.volume = Math.min(colvalue / 15, 1.0);
-                                        impactx.play();
-
-                                        //basically a short flash on hard impact
-                                        setTimeout(() => { ball.outlineWidth = 0.05 }, 80)
-                                        //identifier... function for alerting the user of the ball hit... some sort of assurance when sound is disabled. Already implemented hehe
-                                    }
-                                }
-
-                            });
-
-                        }
-                    }
-                    else if (mname.indexOf("kicks") > -1) {
-                        state.set('kicks', mname.slice(5));
-                        ge('infoblock').innerHTML = '';
-
-                        //ADDS ALL THE KICKS INDICATORS
-                        const knum = parseInt(mname.slice(5));
-                        for (let opx = 0; opx < knum; opx++) {
-                            let dud = document.createElement('button');
-                            dud.className = 'buttons duds';
-                            ge('infoblock').appendChild(dud);
-                        }
-                        checkkicks();
-                        m.dispose()
-                    }
-                    else if (mname == "deco") {
-                        //DECO
-                        //WILL BE USED LATER
+                        m.renderOutline = true;
+                        m.outlineWidth = 0.06;
+                        m.outlineColor = new BABYLON.Color3(1, 1, 1);
                         shadowGenerator.addShadowCaster(m);
                         m.receiveShadows = true;
+                    }
+                }
+                else if (mname.indexOf("glass") > -1) {
+                    //The imported GLASS will be replaced by SPS or PCS with its corresponding shape - this one might be hard
+                    //WILL BE IMPLEMENTED LATER... IMPLEMENTED NOW, NOT TESTED YET
+                    let iom = mname.indexOf("glass");
 
+                    let thr = 3;
+                    let massx = 1;
+
+                    if (mname.length > iom + 5) thr = Number(mname.slice(iom + 5, iom + 6));
+                    if (mname.length > iom + 6) massx = Number(mname.slice(iom + 6, iom + 7));
+
+                    await createShards(m, { mass: massx, threshhold: thr });
+                    shadowGenerator.addShadowCaster(m);
+                    m.receiveShadows = true;
+                    m.renderOutline = true;
+                    m.outlineWidth = 0.05;
+                    m.outlineColor = new BABYLON.Color3(1, 1, 1);
+
+                }
+                else if (mname.indexOf('breakable') > -1) {
+                    //create voxels for the breakable, experimental
+                    const vox = await createVoxelDestructible(scene, [m], {
+                        voxelSize: 0.25, fitTo: 6, shadowGenerator: shadowGenerator, fillDepth: 3
+                    });
+                    vox.addImpactor(ball);
+                    vox.renderOutline = true;
+                    vox.outlineWidth = 0.06;
+                    vox.outlineColor = new BABYLON.Color3(1, 1, 1);
+                    shadowGenerator.addShadowCaster(vox);
+                    vox.receiveShadows = true;
+
+                }
+
+                else if (mname.indexOf("bouncer") > -1) {
+                    {
+                        let iom = mname.indexOf("bouncer");
+                        let bouncerx = m;
+                        let restitution = 3;
+                        if (mname.length > iom + 7) restitution = Number(mname.slice(iom + 7, iom + 8)) * 0.1;
+                        new BABYLON.PhysicsAggregate(bouncerx, BABYLON.PhysicsShapeType.CONVEX_HULL, { mass: 1, restitution: restitution, friction: 0 }, scene);
                         m.renderOutline = true;
                         m.outlineWidth = 0.04;
                         m.outlineColor = new BABYLON.Color3(1, 1, 1);
-
+                        shadowGenerator.addShadowCaster(m);
+                        m.receiveShadows = true;
 
                     }
-                    else if (mname == "background") {
-                        {
-                            let mybackground = String(mname.slice(10));
-                            if (mybackground.startsWith('#') == false) { mybackground = "#" + mybackground }
-                            scene.clearColor = BABYLON.Color3.FromHexString(mybackground);
-                            m.dispose();
+                }
+
+                else if (mname.indexOf("custom") > -1) {
+                    {
+                        let iom = mname.indexOf("custom");
+                        //Will be executed in the order of MASS, RESTITUTION, FRICTION --- MASS is required
+                        let mass = Number(mname.slice(iom + 6, iom + 7)) * 0.1;
+                        let restitution = 0;
+                        let friction = 0.5;
+                        if (mname.length == 6) mass = 1;
+                        if (mname.length > iom + 7) restitution = Number(mname.slice(iom + 7, iom + 8)) * 0.1;
+                        if (mname.length > iom + 8) friction = Number(mname.slice(iom + 8, iom + 9)) * 0.1;
+                        new BABYLON.PhysicsAggregate(m, BABYLON.PhysicsShapeType.CONVEX_HULL, { mass: mass, restitution: restitution, friction: friction }, scene);
+                        shadowGenerator.addShadowCaster(m);
+                        m.receiveShadows = true;
+
+                        m.renderOutline = true;
+                        m.outlineWidth = 0.06;
+                        m.outlineColor = new BABYLON.Color3(1, 1, 1);
+
+                    }
+                }
+                else if (mname.indexOf("start") > -1) {
+                    {
+                        ball.physicsBody.disablePreStep = false;
+                        state.set('checkpoint', rvec(startloc));
+                        ball.position = startloc;
+
+                        m.dispose();
+
+                        if (putted == 'Classic') labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
+
+                    }
+                }
+                else if (mname.indexOf("end") > -1) {
+                    {
+                        //Sets a new finish point
+                        finishPoint = m;
+                        m.material.alpha = 0;
+                        m.isVisible = false;
+                        console.log('end added: ' + m.uniqueId)
+                        m.visibility = 0
+                    }
+                }
+                else if (mname == "water") {
+                    let water = m;
+                }
+                else if (mname.indexOf("course") > -1) {
+                    {
+                        let iom = mname.indexOf("course");
+                        let coursex = m;
+
+                        let restitution = 0;
+                        let friction = 400;
+                        coursex.isPickable = false;
+                        if (mname.length > iom + 7) restitution = Number(mname.slice(iom + 7, iom + 8)) * 0.1;
+                        if (mname.length > iom + 8) friction = Number(mname.slice(iom + 8, iom + 9)) * 0.1;
+                        let basephy = { restitution: restitution, friction: friction };
+
+                        if (m.getChildMeshes().length == 0) {
+                            //HE HAS NO CHILD... CHILDLESS.... Cant make a good joke out of this
+
+                            //const baseShape = new BABYLON.PhysicsBody(coursex, BABYLON.PhysicsMotionType.DYNAMIC, false, scene);
+                            //baseShape.setMassProperties({ mass: 0 });
+                            //baseShape.material = basephy;
+
+                            const aggrecou = new BABYLON.PhysicsAggregate(coursex, BABYLON.PhysicsShapeType.MESH, basephy, scene);
+                            BABYLON.Tags.AddTagsTo(coursex, 'courseCHILD');
+
+                            if (coursex.material.name == '__GLTFLoader._default' || scene.getMaterialByName("__GLTFLoader._default")) {
+                                let newdefault = new BABYLON.StandardMaterial("newdefault", scene);
+
+                                newdefault.specularColor = new BABYLON.Color3(.3, .3, .3);
+                                newdefault.specularPower = 1;
+                                newdefault.ambientColor = new BABYLON.Color3(.1, .1, .1);
+                                newdefault.diffuseColor = new BABYLON.Color3(.9, .9, .9);
+                                //coursex.material = newdefault;
+                            }
+                            else {/*load normal material*/ }
+                            /*const clonedc = m.clone('shadowcourse', null, false, false);
+                            clonedc.position.y = m.getAbsolutePosition().y + 0.5;
+                            clonedc.visibility = 0;
+                            shadowGenerator.addShadowCaster(clonedc);*/
+
+                            coursex.receiveShadows = true;
+                            shadowGenerator.addShadowCaster(coursex);
+
+                            m.renderOutline = true;
+                            m.outlineWidth = 0.06;
+                            m.outlineColor = new BABYLON.Color3(1, 1, 1);
+
+
                         }
+                        else {
+                            //if it does have child meshes inside it
+                            const parentNode = coursex;
+
+                            const parentBody = new BABYLON.PhysicsBody(
+                                parentNode,
+                                BABYLON.PhysicsMotionType.DYNAMIC,
+                                false,
+                                scene
+                            );
+
+                            const containerShape = new BABYLON.PhysicsShapeContainer(scene);
+
+                            parentNode.getChildMeshes().forEach((childMesh) => {
+                                if (childMesh.getTotalVertices() > 0) {
+                                    const childShape = new BABYLON.PhysicsShapeConvexHull(childMesh, scene);
+                                    containerShape.addChildFromParent(parentNode, childShape, childMesh);
+                                    shadowGenerator.addShadowCaster(childMesh);
+                                    childMesh.receiveShadows = true;
+                                    BABYLON.Tags.AddTagsTo(childMesh, 'courseCHILD');
+                                    childMesh.renderOutline = true;
+                                    childMesh.outlineWidth = 0.06;
+                                    childMesh.outlineColor = new BABYLON.Color3(1, 1, 1);
+
+                                }
+                            });
+
+                            //Assigning the compound shape and mass to the parent body
+                            parentBody.shape = containerShape;
+                            parentBody.shape.material = basephy;
+                            parentBody.setMassProperties({ mass: 0 });
+                        }
+
+
+
+                        ball.physicsBody.disablePreStep = true;
+                        ball.physicsBody.setLinearVelocity(new BABYLON.Vector3(0, 0, 0));
+
+                        //CHECK IF BALL COLLIDES WITH PHYSICAL MATERIAL TO PLAY SOUND
+                        ball.physicsBody.setCollisionCallbackEnabled(true);
+                        ball.physicsBody.getCollisionObservable().add(function (collision) {
+                            //if it collided against the course itself
+                            const colvalue =
+                                typeof collision.impulse === "number"
+                                    ? collision.impulse
+                                    : collision.impulse?.length() ?? 0;
+
+                            if ((collision.collidedAgainst.transformNode.name.toLowerCase()).indexOf('course') > -1) {
+
+                                if (colvalue > 2) {
+                                    //when ball hits a surface hard
+                                    ball.outlineWidth = 0.09;
+                                    impactx.volume = Math.min(colvalue / 15, 1.0);
+                                    impactx.play();
+
+                                    //basically a short flash on hard impact
+                                    setTimeout(() => { ball.outlineWidth = 0.05 }, 80)
+                                    //identifier... function for alerting the user of the ball hit... some sort of assurance when sound is disabled. Already implemented hehe
+                                }
+                            }
+
+                        });
+
                     }
+                }
+                else if (mname.indexOf("kicks") > -1) {
+                    state.set('kicks', mname.slice(5));
+                    ge('infoblock').innerHTML = '';
 
-                    if (m.isVisible == true) { }
-                    let game_mat = scene.getMaterialByName("__GLTFLoader._default");
-                    if (game_mat) {
-                        game_mat.emissiveColor = new BABYLON.Color3(.9, 0.45, 0.45);
-                        game_mat.metallic = 0.02;
-                        game_mat.roughness = 0.9;
-                        game_mat.alpha = 1;
-
+                    //ADDS ALL THE KICKS INDICATORS
+                    const knum = parseInt(mname.slice(5));
+                    for (let opx = 0; opx < knum; opx++) {
+                        let dud = document.createElement('button');
+                        dud.className = 'buttons duds';
+                        ge('infoblock').appendChild(dud);
                     }
+                    checkkicks();
+                    m.dispose()
+                }
+                else if (mname == "deco") {
+                    //DECO
+                    //WILL BE USED LATER
+                    shadowGenerator.addShadowCaster(m);
+                    m.receiveShadows = true;
 
-                    m.position = m.position;
+                    m.renderOutline = true;
+                    m.outlineWidth = 0.04;
+                    m.outlineColor = new BABYLON.Color3(1, 1, 1);
 
-                    if (ms == (task.loadedMeshes.length - 1) && failsafe == 1) {
-                        //this is the last mesh or node in the loaded task..
-                        scene.physicsEnabled = true;
-                        failsafe = 0;
+
+                }
+                else if (mname == "background") {
+                    {
+                        let mybackground = String(mname.slice(10));
+                        if (mybackground.startsWith('#') == false) { mybackground = "#" + mybackground }
+                        scene.clearColor = BABYLON.Color3.FromHexString(mybackground);
+                        m.dispose();
                     }
-                    if (ms == (task.loadedMeshes.length - 1)) finishedsetup()
+                }
+
+                if (m.isVisible == true) { }
+                let game_mat = scene.getMaterialByName("__GLTFLoader._default");
+                if (game_mat) {
+                    game_mat.emissiveColor = new BABYLON.Color3(.9, 0.45, 0.45);
+                    game_mat.metallic = 0.02;
+                    game_mat.roughness = 0.9;
+                    game_mat.alpha = 1;
+
+                }
+
+                m.position = m.position;
+
+                if (ms == (task.loadedMeshes.length - 1) && failsafe == 1) {
+                    //this is the last mesh or node in the loaded task..
+                    scene.physicsEnabled = true;
+                    failsafe = 0;
+                }
+                if (ms == (task.loadedMeshes.length - 1)) finishedsetup()
             }
         }
 
@@ -1479,7 +1479,7 @@ var createScene = async function () {
         /****** SPECIAL SECTION ******/
         scene.onBeforeRenderObservable.add(async () => {
             //pipeline.depthOfField.focusDistance = camera.radius * 1000;//might not work
-            if(failsafe == 1) return
+            if (failsafe == 1) return
             else if (failsafe == 0 && scene.physicsEnabled == false) scene.physicsEnabled = true;
 
             let bv = ball.physicsBody.getLinearVelocity();
@@ -1489,8 +1489,8 @@ var createScene = async function () {
             const newANG = 'w = ' + (avl.length()).toFixed(2) + 'm/s';
 
             if (++frameCounter % 4 === 0) {
-            binfo.innerHTML = newVEL;
-            angvel.innerHTML = newANG;
+                binfo.innerHTML = newVEL;
+                angvel.innerHTML = newANG;
             }
 
             let getkicks = parseInt(state.get('kicks'));
@@ -1499,13 +1499,13 @@ var createScene = async function () {
                 //USER LOST
                 //ge("loseimage").style.display = "block";
 
-                setTimeout(()=>{
-                let chp = state.get('checkpoint');
-                const exp = genExplosion(new BABYLON.Vector3(chp.x, chp.y, chp.z));
-                exp.scaling.multiplyInPlace(new BABYLON.Vector3(3,3,3)); //BIGGER EXPLOSION
+                setTimeout(() => {
+                    let chp = state.get('checkpoint');
+                    const exp = genExplosion(new BABYLON.Vector3(chp.x, chp.y, chp.z));
+                    exp.scaling.multiplyInPlace(new BABYLON.Vector3(3, 3, 3)); //BIGGER EXPLOSION
                 }, 500)
 
-                setTimeout(()=>{
+                setTimeout(() => {
 
                     ge('losewinin').innerHTML = "YOU LOSE";
                     ge('losewinin').style.color = "var(--pink)";
@@ -1848,7 +1848,7 @@ var createScene = async function () {
 
 
         scene.onPointerMove = function () {
-            if(actt == false) return;
+            if (actt == false) return;
             const thepick = scene.pick(scene.pointerX, scene.pointerY);
             if (thepick.hit && BABYLON.Vector3.Distance(thepick.pickedPoint, pulling_disk.position) < 30) {
                 scene.activeCamera.detachControl(canvas);
@@ -2089,7 +2089,7 @@ var createScene = async function () {
             }
         }
         else {
-            if(loader)loader.click();
+            if (loader) loader.click();
         }
 
 
