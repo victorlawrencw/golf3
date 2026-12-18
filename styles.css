@@ -1127,6 +1127,9 @@ flex-wrap: nowrap;
         width:200px;
         height:200px;
     }
+        #Binfo, #angvel{
+        width:200px
+    }
 }
 #signclick{
     width: 150px;
