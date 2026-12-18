@@ -1853,9 +1853,9 @@ var createScene = async function () {
         scene.onPointerMove = function () {
             if(actt == false) return;
             const thepick = scene.pick(scene.pointerX, scene.pointerY);
-            if (actt == true) {
-                var distancex = BABYLON.Vector3.Distance(thepick.pickedPoint, pulling_disk.position);
-                if (distancex < 30){scene.activeCamera.detachControl(canvas); mousemovef(thepick)}
+            if (thepick.hit && BABYLON.Vector3.Distance(thepick.pickedPoint, pulling_disk.position) < 30) {
+                scene.activeCamera.detachControl(canvas);
+                mousemovef(thepick)
             }
         }
 
