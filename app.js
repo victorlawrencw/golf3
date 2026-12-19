@@ -355,7 +355,7 @@ var createScene = async function () {
     }
 
     ////CREATING A REDUNDANT SUN, BECAUSE MY LIL BRO WOULD LIKE IT THERE HAHA
-    const sun = BABYLON.MeshBuilder.CreateSphere('THE_SUN', { diameter: 100, segments: 32 }, scene);
+    const sun = BABYLON.MeshBuilder.CreateSphere('THE_SUN', { diameter: 10, segments: 32 }, scene);
     sun.position = new BABYLON.Vector3(-100, 90, -100);
     const sunmat = new BABYLON.StandardMaterial('sunmat', scene);
     sunmat.emissiveColor = BABYLON.Color3.White();
@@ -1007,8 +1007,9 @@ var createScene = async function () {
 
             wateragg.body.setPrestepType(BABYLON.PhysicsPrestepType.TELEPORT);
             water.position.y = (min.y);//the most lowest meshes' end, this ensures the ball hits the limit fast enough
-            gM('grassHolder').position.y = min.y
+            gM('grassHolder').position.y = min.y;
             waterground.position.y = (min.y + (startbbx));
+            horizonplaner.position.y = min.y;
 
             //camera.radius = bbxz;
             camera.lowerBetaLimit = 0.1;
