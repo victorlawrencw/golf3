@@ -874,18 +874,7 @@ var createScene = async function () {
         //disable ball physics for a while
         scene.physicsEnabled = false;
 
-
-        //TYPES OF BALL AVAILABLE FOR USER                
-        if (putted == "Shadow") {
-            let puttLight = new BABYLON.DirectionalLight("shadowmaker", new BABYLON.Vector3(0, -1, 0), scene);
-            let shadower = BABYLON.MeshBuilder.CreateSphere("shadower", { segments: 16, radius: 0.1 }, scene);
-            puttLight.includedOnlyMeshes = [shadower];
-            shadower.isVisible = false;
-            shadower.isPickable = false;
-        }
-
         //still dont understand why I did this, removed their parent, and set positions to their own positions???
-
         if (courseloc == 'https://golf3.onrender.com/boredApes.glb/') {
             for (var rt = 0; rt < task.loadedMeshes.length; rt++) {
                 task.loadedMeshes[rt].parent = null;
@@ -901,7 +890,7 @@ var createScene = async function () {
         let startbbx = (gM("start").getBoundingInfo().boundingBox.extendSize.y * gM("start").scaling.y);
         startsize = startbbx;
 
-        let checkerx = []
+        let checkerx = [];
 
         task.loadedMeshes.forEach((nmesh) => {
             checkerx.push(((nmesh.name).toLowerCase()).slice(0, 6));
@@ -959,7 +948,7 @@ var createScene = async function () {
             water.position.y = (min.y);//the most lowest meshes' end, this ensures the ball hits the limit fast enough
             gM('grassHolder').position.y = min.y;
             waterground.position.y = (min.y + (startbbx));
-            horizonplaner.position.y = min.y;
+            horizonplaner.position.y = min.y-2;
 
             //camera.radius = bbxz;
             camera.lowerBetaLimit = 0.1;
@@ -1103,8 +1092,10 @@ var createScene = async function () {
                     {
                         let iom = mname.indexOf("bouncer");
                         let bouncerx = m;
+                        let mass = 1;
                         let restitution = 3;
-                        if (mname.length > iom + 7) restitution = Number(mname.slice(iom + 7, iom + 8)) * 0.1;
+                        if (mname.length > iom + 7) mass = Number(mname.slice(iom + 7, iom + 8)) * 0.1;
+                        if (mname.length > iom + 8) restitution = Number(mname.slice(iom + 8, iom + 9)) * 10;
                         new BABYLON.PhysicsAggregate(bouncerx, BABYLON.PhysicsShapeType.CONVEX_HULL, { mass: 1, restitution: restitution, friction: 0 }, scene);
                         m.renderOutline = true;
                         m.outlineWidth = 0.04;

@@ -25,8 +25,13 @@
 
         <p><b class="x">KICKS</b>: This mesh determines the numbers of times the ball can be played, it is disposed on import and only the data is used. Numbers of plays is written at the front of kicks e.g 'Kicks4', 4 kicks for the game. DEFAULT is 3.</p>
         <p><b class="x">CUSTOM</b>: A custom mesh that holds both restitution and friction defined by creator of the mesh. Follow 'Custom+mass+restitution+friction' to name them. The numbers must be written from 0-9. e.g 'custom257'.</p>
-        <p><b class="x">EXPLOSIVE</b>: An explosive mesh, think of it like old school TNTs, if the mesh hits this ball, it explodes... this has not been tested yet</p>
-        <p><b class="x">BREAKABLE</b>: These are breakable meshes in the scene, these meshes are broken down into smaller boxes(voxels), they are differenct from glass as they are more processing intensive and do not break into shards, they act like actual physics boxes similar to teardown</p>
+        <p><b class="x">EXPLOSIVE</b>: An explosive mesh, think of it like old school TNTs, if the mesh hits this ball, it explodes... this has not been tested yet.</p>
+        <p><b class="x">BREAKABLE</b>: These are breakable meshes in the scene, these meshes are broken down into smaller boxes(voxels), they are different from glass as they are more processing intensive and do not break into shards, they act like actual physics boxes similar to teardown.</p>
+        <p><b class="x">DECO</b>: Just a decorative mesh, has no physics applied to it. Writing one more character at the front will disable outline.</p>
+        <p><b class="x">GLASS</b>: Breaks into Shards on impact, less processing costly than breakables.</p>
+        <p><b class="x">BOUNCER</b>: Makes an high restitution mesh, much more than custom meshes. The Options goes as MASS + RESTITUTION. The restitution is internally multiplied on import for higher bounciness.</p>
+        <p><b class="x">BACKGROUND</b>: If you want a different background color, just use a color hex here. Still in development.</p>
+
 
         <h2>THAT'S ALL FOR NOW, STAY TUNED FOR MORE MESH TYPES</h2>
 
