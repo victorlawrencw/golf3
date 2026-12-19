@@ -397,7 +397,7 @@ var createScene = async function () {
     const random_name = generateRandomString(200) + '.glb';
 
     //LOADING THE VOXEL BALL, IT IS ONLY 3KB
-    const loaded = await BABYLON.SceneLoader.ImportMeshAsync("mesh", "https://golf3.onrender.com/assets", "nomatball.glb", scene);
+    const loaded = await BABYLON.SceneLoader.ImportMeshAsync("mesh", "https://golf3.onrender.com/assets/", "nomatball.glb", scene);
     const voxelBALL = loaded.meshes[0];
     voxelBALL.isVisible = false;
 
