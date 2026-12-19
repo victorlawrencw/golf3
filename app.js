@@ -1186,14 +1186,7 @@ var createScene = async function () {
                 }
                 else if (mname.indexOf("start") > -1) {
                     {
-                        ball.physicsBody.disablePreStep = false;
-                        state.set('checkpoint', rvec(startloc));
-                        ball.position = startloc;
-
                         m.dispose();
-
-                        if (putted == 'Classic') labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
-
                     }
                 }
                 else if (mname.indexOf("end") > -1) {
@@ -1334,16 +1327,18 @@ var createScene = async function () {
                     checkkicks();
                     m.dispose()
                 }
-                else if (mname == "deco") {
+                else if (mname.indexOf("deco")>-1) {
                     //DECO
                     //WILL BE USED LATER
                     shadowGenerator.addShadowCaster(m);
                     m.receiveShadows = true;
 
+                    if(mname.length<5){
+                        //ENABLE OUTLINE
                     m.renderOutline = true;
                     m.outlineWidth = 0.04;
                     m.outlineColor = new BABYLON.Color3(1, 1, 1);
-
+}
 
                 }
                 else if (mname == "background") {
@@ -1368,6 +1363,12 @@ var createScene = async function () {
                 m.position = m.position;
 
                 if (ms == (task.loadedMeshes.length - 1) && failsafe == 1) {
+                    ball.physicsBody.disablePreStep = false;
+                    state.set('checkpoint', rvec(startloc));
+                    ball.position = startloc;
+
+                    if (putted == 'Classic') labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
+
                     //this is the last mesh or node in the loaded task..
                     scene.physicsEnabled = true;
                     failsafe = 0;
