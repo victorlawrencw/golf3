@@ -401,6 +401,10 @@ var createScene = async function () {
     const voxelBALL = loaded.meshes[0];
     voxelBALL.isVisible = false;
 
+    const realputterx = await BABYLON.SceneLoader.ImportMeshAsync("putter", "assets/", "golfputter.glb", scene);
+    const realputter = realputterx.meshes[0];
+    realputter.setEnabled(false);
+
     let assetsManager = new BABYLON.AssetsManager(scene);
     assetsManager.useDefaultLoadingScreen = false;
 
@@ -815,7 +819,7 @@ var createScene = async function () {
         }
         else if (putted == "Classic") {
             //I forgot what classic is again...
-            let impval = (BABYLON.Vector3.Clamp(gM('ball').position.subtract(gM('inpointer').getAbsolutePosition()).multiply(new BABYLON.Vector3(1, 0, 1)), 0.01, 9)).length();
+            let impval = (BABYLON.Vector3.Clamp(ball.position.subtract(gM('inpointer').getAbsolutePosition()).multiply(new BABYLON.Vector3(1, 0, 1)), 0.01, 9)).length();
             updateImpulse(impval.toFixed(2), val);
         }
         else if (putted == "Fill") {
@@ -836,6 +840,10 @@ var createScene = async function () {
                 stretched.volume = 0.9;
                 stretched.play()
             }
+        }
+        else if (putted == "Standard") {
+            //will put something here later
+
         }
     }
 
@@ -898,6 +906,9 @@ var createScene = async function () {
 
         if (checkerx.indexOf("start") == -1 || checkerx.indexOf("end") == -1 || checkerx.indexOf("course") == -1) {
             //IF YOU DIDN'T LABEL A START OR A END FOR THE GOLF COURSE
+            //dispose the import and tell the viewer he is a brokie
+            task.loadedMeshes[0].dispose(false, true);
+
             let ydw = showToast('No GAME... your import does not contain a start,end, or a course', 1, 5000, function () {
                 ydw.innerHTML = '<a href="info.html">Wanna learn to make a basic course</a>', 1, 5000
             });
@@ -948,7 +959,7 @@ var createScene = async function () {
             water.position.y = (min.y);//the most lowest meshes' end, this ensures the ball hits the limit fast enough
             gM('grassHolder').position.y = min.y;
             waterground.position.y = (min.y + (startbbx));
-            horizonplaner.position.y = min.y-2;
+            horizonplaner.position.y = min.y - 2;
 
             //camera.radius = bbxz;
             camera.lowerBetaLimit = 0.1;
@@ -1309,7 +1320,7 @@ var createScene = async function () {
                     state.set('checkpoint', rvec(startloc));
                     ball.position = startloc;
 
-                    if (putted == 'Classic') labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
+                    if (putted == 'Classic' || putted == "Standard") labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
 
                     //this is the last mesh or node in the loaded task..
                     scene.physicsEnabled = true;
@@ -1373,13 +1384,14 @@ var createScene = async function () {
         if (putted == 'Fill') {
             position_disk.material = fillMat;
         }
-        if (putted == "Classic") {
+        else if (putted == "Classic") {
             labelPlane.setEnabled(true);
             updateImpulse('0');
         }
-        if (putted == "Shadow") {
-            shadower.parent = pulling_disk;
-            shadower.material = pullmat;
+        else if (putted == "Standard") {
+            labelPlane.setEnabled(true);
+            updateImpulse('0');
+            realputter.setEnabled(true)
         }
 
 
@@ -1410,6 +1422,7 @@ var createScene = async function () {
             puttzz.push(putt);
         }
 
+        realputter.parent = puttzz[4];//IT SHOULD FOLLOW THE LAST PUTT WHEN MOVING, SO PUTT IS THE PARENT
 
         var actt = false;
 
@@ -1449,12 +1462,15 @@ var createScene = async function () {
                 //the boxes and the stuffs here
                 position_disk.isVisible = true;
                 labelPlane.setEnabled(true);
+                for (var pn = 0; pn < 5; pn++) {
+                    puttzz[pn].isVisible = false;
+                }
             }
             else if (putted == 'Boxes') {
                 labelPlane.setEnabled(false);
                 position_disk.isVisible = false;
                 for (var pn = 0; pn < 5; pn++) {
-                    gM("putt" + pn.toString()).isVisible = true;
+                    puttzz[pn].isVisible = true;
                 }
             }
             else if (putted == 'Fill') {
@@ -1462,7 +1478,16 @@ var createScene = async function () {
                 position_disk.material = fillMat;
                 position_disk.isVisible = true;
                 for (var pn = 0; pn < 5; pn++) {
-                    gM("putt" + pn.toString()).isVisible = false;
+                    puttzz[pn].isVisible = false;
+                }
+            }
+            else if (putted == "Standard") {
+                position_disk.isVisible = false;
+                labelPlane.setEnabled(true);
+                updateImpulse('0');
+                realputter.setEnabled(true);
+                for (var pn = 0; pn < 5; pn++) {
+                    puttzz[pn].isVisible = false;
                 }
             }
         }
@@ -1655,7 +1680,7 @@ var createScene = async function () {
 
                         if (putted == "Classic") {
 
-                            if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { labelPlane.setEnabled(true); labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0)); updateImpulse('0'); pulling_disk.setEnabled(true); position_disk.isVisible = true; }
+                            if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { labelPlane.setEnabled(true); labelPlane.position.copyFrom(ball.getAbsolutePosition()).addInPlaceFromFloats(0, 1.5, 0); updateImpulse('0'); pulling_disk.setEnabled(true); position_disk.isVisible = true; }
                             inpointer.isVisible = true;
                             position_disk.scaling.setAll(1);
                             inmat.alpha = 1;
@@ -1673,31 +1698,39 @@ var createScene = async function () {
                             if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { pulling_disk.setEnabled(true); position_disk.isVisible = true }
                             fillMat.setFloat("fill", 0.0);
                         }
+                        else if (putted == "Standard") {
+                            if (realputter.isEnabled() == false) {
+                                inpointer.isVisible = false;
+                                labelPlane.setEnabled(true);
+                                updateImpulse('0');
+                                realputter.position.copyFrom(ball.getAbsolutePosition()).addInPlaceFromFloats(0, 4.1, 0);
+                                realputter.setEnabled(true)
+                            }
+                        }
                     }
 
                 }
                 else if (t_v > 0.07) {
                     if (stoppedx == true) {
                         genBoxTrail(1, ball.getAbsolutePosition());
+                        inpointer.isVisible = false;
+
+                        if (pulling_disk.isEnabled() == true) {
+                            pulling_disk.setEnabled(false);
+                            position_disk.isVisible = false;
+                            //realputter.setEnabled(false);
+                        }
+
+                        if (putted == 'Boxes') {
+                            for (var pn = 0; pn < 5; pn++) {
+                                puttzz[pn].isVisible = false;
+                            }
+                        }
                     }//1 means enable spsmesh, just run once here
                     stoppedx = false;
-
-                    if (pulling_disk.isEnabled() == true) {
-                        pulling_disk.setEnabled(false);
-                        position_disk.isVisible = false
-                    }
-                    inpointer.isVisible = false;
-
-                    if (putted == 'Boxes') {
-                        for (var pn = 0; pn < 5; pn++) {
-                            puttzz[pn].isVisible = false;
-                        }
-                    }
-                    //console.log('is movin'+t_v);
                 }
-
                 if (t_v < 5 && t_v > 0.1) {
-                    //slows the ball more when it is slow
+                    //slows the ball more when it is slow -- so it doesnt take ages to stop
                     const anlv = ball.physicsBody.getAngularVelocity();
                     ball.physicsBody.setAngularVelocity(anlv.scale(0.92));
                 }
@@ -1713,10 +1746,6 @@ var createScene = async function () {
 
             pulling_disk.position.set(ball.position.x, ball.position.y - 0.1, ball.position.z);
             spect.position.copyFrom(ball.position);
-
-            if (putted == "Shadow") {
-                shadower.position.y = ball.position.y;
-            }
         });
 
 
@@ -1735,13 +1764,14 @@ var createScene = async function () {
 
             if (pulser.isVisible == true) pulser.isVisible = false;
 
+            pickResult.pickedPoint.subtract(ball.position);
+            inpointer.setAbsolutePosition(pickResult.pickedPoint);
+
             if (pickResult.hit) {
-                if (distance <= 4) {
+                if (distance <= 4){
 
                     if (putted == "Classic") {
-                        position_disk.isVisible = true;
                         //THIS WHOLE SECTION NEEDS A REVAMP -- REVAMPED
-
                         position_disk.rotation.z = Math.PI / 2;
                         position_disk.scaling.setAll(distance);
 
@@ -1760,6 +1790,13 @@ var createScene = async function () {
                         if (position_disk.isVisible == true && spect.isVisible == true) { position_disk.isVisible = false; spect.isVisible = false }
                         fillMat.setFloat("fill", (distance / 4))
                     }
+                    else if (putted == "Standard") {
+                        if (realputter.isEnabled() == false) realputter.setEnabled(true);
+
+                        //here we give it movement
+                        //realputter.setAbsolutePosition(pickResult.pickedPoint);//first distance
+
+                    }
                     else {
                         shadower.position.z = distance * 0.8;
                         shadower.scaling.scaleInPlace(1 + (distance * 0.5))
@@ -1774,9 +1811,7 @@ var createScene = async function () {
                     //sessionStorage.setItem('pull', pullpos);
                     //console.log(pickResult.pickedPoint);    
                 }
-                //ball.position.normalize();
-                pickResult.pickedPoint.subtract(ball.position);
-                inpointer.setAbsolutePosition(pickResult.pickedPoint);
+
                 //inpointer.position.y=distance;
                 //all i have to do is set a limit
                 let xtrr = inpointer.getAbsolutePosition();
