@@ -340,6 +340,10 @@ var createScene = async function () {
     ge('lighth').onclick = changelight;
     ge('lightbtn').onclick = changelight;
 
+    ge('ball').onclick = changedball;
+    ge('resetball').onclick = resetBALL;
+
+
     function changelight() {
         let newlight = toggler('lighting', lightrange);
         ls.setItem('lighting', newlight);
@@ -354,6 +358,7 @@ var createScene = async function () {
         else if (lightingx == 'Sunny Asf') elight.intensity = 15;
     }
 
+
     ////CREATING A REDUNDANT SUN, BECAUSE MY LIL BRO WOULD LIKE IT THERE HAHA
     const sun = BABYLON.MeshBuilder.CreateSphere('THE_SUN', { diameter: 10, segments: 32 }, scene);
     sun.position = new BABYLON.Vector3(-100, 90, -100);
@@ -367,12 +372,6 @@ var createScene = async function () {
     gll.addIncludedOnlyMesh(sun);
 
     gll.customEmissiveColorSelector = function (mesh, submesh, material, result) { if (mesh === sun) { result.set(1.0, 0.75, 0.1, 1.0) } }
-    /* const shadowGenerator = new BABYLON.ShadowGenerator(2048, elight);
- 
-     shadowGenerator.usePercentageCloserFiltering = true;
- shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_MEDIUM;
- shadowGenerator.bias = 0.0005;
- shadowGenerator.normalBias = 0.02;*/
 
 
     const shadowGenerator = new BABYLON.CascadedShadowGenerator(2048, elight);
@@ -545,105 +544,6 @@ var createScene = async function () {
 
 
 
-    /*
-    const spsbb = new BABYLON.SolidParticleSystem("boxtrail", scene);
-
-    const boxMsps = BABYLON.MeshBuilder.CreateBox("box", { size: 0.2 }, scene);
-    spsbb.addShape(boxMsps, totalCountr);
-    boxMsps.dispose();
-
-    const spsbbMesh = spsbb.buildMesh();
-
-    spsbbMesh.hasVertexAlpha = false;
-    //spsbbMesh.position = ballpos;//this is the ball's position now
-
-    const spsbbMaterialx = new BABYLON.StandardMaterial("emberMat", scene);
-    spsbbMaterialx.diffuseColor = new BABYLON.Color3(1, 1, 1);
-    spsbbMaterialx.specularColor = new BABYLON.Color3(0, 0, 0);
-    spsbbMaterialx.emissiveColor = new BABYLON.Color3(0.5, 0.5, 0.5);
-    spsbbMesh.material = spsbbMaterialx;
-
-    spsbb.computeParticleColor = true;
-
-    const trailPoolsp1 = [];
-    let visibleCountb;
-
-    function spawnTrailSegment(x, y, z, baseScale, color) {
-        const seg = trailPoolsp1.pop();
-        if (!seg) return;
-
-        seg.position.set(x, y, z);
-        seg.rotation.set(
-            Math.random() * Math.PI,
-            Math.random() * Math.PI,
-            Math.random() * Math.PI
-        );
-        let randsc = Math.min(Math.random() * 10, 3);
-        seg.startScale = baseScale * 0.75 * randsc;
-        seg.scaling.setAll(seg.startScale);
-        seg.color.copyFrom(color);
-        seg.life = 1.0;
-        seg.isVisible = true;
-    }
-
-    spsbb.beforeUpdateParticles = function () {
-        visibleCountb = 0;
-    };
-
-    spsbb.updateParticle = function (particle) {
-        if (!particle.isVisible) return;
-
-        if (stoppedx == false) {//ball has not stopped, might not work
-            if (particle.isTrailSegment) {
-                particle.life -= 0.04;
-                if (particle.life <= 0) {
-                    particle.isVisible = false;
-                    trailPoolsp1.push(particle);
-                } else {
-                    particle.scaling.setAll(particle.startScale * particle.life);
-                    visibleCountb++;
-                }
-                return;
-            }
-
-            let intercol = new BABYLON.Color4(0.7, 0.7, 0.7, 1);
-
-
-            spawnTrailSegment(
-                particle.position.x,
-                particle.position.y,
-                particle.position.z,
-                particle.outlierScale,
-                intercol
-            );
-
-
-            visibleCountb++;
-        }//ball has stopped 
-    };
-
-    spsbb.initParticles = function () {
-        trailPoolsp1.length = 0;
-
-        for (let p = 0; p < spsbb.nbParticles; p++) {
-            const particle = spsbb.particles[p];
-            particle.isTrailSegment = true;
-            particle.isVisible = false;
-            trailPoolsp1.push(particle);
-        }
-    };
-
-    spsbb.initParticles();
-    spsbb.setParticles();
-    spsbbMesh.setEnabled(false);//hide it first and keep animating below the hood
-    //WILL REMOVE THE TRAILMESH ITSELF LATER(removed already, testing left), THIS IS MORE DYNAMIC AND BETTER.... I THINK
-
-    */
-
-
-
-
-
 
     let taggedMeshes = gT('courseCHILD');
     const particleCount = 10;
@@ -664,7 +564,7 @@ var createScene = async function () {
 
 
     // 3. Helper function to spawn/reset a particle under the sphere
-    const recycleParticle = (particle) => {
+    SPS.recycleParticle = (particle) => {
         // Spawn slightly below the sphere's current center
         let ranpso = BABYLON.Vector3.Zero();
         if (gM('ball')) ranpso = gM('ball').getAbsolutePosition();
@@ -833,6 +733,56 @@ var createScene = async function () {
         );
     }
 
+    function resetBALL() {
+        let resetpos = state.get('checkpoint');
+        ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
+        ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
+
+        ball.position.x = resetpos.x;
+        ball.position.y = resetpos.y;
+        ball.position.z = resetpos.z;
+
+        labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
+        showToast('Ball reset', 1, 3000)
+    }
+
+    function changedball() {
+        let newBall = toggler(ge('xyzz').innerHTML, shapez);
+        ge('xyzz').innerHTML = newBall;
+        ls.setItem('golf_shape', newBall);
+        gshape = newBall;
+
+        //change the ball in the scene itself
+        //First discard the existing ball
+        gM('ball').dispose();
+
+        //now we create a new one
+        switch (gshape) {
+            case null:
+                ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: startbbx, subdivisions: 4, flat: true }, scene);
+                new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
+                break;
+            case "Box":
+                ball = BABYLON.MeshBuilder.CreateBox("ball", { size: (startbbx * 2) }, scene);
+                new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.BOX, phs, scene);
+                break;
+            case "Cylinder":
+                ball = BABYLON.MeshBuilder.CreateCylinder("ball", { diameter: (startbbx * 2), tessellation: 3, height: (startbbx * 0.2) }, scene);
+                new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.CYLINDER, phs, scene);
+                break;
+            case "Sphere":
+                ball = BABYLON.MeshBuilder.CreateGoldberg("ball", { size: startbbx }, scene);
+                new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
+                break;
+            case "Voxel":
+                voxelBALL.isVisible = true;
+                ball = voxelBALL;
+                new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
+        }
+
+        //then position it at the position last one was removed
+        resetBALL()
+    }
 
     function tension(val, lastbox) {
         //4 is the limit... the value is a float
@@ -1328,18 +1278,18 @@ var createScene = async function () {
                     checkkicks();
                     m.dispose()
                 }
-                else if (mname.indexOf("deco")>-1) {
+                else if (mname.indexOf("deco") > -1) {
                     //DECO
                     //WILL BE USED LATER
                     shadowGenerator.addShadowCaster(m);
                     m.receiveShadows = true;
 
-                    if(mname.length<5){
+                    if (mname.length < 5) {
                         //ENABLE OUTLINE
-                    m.renderOutline = true;
-                    m.outlineWidth = 0.04;
-                    m.outlineColor = new BABYLON.Color3(1, 1, 1);
-}
+                        m.renderOutline = true;
+                        m.outlineWidth = 0.04;
+                        m.outlineColor = new BABYLON.Color3(1, 1, 1);
+                    }
 
                 }
                 else if (mname == "background") {
@@ -1381,20 +1331,6 @@ var createScene = async function () {
         state.set('puttzz', [])
         let puttzz = state.get('puttzz');
 
-
-
-        ge('resetball').onclick = function () {
-            let resetpos = state.get('checkpoint');
-            ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
-            ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
-
-            ball.position.x = resetpos.x;
-            ball.position.y = resetpos.y;
-            ball.position.z = resetpos.z;
-
-            labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
-            showToast('Ball reset', 1, 3000)
-        }
         ge('fullscreen').onclick = function () {
             engine.switchFullscreen(true)
             showToast('fullscreen-ed', 1, 2000);
