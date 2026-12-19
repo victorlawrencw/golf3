@@ -1156,7 +1156,7 @@ flex-wrap: nowrap;
     flex-flow: row-reverse;
 }
 #Binfo, #angvel{
-    width: 100px;
+    width: 200px;
     height: 100px;
     position: fixed;
     font-family: dd;

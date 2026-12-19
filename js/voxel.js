@@ -832,7 +832,7 @@ async function createVoxelDestructible(scene, source, options) {
         const invish = BABYLON.MeshBuilder.CreateBox('grassHolder', { width: 500, depth: 500, height: 0.5 }, scene);
         invish.isVisible = false;
 
-        const box = BABYLON.MeshBuilder.CreateBox("box", { width: 0.7, height: 1.5, depth: 0.7 }, scene);
+        const box = BABYLON.MeshBuilder.CreateBox("box", { width: 0.9, height: 1.5, depth: 0.9 }, scene);
         box.setPivotMatrix(BABYLON.Matrix.Translation(0, 0.5, 0), false);
 
         box.parent = invish;
@@ -840,7 +840,7 @@ async function createVoxelDestructible(scene, source, options) {
         const mat = new BABYLON.StandardMaterial("mat", scene);
         mat.diffuseColor = new BABYLON.Color3(0.2, 0.7, 0.3); // Solid green
         mat.specularColor = new BABYLON.Color3(0, 0, 0);
-        mat.specularPower = 0.2;
+        mat.specularPower = 0;
         box.material = mat;
 
         const numPatches = 50;

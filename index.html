@@ -36,8 +36,9 @@
 <body onload="">
 	<script type="text/javascript">
 		/*CONSTANTS*/
-		const shapez = ["Sphere", "Box", "Cylinder"];
+		const shapez = ["Sphere", "Box", "Cylinder", 'Voxel'];
 		const puttz = ["Classic", "Boxes", "Fill"];
+		const lightrange = ['bright', 'natural', 'normal', 'Sunny Asf']
 		const bools = ["true", "false"];
 		const col_array = ['5px 0 0px 1px var(--blue)', '0 -5px 0 1px var(--pink)', '-5px 0 0 1px var(--orange)', '0 5px 0 1px var(--yellow)'];
 
@@ -113,7 +114,8 @@
 			gshape = ls.getItem("golf_shape"),
 			putted = ls.getItem("puttz"),
 			dB = ls.getItem("dB"),
-			sskit = ls.getItem("shader_skit");
+			sskit = ls.getItem("shader_skit"),
+			lightingx = ls.getItem('lighting');
 
 		{
 			//SOUND
@@ -132,6 +134,8 @@
 			if (dB == null) { ls.setItem("dB", "{'levels':[]}") }
 			//SHADERS SKIT/FILTER SKETCH
 			if (sskit == null) { ls.setItem("shader_skit", "/&ast;&ast;SHADER STARTS HERE&ast;&ast;/") }
+			//LIGHTING
+			if(lightingx == null){ls.setItem('lighting', 'bright')}
 		}
 
 		//re-read the data
@@ -144,6 +148,7 @@
 		putted = ls.getItem("puttz");
 		dB = ls.getItem("dB");
 		sskit = ls.getItem("shader_skit");
+		lightingx = ls.getItem('lighting');
 		let morgan;
 
 		function switchtabs(tab) {
@@ -438,6 +443,7 @@
 				<div style="padding: 10px;">
 					<button title="enable/disable sounds" id="soundbtn" onclick="settingsswitch('sound', 'soundbtn');"
 						class="blended">Sound</button>
+					<button title="Change lighting" id="lightbtn" class="blended">Lighting</button>
 					<button title="for developers" id="expertbtn" onclick="settingsswitch('expert_mode','expertbtn')"
 						class="blended">Expert Mode</button>
 					<button title="ball type" id="ball"
@@ -589,6 +595,7 @@
 			<!--PROLLY GONNA PUT A SIMPLE NOTIFICAION SCREEN OR SOME COOL STUFF HERE. IT WOULD BE COOL AS FUCK-->
 			<button id="resumer" class="mssb">RESUME</button>
 			<button id="sndop" class="mssb" onclick="settingsswitch('sound', 'sndop');">SOUND: OFF</button>
+			<button id="lighth" class="mssb" onclick="toggler('lighting', lightrange);">Toggle Lighting</button>
 			<button id="puth" class="mssb">PUTT<span>: </span><span id="xyzz3"></span></button>
 			<button class="mssb" id="homer">MAIN MENU</button>
 		</div>

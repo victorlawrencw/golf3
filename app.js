@@ -157,7 +157,7 @@ var createScene = async function () {
 
     // Scene
     let scene = new BABYLON.Scene(engine);
-    scene.clearColor = new BABYLON.Color3(0.1, 0.51, 0.9);
+    scene.clearColor = new BABYLON.Color3(0.2, 0.6, 0.95)
     scene.collisionsEnabled = true;
 
     const hvk = await HavokPhysics();
@@ -169,13 +169,14 @@ var createScene = async function () {
     //timesstep
     // };
 
+    /*
     let helper = scene.createDefaultEnvironment({ enableGroundShadow: false, createGround: false, skyboxSize: 300 });
-    helper.setMainColor(new BABYLON.Color3(0.1, 0.61, 0.9));
+    helper.setMainColor(new BABYLON.Color3(0.1, 0.61, 0.9));*/
 
 
-    let skybox = scene.getMeshByName("BackgroundSkybox");
+    //let skybox = scene.getMeshByName("BackgroundSkybox");
     //skybox.scaling = new BABYLON.Vector3(10, 1, 10);
-    skybox.isPickable = false;
+    //skybox.isPickable = false;
 
     //quickly round up the vectors
     function rvec(vec) {
@@ -257,17 +258,21 @@ var createScene = async function () {
     elight.specular = new BABYLON.Color3(0.79, 0.79, 1);
     elight.position = new BABYLON.Vector3(-25, 80, -25);
     elight.autoCalcShadowZBounds = true;
-    elight.intensity = 1.2
+
+    if (lightingx == 'natural') elight.intensity = 3;
+    else if (lightingx == 'bright') elight.intensity = 10;
+    else if (lightingx == 'normal') elight.intensity = 1;
+    else if (lightingx == 'Sunny Asf') elight.intensity = 15;
 
     var elight2 = new BABYLON.HemisphericLight("Light2", new BABYLON.Vector3(-1, -1, -1), scene);
     elight2.diffuse = new BABYLON.Color3(0.9, 0.9, 0.9);
     elight2.specular = new BABYLON.Color3(1, 0.75, 0.66);
-    elight2.intensity = 0.7;
+    elight2.intensity = 0.8;
 
     var elight3 = new BABYLON.HemisphericLight("Light3", new BABYLON.Vector3(1, -1, -1), scene);
     elight3.diffuse = new BABYLON.Color3(0.9, 0.9, 0.9);
     elight3.specular = new BABYLON.Color3(1, 0.75, 0.66);
-    elight3.intensity = 0.6;
+    elight3.intensity = 0.7;
 
 
 
@@ -275,8 +280,8 @@ var createScene = async function () {
     matt.diffuseColor = new BABYLON.Color3(1, 1, 1);
 
     var ballmat = new BABYLON.StandardMaterial("ballmat", scene);
-    ballmat.specularColor = new BABYLON.Color3(.3, .3, .3);
-    ballmat.specularPower = 1;
+    ballmat.specularColor = new BABYLON.Color3(.1, .1, .1);
+    ballmat.specularPower = 0.3;
     ballmat.ambientColor = new BABYLON.Color3(.1, .1, .1);
     ballmat.diffuseColor = new BABYLON.Color3(.9, .9, .9);
 
@@ -322,14 +327,46 @@ var createScene = async function () {
     let waterground = BABYLON.MeshBuilder.CreateGround('wave', { width: 300, height: 300, subdivisions: 50, updatable: true }, scene);
     waterground.receiveShadows = true;
 
+    let horizonplaner = BABYLON.MeshBuilder.CreateDisc('HORIZON', { radius: 700, tessellation: 64, updatable: false }, scene)
+
     const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
-    pureColorMat.diffuseColor = BABYLON.Color3.FromHexString('#2792da');
-    pureColorMat.specularColor = new BABYLON.Color3(0, 0, 0);
-    pureColorMat.ambientColor = new BABYLON.Color3(0.7, 0.7, 0.7);
+    pureColorMat.diffuseColor = new BABYLON.Color3(0.04, 0.20, 0.93);//BEST COLOR POSSIBLE
+    pureColorMat.specularColor = new BABYLON.Color3(0.05, 0.41, 0.85);
+    pureColorMat.ambientColor = new BABYLON.Color3(0.1, 0.2, 0.93);
+    pureColorMat.emissiveColor = new BABYLON.Color3(0.0056, 0.227, 0.56);
     waterground.material = pureColorMat;
+    horizonplaner.material = pureColorMat
 
+    ge('lighth').onclick = changelight;
+    ge('lightbtn').onclick = changelight;
 
+    function changelight() {
+        let newlight = toggler('lighting', lightrange);
+        ls.setItem('lighting', newlight);
+        lightingx = newlight;
 
+        //toggle lighting and mention what light is set
+        showToast('Lighting changed', 2, 1000);
+
+        if (lightingx == 'natural') elight.intensity = 3;
+        else if (lightingx == 'bright') elight.intensity = 10;
+        else if (lightingx == 'normal') elight.intensity = 1;
+        else if (lightingx == 'Sunny Asf') elight.intensity = 15;
+    }
+
+    ////CREATING A REDUNDANT SUN, BECAUSE MY LIL BRO WOULD LIKE IT THERE HAHA
+    const sun = BABYLON.MeshBuilder.CreateSphere('THE_SUN', { diameter: 100, segments: 32 }, scene);
+    sun.position = new BABYLON.Vector3(-100, 90, -100);
+    const sunmat = new BABYLON.StandardMaterial('sunmat', scene);
+    sunmat.emissiveColor = BABYLON.Color3.White();
+    sunmat.disableLighting = true;
+    sun.material = sunmat;
+
+    const gll = new BABYLON.GlowLayer('glow', scene, { mainTextureFixedSize: 1024, blurKernelSize: 64 });
+    gll.intensity = 1.5;
+    gll.addIncludedOnlyMesh(sun);
+
+    gll.customEmissiveColorSelector = function (mesh, submesh, material, result) { if (mesh === sun) { result.set(1.0, 0.75, 0.1, 1.0) } }
     /* const shadowGenerator = new BABYLON.ShadowGenerator(2048, elight);
  
      shadowGenerator.usePercentageCloserFiltering = true;
@@ -348,6 +385,9 @@ var createScene = async function () {
     shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_MEDIUM;
     shadowGenerator.bias = 0.0005;
     shadowGenerator.normalBias = 0.02;
+    shadowGenerator.transparencyShadow = true;
+    shadowGenerator.enableSoftTransparentShadow = true;
+    shadowGenerator.useOpacityTextureForTransparentShadow = true;
 
 
     scene.environmentLighting = 0.6;
@@ -357,9 +397,10 @@ var createScene = async function () {
     const generateRandomString = (length = 10) => Math.random().toString(20).substr(2, length);
     const random_name = generateRandomString(200) + '.glb';
 
-
-    let musicManager = new BABYLON.AssetsManager(scene);
-    musicManager.useDefaultLoadingScreen = false;
+    //LOADING THE VOXEL BALL, IT IS ONLY 3KB
+    const loaded = await BABYLON.SceneLoader.ImportMeshAsync("ball", "assets/", "nomatball.glb", scene);
+    const voxelBALL = loaded.meshes[0];
+    voxelBALL.isVisible = false;
 
     let assetsManager = new BABYLON.AssetsManager(scene);
     assetsManager.useDefaultLoadingScreen = false;
@@ -606,6 +647,7 @@ var createScene = async function () {
 
     let taggedMeshes = gT('courseCHILD');
     const particleCount = 10;
+
     const SPS = new BABYLON.SolidParticleSystem("SPSx", scene);
     const boxModelx = BABYLON.MeshBuilder.CreateBox("boxxxx", { size: 0.1 }, scene);
 
@@ -614,8 +656,11 @@ var createScene = async function () {
 
     const spsMesh = SPS.buildMesh();
     const boxMat = new BABYLON.StandardMaterial("boxMat", scene);
-    boxMat.specularColor = new BABYLON.Color3(0, 0, 0)
+    boxMat.specularColor = new BABYLON.Color3(0, 0, 0);
     spsMesh.material = boxMat;
+
+    const maxDistance = 1.2; // Maximum distance from emitter before resetting
+    const emitSpeed = 0.015; // Slow speed keeps dispersion gentle
 
 
     // 3. Helper function to spawn/reset a particle under the sphere
@@ -625,56 +670,53 @@ var createScene = async function () {
         if (gM('ball')) ranpso = gM('ball').getAbsolutePosition();
 
         particle.position.copyFrom(ranpso);
-        particle.position.y -= 1.0;
 
-        // Random outward horizontal velocity (spin out effect)
-        const angle = Math.random() * Math.PI * 9;
-        const speed = 0.05 + Math.random() * 0.1;
-        particle.velocity.x = Math.cos(angle) * speed;
-        particle.velocity.z = Math.sin(angle) * speed;
-        particle.velocity.y = 0.07 - Math.random() * 0.05; // Slight downward drift
+        const theta = Math.random() * Math.PI * 1;
+        const phi = Math.acos((Math.random() * 2) - 1);
 
-        // Random initial rotation and spin speed
-        particle.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
-        particle.props = {
-            rotSpeedX: (Math.random() - 0.5) * 0.2,
-            rotSpeedY: (Math.random() - 0.5) * 0.2,
-            rotSpeedZ: (Math.random() - 0.5) * 0.2,
-            life: 0,
-            maxLife: 20 + Math.random() * 40 // Frames before resetting
-        };
+        particle.velocity.x = Math.sin(phi) * Math.cos(theta) * emitSpeed;
+        particle.velocity.y = Math.sin(phi) * Math.sin(theta) * emitSpeed;
+        particle.velocity.z = Math.cos(phi) * emitSpeed;
+
+        particle.rotation.set(
+            Math.random() * Math.PI,
+            Math.random() * Math.PI,
+            Math.random() * Math.PI
+        );
+        particle.scaling.setAll(1);
 
         const hitAny = taggedMeshes.some((target) => ball.intersectsMesh(target));
         if (hitAny) particle.color = new BABYLON.Color3(0.6, 0.43, 0.41);
         else particle.color = new BABYLON.Color3(1, 1, 1);
-        particle.scaling.set(1, 1, 1);
     };
 
     SPS.initParticles = () => {
         for (let p = 0; p < SPS.nbParticles; p++) {
-            recycleParticle(SPS.particles[p]);
-            SPS.particles[p].props.life = Math.floor(Math.random() * SPS.particles[p].props.maxLife);
+            const particle = SPS.particles[p];
+            SPS.recycleParticle(particle);
+
+            const randomStep = Math.random() * (maxDistance / emitSpeed);
+            particle.position.addInPlace(particle.velocity.scale(randomStep));
         }
     };
 
     SPS.updateParticle = (particle) => {
         if (!gM('ball')) return;
 
-        particle.props.life++;
+        const origin = emitterMesh.getAbsolutePosition();
+        const dist = BABYLON.Vector3.Distance(particle.position, origin);
 
-        if (particle.props.life >= particle.props.maxLife) {
-            recycleParticle(particle);
+        if (dist >= maxDistance) {
+            sps.recycleParticle(particle);
             return particle;
         }
 
         particle.position.addInPlace(particle.velocity);
+        particle.rotation.x += 0.02;
+        particle.rotation.y += 0.02;
 
-        particle.rotation.x += particle.props.rotSpeedX;
-        particle.rotation.y += particle.props.rotSpeedY;
-        particle.rotation.z += particle.props.rotSpeedZ;
-
-        const lifeRatio = 1 - (particle.props.life / particle.props.maxLife);
-        particle.scaling.set(lifeRatio, lifeRatio, lifeRatio);
+        const lifeRatio = 1 - (dist / maxDistance);
+        particle.scaling.setAll(Math.max(0.01, lifeRatio));
 
         return particle;
     };
@@ -691,7 +733,6 @@ var createScene = async function () {
         }
         else {
             if (spsMesh.isEnabled() == false) spsMesh.setEnabled(true);
-            //spsMesh.position = ballpos;//update the particles position
         }
     }
 
@@ -811,7 +852,7 @@ var createScene = async function () {
 
         const puttzz = state.get('puttzz');
 
-        if (putted == 'Boxes'){
+        if (putted == 'Boxes') {
             for (let nmx = 0; nmx < 5; nmx++) {
 
                 //for each putt box. if nmx = 0; 0x4
@@ -992,12 +1033,18 @@ var createScene = async function () {
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.CYLINDER, phs, scene);
                         break;
                     case "Sphere":
-                        ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: (startbbx), subdivisions: 1, flat: true }, scene);
+                        ball = BABYLON.MeshBuilder.CreateGoldberg("ball", { size: startbbx }, scene);
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                         break;
+                    case "Voxel":
+                        voxelBALL.isVisible = true;
+                        ball = voxelBALL;
+                        new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                 }
 
 
+                ball.physicsBody.disablePreStep = true;
+                ball.physicsBody.setLinearVelocity(new BABYLON.Vector3(0, 0, 0));
 
                 let trailM = new BABYLON.StandardMaterial('trailm', scene);
                 trailM.diffuseColor = new BABYLON.Color3(0.8, 0.7, 0.7); //A PERFECT GRAY!
@@ -1160,7 +1207,7 @@ var createScene = async function () {
                     }
                 }
                 else if (mname == "water") {
-                    let water = m;
+                    //DONT KNOW WHTA TO DO WITH THIS YET
                 }
                 else if (mname.indexOf("course") > -1) {
                     {
@@ -1245,8 +1292,6 @@ var createScene = async function () {
 
 
 
-                        ball.physicsBody.disablePreStep = true;
-                        ball.physicsBody.setLinearVelocity(new BABYLON.Vector3(0, 0, 0));
 
                         //CHECK IF BALL COLLIDES WITH PHYSICAL MATERIAL TO PLAY SOUND
                         ball.physicsBody.setCollisionCallbackEnabled(true);
@@ -1333,20 +1378,19 @@ var createScene = async function () {
 
         state.set('puttzz', [])
         let puttzz = state.get('puttzz');
-        
+
 
 
         ge('resetball').onclick = function () {
             let resetpos = state.get('checkpoint');
-            let bal = gM('ball');
-            bal.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
-            bal.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
+            ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
+            ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
 
-            bal.position.x = resetpos.x;
-            bal.position.y = resetpos.y;
-            bal.position.z = resetpos.z;
+            ball.position.x = resetpos.x;
+            ball.position.y = resetpos.y;
+            ball.position.z = resetpos.z;
 
-            labelPlane.position = bal.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
+            labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
             showToast('Ball reset', 1, 3000)
         }
         ge('fullscreen').onclick = function () {
@@ -1874,7 +1918,7 @@ var createScene = async function () {
                 puttzz[pn].position.z = 0;
                 puttzz[pn].isVisible = false;
             }
-            if (putted == 'Classic') { updateImpulse('0') ; position_disk.scaling.setAll((startbbx*5)/2)}
+            if (putted == 'Classic') { updateImpulse('0'); position_disk.scaling.setAll(1) }
             if (putted == "Shadow") {
                 shadower.isVisible = false;
             }
