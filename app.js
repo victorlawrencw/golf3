@@ -396,11 +396,11 @@ var createScene = async function () {
     water.isPickable = false;
 
 
-    let waterground = BABYLON.MeshBuilder.CreateGround('wave', { width: 300, height: 300, subdivisions: 50, updatable: false }, scene);
+    let waterground = BABYLON.MeshBuilder.CreateGround('wave', { width: 300, height: 300, subdivisions: 25, updatable: true }, scene);
     waterground.receiveShadows = true;
     waterground.isPickable = false;
 
-    const horizonplaner = BABYLON.MeshBuilder.CreateDisc('HORIZON', { radius: 700, tessellation: 32, updatable: true }, scene)
+    const horizonplaner = BABYLON.MeshBuilder.CreateDisc('HORIZON', { radius: 700, tessellation: 32, updatable: false }, scene)
     horizonplaner.rotation.x = Math.PI / 2;
     horizonplaner.isPickable = false;
 
@@ -757,7 +757,6 @@ var createScene = async function () {
 
     let counterwater = 0;
     scene.registerBeforeRender(() => {
-        timerr += 0.05;
         tpulse += pspeed;
         const scale = 1 + Math.sin(tpulse) * pamp;
 
@@ -765,7 +764,7 @@ var createScene = async function () {
         pulser.scaleY = scale;
 
         if (++counterwater % 4 === 0) {
-
+            timerr += 0.05;
             for (let i = 0; i < numberOfVertices; i++) {
                 const x = positions[i * 3];
                 const z = positions[i * 3 + 2];
