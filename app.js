@@ -888,6 +888,8 @@ var createScene = async function () {
         //disable ball physics for a while
         scene.physicsEnabled = false;
         const bwhite = BABYLON.Color3.White();
+        task.loadedMeshes[0].computeWorldMatrix(true);
+        task.loadedMeshes.forEach(xf => xf.computeWorldMatrix(true));
 
         //still dont understand why I did this, removed their parent, and set positions to their own positions???
         /*if (courseloc == 'https://golf3.onrender.com/boredApes.glb/') {
@@ -924,7 +926,7 @@ var createScene = async function () {
         else {
             let stmesh = gM("start");
             stmesh.computeWorldMatrix(true);
-            startloc = stmesh.getAbsolutePosition();
+            startloc = stmesh.getAbsolutePosition().clone();
 
             ge("play").disabled = false;
             ge("pauseb").disabled = false;
@@ -985,23 +987,28 @@ var createScene = async function () {
                 switch (gshape) {
                     case null:
                         ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: startbbx, subdivisions: 4, flat: true }, scene);
+                        ball.position.copyFrom(startloc);
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                         break;
                     case "Box":
                         ball = BABYLON.MeshBuilder.CreateBox("ball", { size: (startbbx * 2) }, scene);
+                        ball.position.copyFrom(startloc);
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.BOX, phs, scene);
                         break;
                     case "Cylinder":
                         ball = BABYLON.MeshBuilder.CreateCylinder("ball", { diameter: (startbbx * 2), tessellation: 3, height: (startbbx * 0.2) }, scene);
+                        ball.position.copyFrom(startloc);
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.CYLINDER, phs, scene);
                         break;
                     case "Sphere":
                         ball = BABYLON.MeshBuilder.CreateGoldberg("ball", { size: startbbx }, scene);
+                        ball.position.copyFrom(startloc);
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                         break;
                     case "Voxel":
                         voxelBALL.isVisible = true;
                         ball = voxelBALL;
+                        ball.position.copyFrom(startloc);
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                         break;
                 }
@@ -1330,9 +1337,6 @@ var createScene = async function () {
                 //m.position = m.position;
 
                 if (ms == (task.loadedMeshes.length - 1) && failsafe == 1) {
-                    ball.physicsBody.disablePreStep = false;
-                    ball.position = startloc;
-                    state.set('checkpoint', rvec(startloc));
 
                     if (putted == 'Classic' || putted == "Standard") labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
 
@@ -1340,7 +1344,12 @@ var createScene = async function () {
                     scene.physicsEnabled = true;
                     failsafe = 0;
                 }
-                if (ms == (task.loadedMeshes.length - 1)) finishedsetup()
+                if (ms == (task.loadedMeshes.length - 1)) {
+                    ball.physicsBody.disablePreStep = false;
+                    ball.position = startloc;
+                    state.set('checkpoint', rvec(startloc));
+                    finishedsetup()
+                }
             }
         }
 
