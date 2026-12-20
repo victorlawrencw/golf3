@@ -57,6 +57,10 @@ let courseAggregates = [];
 let courseExtras = []; // Holds voxel destructibles, glass shard systems, etc.
 let wateragg = null;
 let nol = null;
+let hitANY;
+let idle = 1/30;
+let idle2 = 1000/30;
+let currentrate;
 
 const color1 = new BABYLON.Color3(0.1, 0.9, 0.1);//green
 const color2 = new BABYLON.Color3(0.9, 0.9, 0.1);//yellow
@@ -171,8 +175,9 @@ var createScene = async function () {
     const hk = new BABYLON.HavokPlugin(true, hvk);
 
     scene.enablePhysics(new BABYLON.Vector3(0, -10, 0), hk);
-    scene.getPhysicsEngine().setTimeStep(1 / 120);
-    scene.getPhysicsEngine().setSubTimeStep(1000 / 120)
+    scene.getPhysicsEngine().setTimeStep(idle);
+    scene.getPhysicsEngine().setSubTimeStep(idle2)
+
     //timesstep
     // };
 
@@ -457,6 +462,12 @@ var createScene = async function () {
         checkkicks()
     }
 
+
+    // Freeze static environment meshes
+    horizonplaner.freezeWorldMatrix();
+    sun.freezeWorldMatrix();
+
+
     //LOAD ALL IMPORTANT GAME ASSETS
     //LOADING THE VOXEL BALL, IT IS ONLY 3KB
     const loaded = await BABYLON.SceneLoader.ImportMeshAsync("mesh", "https://golf3.onrender.com/assets/", "nomatball.glb", scene);
@@ -634,8 +645,7 @@ var createScene = async function () {
         );
         particle.scaling.setAll(1);
 
-        const hitAny = taggedMeshes.some((target) => ball.intersectsMesh(target));
-        if (hitAny) particle.color = new BABYLON.Color3(0.6, 0.43, 0.41);
+        if (hitANY) particle.color = new BABYLON.Color3(0.6, 0.43, 0.41);
         else particle.color = new BABYLON.Color3(1, 1, 1);
     };
 
@@ -721,7 +731,7 @@ var createScene = async function () {
 
 
         //SPS PARTICLES EFFECT ANIMATION HERE
-        SPS.setParticles();
+        if (spsMesh.isEnabled() == true) { SPS.setParticles() }
     });
 
 
@@ -1646,7 +1656,9 @@ var createScene = async function () {
 
                 //let this calc the difference in position of the ball.
                 let lastpos = state.get('checkpoint');
-
+                if (++frameCounter % 4 === 0) {
+                    hitANY = taggedMeshes.some((target) => ball.intersectsMesh(target, true));
+                }
 
                 if (ball.intersectsMesh(water, false) && kicked != 0) {
                     //dispose the ball first... or rather make it invisible +the trail
@@ -1701,13 +1713,12 @@ var createScene = async function () {
                     }
                 }
                 else if (t_v < 0.05 && actt == false && stoppedx == false) {
-                    const hitAny = taggedMeshes.some((target) => ball.intersectsMesh(target, false));
 
                     if (hitAny) {                    //ALLOW DRAG FUNCTION... stoppedx is a switcher for knwing if ball has stopped, actt is for knowing to enable drag
                         if (stoppedx == false) {
                             genBoxTrail(0);
                             readytoplay.play();
-                            scene.getPhysicsEngine().setSubTimeStep(1000 / 120);
+                            scene.getPhysicsEngine().setSubTimeStep(1000/30);
                         }
 
                         stoppedx = true;
@@ -1880,7 +1891,9 @@ var createScene = async function () {
                 //set as new checkpoint as well :)
                 let newpos = rvec(ball.position);
                 state.set('checkpoint', newpos);
-                if (xtrrx > 3.5) { scene.getPhysicsEngine().setSubTimeStep(1000 / 60) }
+                scene.getPhysicsEngine().setSubTimeStep(1000/30)
+                //increase checking to prevent tunneling
+                if (xtrrx > 3.5) { scene.getPhysicsEngine().setSubTimeStep(1000/60) }
                 //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
                 ball.physicsBody.applyImpulse(strr, ball.getAbsolutePosition());
                 //use impulse to adjust volume or hit sound
@@ -2294,7 +2307,7 @@ var createScene = async function () {
 
     ge('resumer').onclick = function () {
         ge("gameMenu").style.display = "none";
-        scene.getPhysicsEngine().setTimeStep(1 / 120);
+        scene.getPhysicsEngine().setTimeStep(1 / 60);
         camera.useAutoRotationBehavior = false;
     }
 
