@@ -922,7 +922,9 @@ var createScene = async function () {
             return;
         }
         else {
-            startloc = gM("start").getAbsolutePosition();
+            let stmesh = gM("start");
+            stmesh.computeWorldMatrix(true);
+            startloc = stmesh.getAbsolutePosition();
 
             ge("play").disabled = false;
             ge("pauseb").disabled = false;
@@ -946,7 +948,7 @@ var createScene = async function () {
             }
 
 
-            startbbx = (gM("start").getBoundingInfo().boundingBox.extendSize.y * gM("start").scaling.y);
+            startbbx = (stmesh.getBoundingInfo().boundingBox.extendSize.y * stmesh.scaling.y);
             startsize = startbbx;
 
             xyz = 0;
@@ -1013,7 +1015,7 @@ var createScene = async function () {
                 trailM.alpha = 0.08; //SWEET IN THE MIDDLE
 
                 const nol = new BABYLON.SelectionOutlineLayer('outlay', scene);
-                nol.outlineColor = BABYLON.Color3.White();
+                nol.outlineColor = bwhite;
                 nol.outlineThickness = 1;
                 nol.occlusionStrength = 0.1;
                 nol.occlusionThreshold = 0.0001;
@@ -1036,7 +1038,7 @@ var createScene = async function () {
             }
             //scene.debugLayer.show();
 
-            gM("start").isVisible = false;
+            stmesh.isVisible = false;
             gM("end").isVisible = true;
 
             for (let ms = 0; ms < task.loadedMeshes.length; ms++) {
@@ -1329,8 +1331,8 @@ var createScene = async function () {
 
                 if (ms == (task.loadedMeshes.length - 1) && failsafe == 1) {
                     ball.physicsBody.disablePreStep = false;
-                    state.set('checkpoint', rvec(startloc));
                     ball.position = startloc;
+                    state.set('checkpoint', rvec(startloc));
 
                     if (putted == 'Classic' || putted == "Standard") labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
 
