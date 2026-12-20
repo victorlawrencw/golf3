@@ -1655,10 +1655,6 @@ var createScene = async function () {
         let prevBallPos = new BABYLON.Vector3();
 
         // Runs inside Havok's WASM BVH tree — ~10x faster than JS mesh picking
-        scene.getPhysicsEngine().raycastToRef(startPos, endPos, rayResult);
-        if (rayResult.hasHit) {
-            // hitPointWorld gives exact surface contact
-        }
 
 
 
