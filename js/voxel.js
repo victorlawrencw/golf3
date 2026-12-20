@@ -654,7 +654,7 @@ async function createVoxelDestructible(scene, source, options) {
 
         const mat = new BABYLON.StandardMaterial("maty", scene);
         mat.diffuseColor = new BABYLON.Color3(0.9, 0.9, 0.95);
-        mat.alpha = 0.7;
+        mat.alpha = 0.5;
         box.material = mat;
 
         // Cloud settings
