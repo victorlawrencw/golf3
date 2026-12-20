@@ -400,7 +400,7 @@ BABYLON.Effect.ShadersStore["waterWaveFragmentShader"] = `
     water.isPickable = false;
 
 
-    let waterground = BABYLON.MeshBuilder.CreateGround('wave', { width: 300, height: 300, subdivisions: 25, updatable: true }, scene);
+    let waterground = BABYLON.MeshBuilder.CreateGround('wave', { width: 300, height: 300, subdivisions: 50, updatable: true }, scene);
     waterground.receiveShadows = true;
     waterground.isPickable = false;
 
