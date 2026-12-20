@@ -354,10 +354,10 @@ var createScene = async function () {
         //toggle lighting and mention what light is set
         showToast('Lighting changed', 2, 1000);
 
-        if (lightingx == 'natural') elight.intensity = 3;
-        else if (lightingx == 'bright') elight.intensity = 10;
+        if (lightingx == 'natural') elight.intensity = 5;
+        else if (lightingx == 'bright') elight.intensity = 7;
         else if (lightingx == 'normal') elight.intensity = 1;
-        else if (lightingx == 'Sunny Asf') elight.intensity = 15;
+        else if (lightingx == 'Sunny Asf') elight.intensity = 13;
     }
 
 
@@ -909,6 +909,7 @@ var createScene = async function () {
         });
 
         if (checkerx.indexOf("start") == -1 || checkerx.indexOf("end") == -1 || checkerx.indexOf("course") == -1) {
+            startloc = (gM("start").getAbsolutePosition());
             //IF YOU DIDN'T LABEL A START OR A END FOR THE GOLF COURSE
             //dispose the import and tell the viewer he is a brokie
             task.loadedMeshes[0].dispose(false, true);
@@ -1031,9 +1032,6 @@ var createScene = async function () {
 
             gM("start").isVisible = false;
             gM("end").isVisible = true;
-
-
-            startloc = (gM("start").getAbsolutePosition());
 
             for (let ms = 0; ms < task.loadedMeshes.length; ms++) {
                 //WILL DEFINATELY ATTEND TO THIS LATER!
