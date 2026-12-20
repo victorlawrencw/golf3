@@ -550,7 +550,7 @@ var createScene = async function () {
     //BABYLON.Scene.FOGMODE_LINEAR;
 
     scene.fogColor = new BABYLON.Color3(0.2, 0.5, 0.8);
-    scene.fogDensity = 0.0025;
+    scene.fogDensity = 0.005;
 
     let positions = waterground.getVerticesData(BABYLON.VertexBuffer.PositionKind);
     const numberOfVertices = positions.length / 3;
