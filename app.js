@@ -404,14 +404,14 @@ var createScene = async function () {
     horizonplaner.rotation.x = Math.PI / 2;
     horizonplaner.isPickable = false;
 
-     const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
-     pureColorMat.diffuseColor = new BABYLON.Color3(0.0, 0.013, 0.1);//BEST COLOR POSSIBLE
-     pureColorMat.specularColor = new BABYLON.Color3(0, 0, 0);
-     pureColorMat.ambientColor = new BABYLON.Color3(0.031, 0.05, 0.26);
-     pureColorMat.emissiveColor = new BABYLON.Color3(0.3526, 0.4795, 0.86);
-     pureColorMat.specularPower = 0;
-     waterground.material = pureColorMat;
-     horizonplaner.material = pureColorMat
+    const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
+    pureColorMat.diffuseColor = new BABYLON.Color3(0.0, 0.013, 0.1);//BEST COLOR POSSIBLE
+    pureColorMat.specularColor = new BABYLON.Color3(0, 0, 0);
+    pureColorMat.ambientColor = new BABYLON.Color3(0.031, 0.05, 0.26);
+    pureColorMat.emissiveColor = new BABYLON.Color3(0.3526, 0.4795, 0.86);
+    pureColorMat.specularPower = 0;
+    waterground.material = pureColorMat;
+    horizonplaner.material = pureColorMat
 
     /*
         const waterShaderMat = new BABYLON.ShaderMaterial("waterWaveMat", scene, "waterWave", {
@@ -1687,34 +1687,36 @@ var createScene = async function () {
                 prevBallPos.copyFrom(ballPos);
             }
 
-            // Cast from slightly above the previous position down to the bottom of the current position
-            rayStart.set(prevBallPos.x, prevBallPos.y + ballRadius, prevBallPos.z);
-            rayEnd.set(ballPos.x, ballPos.y - ballRadius, ballPos.z);
+            //if (t_v > 0.5) {            
+                // Cast from slightly above the previous position down to the bottom of the current position
+                rayStart.set(prevBallPos.x, prevBallPos.y + ballRadius, prevBallPos.z);
+                rayEnd.set(ballPos.x, ballPos.y - ballRadius, ballPos.z);
 
-            havokRayResult.reset();
-            scene.getPhysicsEngine().raycastToRef(rayStart, rayEnd, havokRayResult);
+                havokRayResult.reset();
+                scene.getPhysicsEngine().raycastToRef(rayStart, rayEnd, havokRayResult);
 
-            if (havokRayResult.hasHit) {
-                const hitBody = havokRayResult.body;
-                const hitName = hitBody?.transformNode?.name?.toLowerCase() || "";
+                if (havokRayResult.hasHit) {
+                    const hitBody = havokRayResult.body;
+                    const hitName = hitBody?.transformNode?.name?.toLowerCase() || "";
 
-                // Ignore hits against the ball itself or the water trigger
-                if (hitName !== "ball" && hitName !== "water") {
-                    const surfaceY = havokRayResult.hitPointWorld.y;
-                    const ballBottomY = ballPos.y - ballRadius;
+                    // Ignore hits against the ball itself or the water trigger
+                    if (hitName !== "ball" && hitName !== "water") {
+                        const surfaceY = havokRayResult.hitPointWorld.y;
+                        const ballBottomY = ballPos.y - ballRadius;
 
-                    // If the bottom of the ball penetrated below the Havok surface
-                    if (ballBottomY < surfaceY - 0.02) {
-                        if (kicked != 0) {
-                            ball.position.y = surfaceY + ballRadius + 0.5;
-                            if (bv.y < 0) {
-                                ball.physicsBody.setLinearVelocity(new BABYLON.Vector3(bv.x, 0, bv.z));
+                        // If the bottom of the ball penetrated below the Havok surface
+                        if (ballBottomY < surfaceY - 0.02) {
+                            if (kicked != 0) {
+                                ball.position.y = surfaceY + ballRadius + 0.5;
+                                if (bv.y < 0) {
+                                    ball.physicsBody.setLinearVelocity(new BABYLON.Vector3(bv.x, 0, bv.z));
+                                }
                             }
+                            else { ball.position = startloc }
                         }
-                        else { ball.position = startloc }
                     }
                 }
-            }
+            //}
 
             // Save current position for the next frame
             prevBallPos.copyFrom(ball.getAbsolutePosition());
