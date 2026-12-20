@@ -886,6 +886,7 @@ var createScene = async function () {
     assetsManager.onTaskSuccessObservable.add(async function (task) {
         //disable ball physics for a while
         scene.physicsEnabled = false;
+        const bwhite = BABYLON.Color3.White();
 
         //still dont understand why I did this, removed their parent, and set positions to their own positions???
         /*if (courseloc == 'https://golf3.onrender.com/boredApes.glb/') {
@@ -1069,7 +1070,7 @@ var createScene = async function () {
                         });
                         m.renderOutline = true;
                         m.outlineWidth = 0.06;
-                        m.outlineColor = new BABYLON.Color3(1, 1, 1);
+                        m.outlineColor = bwhite
                         shadowGenerator.addShadowCaster(m);
                         m.receiveShadows = true;
                     }
@@ -1090,7 +1091,7 @@ var createScene = async function () {
                     m.receiveShadows = true;
                     m.renderOutline = true;
                     m.outlineWidth = 0.05;
-                    m.outlineColor = new BABYLON.Color3(1, 1, 1);
+                    m.outlineColor = bwhite
 
                 }
                 else if (mname.indexOf('breakable') > -1) {
@@ -1117,7 +1118,7 @@ var createScene = async function () {
                         new BABYLON.PhysicsAggregate(bouncerx, BABYLON.PhysicsShapeType.CONVEX_HULL, { mass: 1, restitution: restitution, friction: 0 }, scene);
                         m.renderOutline = true;
                         m.outlineWidth = 0.04;
-                        m.outlineColor = new BABYLON.Color3(1, 1, 1);
+                        m.outlineColor = bwhite
                         shadowGenerator.addShadowCaster(m);
                         m.receiveShadows = true;
 
@@ -1140,7 +1141,7 @@ var createScene = async function () {
 
                         m.renderOutline = true;
                         m.outlineWidth = 0.06;
-                        m.outlineColor = new BABYLON.Color3(1, 1, 1);
+                        m.outlineColor = bwhite
 
                     }
                 }
@@ -1206,7 +1207,7 @@ var createScene = async function () {
 
                             m.renderOutline = true;
                             m.outlineWidth = 0.06;
-                            m.outlineColor = new BABYLON.Color3(1, 1, 1);
+                            m.outlineColor = bwhite
 
 
                         }
@@ -1298,7 +1299,7 @@ var createScene = async function () {
                         //ENABLE OUTLINE
                         m.renderOutline = true;
                         m.outlineWidth = 0.04;
-                        m.outlineColor = new BABYLON.Color3(1, 1, 1);
+                        m.outlineColor = bwhite
                     }
 
                 }
