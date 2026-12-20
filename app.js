@@ -763,14 +763,14 @@ var createScene = async function () {
         pulser.scaleX = scale;
         pulser.scaleY = scale;
 
-        if (++counterwater % 4 === 0) {
+        if (++counterwater % 2 === 0) {
             timerr += 0.05;
             for (let i = 0; i < numberOfVertices; i++) {
                 const x = positions[i * 3];
                 const z = positions[i * 3 + 2];
 
-                const wave1 = Math.sin(x * 0.5 + timerr) * 0.4;
-                const wave2 = Math.cos(z * 0.4 + timerr * 0.8) * 0.4;
+                const wave1 = Math.sin(x * 0.5 + timerr) * 0.3;
+                const wave2 = Math.cos(z * 0.4 + timerr * 0.8) * 0.3;
 
                 positions[i * 3 + 1] = wave1 + wave2;
             }
