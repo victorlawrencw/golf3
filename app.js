@@ -1686,7 +1686,6 @@ var createScene = async function () {
             if (prevBallPos.lengthSquared() === 0) {
                 prevBallPos.copyFrom(ballPos);
             }
-
             //if (t_v > 0.5) {            
                 // Cast from slightly above the previous position down to the bottom of the current position
                 rayStart.set(prevBallPos.x, prevBallPos.y + ballRadius, prevBallPos.z);
@@ -1707,7 +1706,7 @@ var createScene = async function () {
                         // If the bottom of the ball penetrated below the Havok surface
                         if (ballBottomY < surfaceY - 0.02) {
                             if (kicked != 0) {
-                                ball.position.y = surfaceY + ballRadius + 0.5;
+                                ball.position.y = surfaceY + ballRadius + 0.01;
                                 if (bv.y < 0) {
                                     ball.physicsBody.setLinearVelocity(new BABYLON.Vector3(bv.x, 0, bv.z));
                                 }
