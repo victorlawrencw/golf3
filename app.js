@@ -52,6 +52,11 @@ let taggedM = [];
 let strtloc2;
 let state = new Map();
 state.set('kicks', 3);
+let isRELOAD = false;
+let courseAggregates = [];
+let courseExtras = []; // Holds voxel destructibles, glass shard systems, etc.
+let wateragg = null;
+let nol = null;
 
 const color1 = new BABYLON.Color3(0.1, 0.9, 0.1);//green
 const color2 = new BABYLON.Color3(0.9, 0.9, 0.1);//yellow
@@ -354,6 +359,9 @@ var createScene = async function () {
     var water = BABYLON.MeshBuilder.CreateBox('water', { width: 500, height: 0.5, depth: 500 }, scene);
     water.position.y = 0;
     water.material = watermat;
+    wateragg = new BABYLON.PhysicsAggregate(water, BABYLON.PhysicsShapeType.BOX, { restitution: 0, friction: 15, mass: 0 }, scene);
+    wateragg.body.setPrestepType(BABYLON.PhysicsPrestepType.TELEPORT);
+
 
     let waterground = BABYLON.MeshBuilder.CreateGround('wave', { width: 300, height: 300, subdivisions: 50, updatable: true }, scene);
     waterground.receiveShadows = true;
@@ -997,13 +1005,9 @@ var createScene = async function () {
             }
 
             //THE WATER IS RIGHT BELOW THE COURSE, ONCE THE BALL HITS THE MESH IT WILL RESET THE BALL... while the helper ground will show the shadow. this setup will increase performance
-            wateragg = new BABYLON.PhysicsAggregate(water, BABYLON.PhysicsShapeType.BOX, { restitution: 0, friction: 15, mass: 0 }, scene);
-
             const { min } = gitcourse.getHierarchyBoundingVectors(true);
             //rootNode.position.y -= min.y;
 
-
-            wateragg.body.setPrestepType(BABYLON.PhysicsPrestepType.TELEPORT);
             water.position.y = (min.y);//the most lowest meshes' end, this ensures the ball hits the limit fast enough
             gM('grassHolder').position.y = min.y;
             waterground.position.y = (min.y + (startbbx));
@@ -1107,6 +1111,8 @@ var createScene = async function () {
                             //if it collided against ball, it will explode
                             if (collision.collidedAgainst.transformNode.name == 'ball') { explode(origin, strength, radius, cdx, explosivex); explosivex.dispose() }
                         });
+                        courseAggregates.push(expag);
+
                         m.renderOutline = true;
                         m.outlineWidth = 0.06;
                         m.outlineColor = bwhite
@@ -1125,8 +1131,12 @@ var createScene = async function () {
                     if (mname.length > iom + 5) thr = Number(mname.slice(iom + 5, iom + 6));
                     if (mname.length > iom + 6) massx = Number(mname.slice(iom + 6, iom + 7));
 
-                    await createShards(m, { mass: massx, threshhold: thr });
+                    const shardexp = await createShards(m, { mass: massx, threshhold: thr });
+
                     shadowGenerator.addShadowCaster(m);
+                    courseAggregates.push(shardexp);
+                    courseExtras.push(m);
+
                     m.receiveShadows = true;
                     m.renderOutline = true;
                     m.outlineWidth = 0.05;
@@ -1139,6 +1149,8 @@ var createScene = async function () {
                         voxelSize: 0.25, fitTo: 6, shadowGenerator: shadowGenerator, fillDepth: 3
                     });
                     vox.watch(ball);
+                    courseExtras.push(vox);
+
                     //vox.addImpactor(ball);
                     vox.renderOutline = true;
                     vox.outlineWidth = 0.06;
@@ -1521,7 +1533,7 @@ var createScene = async function () {
 
 
         /****** SPECIAL SECTION ******/
-        scene.onBeforeRenderObservable.add(async () => {
+        rend = scene.onBeforeRenderObservable.add(async () => {
             //pipeline.depthOfField.focusDistance = camera.radius * 1000;//might not work
             if (failsafe == 1) return
             else if (failsafe == 0 && scene.physicsEnabled == false) scene.physicsEnabled = true;
@@ -1947,12 +1959,14 @@ var createScene = async function () {
     //LOADERS
     //CONTROLLING AN ENCLOSED CODE FROM THE OUTSIDE
     ge('large-importer').onchange = function (evt) {
+        isRELOAD = !evt.isTrusted;
+
         for (const key in BABYLON.FilesInput.FilesToLoad) {
             if (Object.prototype.hasOwnProperty.call(BABYLON.FilesInput.FilesToLoad, key)) {
                 delete BABYLON.FilesInput.FilesToLoad[key];
             }
         }
-        
+
         file = (evt.target.files)[0];
         //let fileI = new BABYLON.FilesInput(engine, null, scene);
         //const newGame = true;
@@ -1990,6 +2004,7 @@ var createScene = async function () {
     }
 
     async function urlOpener(urlx) {
+        resetGameState();
         let urldata;
 
         if (urlx == undefined) urldata = document.getElementById("inputz").value;
@@ -2019,7 +2034,32 @@ var createScene = async function () {
 
     async function fullreset() {
         failsafe = 1;
-        //scene.onBeforeRenderObservable.remove(rend);
+
+        // 1. Remove previous render loop observer
+        if (rend) {
+            scene.onBeforeRenderObservable.remove(rend);
+            rend = null;
+        }
+
+        if (realputter) {
+            realputter.parent = null;
+            realputter.setEnabled(false);
+        }
+
+        courseAggregates.forEach(agg => {
+            if (agg) agg.dispose();
+        });
+        courseAggregates.length = 0;
+
+        courseExtras.forEach(extra => {
+            if (extra && typeof extra.dispose === 'function') {
+                extra.dispose();
+            }
+        });
+
+        courseExtras.length = 0;
+
+        scene.onBeforeRenderObservable.remove(rend);
         importedmeshes.forEach(function (im) {
             if (scene.getMeshByUniqueId(im) != null) {
 
@@ -2034,10 +2074,14 @@ var createScene = async function () {
                 scene.getMeshByUniqueId(im).dispose()
             }
         });
-        gM("boxx").dispose();
-        gM('inpointer').dispose();
-        gM('disc_putt').dispose();
-        gM('holder').dispose(false, true);
+
+
+        gM("boxx")?.dispose(false, true);
+        gM("inpointer")?.dispose();
+        gM("disc_putt")?.dispose();
+        gM("holder")?.dispose(false, true);
+
+        taggedM.length = 0;
         stoppedx = false;
     }
 
@@ -2060,9 +2104,11 @@ var createScene = async function () {
     }
 
     function finishedsetup() {
+        if (isRELOAD == true) { loader.click(); return }
+
         const nrn = random_name;
         //WHEN THE WHOLE SCENE HAS BEEN SET COMPLETELY
-        if (courseloc != 'https://golf3.onrender.com/boredApes.glb/' && loadtype == 'file') {
+        if (courseloc != 'https://golf3.onrender.com/boredApes.glb/' && loadtype == 'file' && !isRELOAD) {
             loader.innerHTML = "Capturing Preview";
             //FAST 10 secs SCREENSHOT FOR GOLF COURSE SHOWCASE... this will be useful when other users are looking for a particular course.
             if (gT('courseCHILD').length > 0) {
@@ -2178,6 +2224,34 @@ var createScene = async function () {
     });
 
 
+    function resetGameState() {
+        isRELOAD = true;
+        //Reset win/loss and movement flags
+        xyz = 0;
+        kicked = 0;
+        actt = false;
+        stoppedx = false;
+        resetalready = false;
+        animswitch = 0;
+
+        //Reset kicks count to default (3) and rebuild UI buttons
+        state.set('kicks', 3);
+        ge('infoblock').innerHTML = '';
+        for (let i = 0; i < 3; i++) {
+            let dud = document.createElement('button');
+            dud.className = 'buttons duds';
+            ge('infoblock').appendChild(dud);
+        }
+        checkkicks();
+
+        //Reset timer and HUD counters
+        sessionStorage.setItem('start time', Date.now());
+        ge('kicked').innerHTML = 'played 0 times';
+
+        // 4. Clear stale tagged course meshes array
+        taggedM.length = 0;
+    }
+
     ///////PLAY BUTTON HERE
     ge('play').onclick = function () {
         ge('menu').style.opacity = '0';
@@ -2196,7 +2270,8 @@ var createScene = async function () {
     }
 
     ge('replaycl').onclick = function () {
-        if (loadtype = 'url') {
+        resetGameState()
+        if (loadtype === 'url') {
             //reload the course through url
             urlOpener(courseloc)
         }
@@ -2285,11 +2360,26 @@ var createScene = async function () {
 
     ge('homer').onclick = function () {
         ge('won').style.display = 'none';
+        ge('ingamemenu').style.display = 'none';
+        ge('gameMenu').style.display = 'none';
+
         ge('menu').style.display = 'block';
+        ge('menu').style.opacity = '1';
         ge('menu').style.pointerEvents = 'auto';
 
-        if (loadtype) replayGame();
+        resetGameState();
+
+        if (loadtype === 'url') {
+            urlOpener(courseloc);
+        } else if (loadtype === 'file') {
+            const eventx = new Event('change', { bubbles: true });
+            ge('large-importer').dispatchEvent(eventx);
+        }
+
         camera.useAutoRotationBehavior = true;
+        if (camera.autoRotationBehavior) {
+            camera.autoRotationBehavior.idleRotationSpeed = 0.1;
+        }
     }
 
 

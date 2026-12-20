@@ -1151,6 +1151,7 @@ async function createShards(mesh, options, callback) {
     let broken = false;
     const expag = new BABYLON.PhysicsAggregate(m, BABYLON.PhysicsShapeType.CONVEX_HULL, options, scene);
     expag.setCollisionCallbackEnabled(true);
+
     (m.physicsBody.getCollisionObservable).add(function (collision) {
         if (collision.collidedAgainst.transformNode.name == 'ball') {
             //break the glass hehehehehe
@@ -1224,4 +1225,6 @@ async function createShards(mesh, options, callback) {
         }
     };
     if (callback) callback()
+
+        return expag
 }
