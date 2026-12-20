@@ -44,6 +44,7 @@ let threshholdz = [[], [], [], [], []];
 let unq1;
 let attm = 0;
 let tpulse = 0;
+let startbbx;
 const pspeed = 0.05;
 const pamp = 0.1;
 const totalCountr = 20;
@@ -157,7 +158,7 @@ var createScene = async function () {
 
     // Scene
     let scene = new BABYLON.Scene(engine);
-    scene.clearColor = new BABYLON.Color3(0.2, 0.6, 0.95)
+    scene.clearColor = new BABYLON.Color3(0.54, 0.77, 0.98)
     scene.collisionsEnabled = true;
 
     const hvk = await HavokPhysics();
@@ -320,20 +321,21 @@ var createScene = async function () {
     shadowmat.alpha = 0.2;
 
     var water = BABYLON.MeshBuilder.CreateBox('water', { width: 500, height: 0.5, depth: 500 }, scene);
-    //water.scaling = new BABYLON.Vector3(10, .001, 10);
     water.position.y = 0;
     water.material = watermat;
 
     let waterground = BABYLON.MeshBuilder.CreateGround('wave', { width: 300, height: 300, subdivisions: 50, updatable: true }, scene);
     waterground.receiveShadows = true;
 
-    let horizonplaner = BABYLON.MeshBuilder.CreateDisc('HORIZON', { radius: 700, tessellation: 64, updatable: false }, scene)
+    const horizonplaner = BABYLON.MeshBuilder.CreateDisc('HORIZON', { radius: 700, tessellation: 64, updatable: false }, scene)
+    horizonplaner.rotation.x = Math.PI/2;
 
     const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
-    pureColorMat.diffuseColor = new BABYLON.Color3(0.04, 0.20, 0.93);//BEST COLOR POSSIBLE
+    pureColorMat.diffuseColor = new BABYLON.Color3(0.0, 0.013, 0.1);//BEST COLOR POSSIBLE
     pureColorMat.specularColor = new BABYLON.Color3(0.05, 0.41, 0.85);
-    pureColorMat.ambientColor = new BABYLON.Color3(0.1, 0.2, 0.93);
-    pureColorMat.emissiveColor = new BABYLON.Color3(0.0056, 0.227, 0.56);
+    pureColorMat.ambientColor = new BABYLON.Color3(0.031, 0.05, 0.26);
+    pureColorMat.emissiveColor = new BABYLON.Color3(0.3526, 0.4795, 0.86);
+    pureColorMat.specularPower = 0.4;
     waterground.material = pureColorMat;
     horizonplaner.material = pureColorMat
 
@@ -897,7 +899,7 @@ var createScene = async function () {
         //root.computeWorldMatrix(true);
 
 
-        let startbbx = (gM("start").getBoundingInfo().boundingBox.extendSize.y * gM("start").scaling.y);
+        startbbx = (gM("start").getBoundingInfo().boundingBox.extendSize.y * gM("start").scaling.y);
         startsize = startbbx;
 
         let checkerx = [];
