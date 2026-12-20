@@ -1293,9 +1293,9 @@ var createScene = async function () {
                 }
                 else if (mname.indexOf("course") > -1) {
                     {
-                        coursex.computeWorldMatrix(true);
                         let iom = mname.indexOf("course");
                         let coursex = m;
+                        coursex.computeWorldMatrix(true);
 
                         let restitution = 0;
                         let friction = 400;
