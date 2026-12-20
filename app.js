@@ -400,18 +400,18 @@ var createScene = async function () {
     waterground.receiveShadows = true;
     waterground.isPickable = false;
 
-    const horizonplaner = BABYLON.MeshBuilder.CreateDisc('HORIZON', { radius: 700, tessellation: 32, updatable: false }, scene)
+    const horizonplaner = BABYLON.MeshBuilder.CreateDisc('HORIZON', { radius: 700, tessellation: 32, updatable: true }, scene)
     horizonplaner.rotation.x = Math.PI / 2;
     horizonplaner.isPickable = false;
 
-    /* const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
+     const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
      pureColorMat.diffuseColor = new BABYLON.Color3(0.0, 0.013, 0.1);//BEST COLOR POSSIBLE
      pureColorMat.specularColor = new BABYLON.Color3(0, 0, 0);
      pureColorMat.ambientColor = new BABYLON.Color3(0.031, 0.05, 0.26);
      pureColorMat.emissiveColor = new BABYLON.Color3(0.3526, 0.4795, 0.86);
      pureColorMat.specularPower = 0;
      waterground.material = pureColorMat;
-     horizonplaner.material = pureColorMat*/
+     horizonplaner.material = pureColorMat
 
     /*
         const waterShaderMat = new BABYLON.ShaderMaterial("waterWaveMat", scene, "waterWave", {
@@ -424,7 +424,7 @@ var createScene = async function () {
     waterShaderMat.setColor3("crestColor", new BABYLON.Color3(0.55, 0.70, 0.98));
     waterShaderMat.setFloat("time", 0.0);
     
-    waterground.material = waterShaderMat;*/
+    waterground.material = waterShaderMat;
 
 
     const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
@@ -436,7 +436,7 @@ var createScene = async function () {
 
     // Clone pureColorMat for the animated water so horizonplaner stays flat
     const waterWaveMat = pureColorMat.clone("waterWaveMat");
-    const waterWavePlugin = new WaterWavePlugin(waterWaveMat);
+    const waterWavePlugin = new WaterWavePlugin(waterWaveMat);*/
 
     ge('lighth').onclick = changelight;
     ge('lightbtn').onclick = changelight;
@@ -764,7 +764,7 @@ var createScene = async function () {
         pulser.scaleX = scale;
         pulser.scaleY = scale;
 
-        /*if (++counterwater % 4 === 0) {
+        if (++counterwater % 4 === 0) {
 
             for (let i = 0; i < numberOfVertices; i++) {
                 const x = positions[i * 3];
@@ -782,10 +782,10 @@ var createScene = async function () {
             let normals = waterground.getVerticesData(BABYLON.VertexBuffer.NormalKind);
             BABYLON.VertexData.ComputeNormals(positions, indices, normals);
             waterground.updateVerticesData(BABYLON.VertexBuffer.NormalKind, normals);
-        }*/
+        }
 
         // GPU updates all wave vertices in one uniform call
-        waterWavePlugin.time = timerr;
+        //waterWavePlugin.time = timerr;
 
 
         //SPS PARTICLES EFFECT ANIMATION HERE
