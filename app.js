@@ -611,7 +611,7 @@ var createScene = async function () {
         const dist = BABYLON.Vector3.Distance(particle.position, origin);
 
         if (dist >= maxDistance) {
-            sps.recycleParticle(particle);
+            SPS.recycleParticle(particle);
             return particle;
         }
 
