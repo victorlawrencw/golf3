@@ -768,7 +768,7 @@ var createScene = async function () {
         //now we create a new one
         switch (gshape) {
             case null:
-                ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: startbbx, subdivisions: 4, flat: true }, scene);
+                ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: (startbbx*2), subdivisions: 4, flat: true }, scene);
                 new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                 break;
             case "Box":
@@ -780,7 +780,7 @@ var createScene = async function () {
                 new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.CYLINDER, phs, scene);
                 break;
             case "Sphere":
-                ball = BABYLON.MeshBuilder.CreateGoldberg("ball", { size: startbbx }, scene);
+                ball = BABYLON.MeshBuilder.CreateGoldberg("ball", { size: startbbx*2 }, scene);
                 new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                 break;
             case "Voxel":
@@ -986,7 +986,7 @@ var createScene = async function () {
             if (gM('ball') == null) {
                 switch (gshape) {
                     case null:
-                        ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: startbbx, subdivisions: 4, flat: true }, scene);
+                        ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: (startbbx*2), subdivisions: 4, flat: true }, scene);
                         ball.position.copyFrom(startloc);
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                         break;
@@ -1001,13 +1001,14 @@ var createScene = async function () {
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.CYLINDER, phs, scene);
                         break;
                     case "Sphere":
-                        ball = BABYLON.MeshBuilder.CreateGoldberg("ball", { size: startbbx }, scene);
+                        ball = BABYLON.MeshBuilder.CreateGoldberg("ball", { size: (startbbx*2) }, scene);
                         ball.position.copyFrom(startloc);
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                         break;
                     case "Voxel":
                         voxelBALL.isVisible = true;
                         ball = voxelBALL;
+                        ball.scaling.setAll(startbbx);
                         ball.position.copyFrom(startloc);
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                         break;
@@ -1346,7 +1347,7 @@ var createScene = async function () {
                 }
                 if (ms == (task.loadedMeshes.length - 1)) {
                     ball.physicsBody.disablePreStep = false;
-                    ball.position = startloc;
+                    //ball.position = startloc;
                     state.set('checkpoint', rvec(startloc));
                     finishedsetup()
                 }
