@@ -451,7 +451,7 @@ var createScene = async function () {
         lightingx = newlight;
 
         //toggle lighting and mention what light is set
-        showToast('Lighting changed', 2, 1000);
+        showToast(lightingx+' lighting', 2, 1000);
 
         if (lightingx == 'natural') elight.intensity = 5;
         else if (lightingx == 'bright') elight.intensity = 7;
@@ -524,15 +524,33 @@ var createScene = async function () {
     sun.freezeWorldMatrix();
 
 
+
+
+
     //LOAD ALL IMPORTANT GAME ASSETS
     //LOADING THE VOXEL BALL, IT IS ONLY 3KB
     const loaded = await BABYLON.SceneLoader.ImportMeshAsync("mesh", "https://golf3.onrender.com/assets/", "nomatball.glb", scene);
-    const voxelBALL = loaded.meshes[0];
+    const voxelBALL = loaded.meshes[1];
+    voxelBALL.setParent(null)
+    loaded.meshes[0].dispose()
     voxelBALL.isVisible = false;
 
     const realputterx = await BABYLON.SceneLoader.ImportMeshAsync("mesh", "https://golf3.onrender.com/assets/", "golfputter.glb", scene);
-    const realputter = realputterx.meshes[0];
+    const realputter = realputterx.meshes[1];
+    realputter.setParent(null);
+    realputterx.meshes[0].dispose();
+    const pivotNode = new BABYLON.TransformNode('pivotp', scene);
+    pivotNode.position = new BABYLON.Vector3(0, 1.5, 0);//just a little to the top
     realputter.setEnabled(false);
+
+
+
+
+    ///////IMPORTED MESH ASSETS END
+
+
+
+
 
 
     //load all sound tracks
@@ -547,6 +565,12 @@ var createScene = async function () {
         BABYLON.CreateSoundAsync('sclick', 'assets/sounds/mixkit-single-classic-click-1116.wav'),
         BABYLON.CreateSoundAsync('music', 'assets/pripac-cozy-game-beats-323490.mp3', { autoplay: true, loop: true })
     ]);
+
+
+
+
+    ///////////////ALL ASSETS LOADED
+
 
     //USER ASSETS LOADER
     let assetsManager = new BABYLON.AssetsManager(scene);
@@ -647,13 +671,14 @@ var createScene = async function () {
             camera.detachControl(canvas)
             freecam.attachControl(canvas, true);
             freecam.target = gM('ball').getAbsolutePosition();
+            showToast('Wander your eyes', 1, 2000);
         }
         else {
+            showToast('Gaze upon thy ball!', 1, 2000);
             scene.activeCamera = camera;
             freecam.detachControl(canvas)
             camera.attachControl(canvas, true);
         }
-        showToast('Camera switched', 1, 2000);
     }
 
 
@@ -994,9 +1019,44 @@ var createScene = async function () {
             BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease).onAnimationEnd = () => { cdde.dispose() }
     }
 
+    function setSize(mesh, axis, targetSize) {
+        mesh.computeWorldMatrix(true);
+        const bbi = mesh.getBoundingInfo();
+        const size = bbi.boundingBox.maximumWorld.subtract(bbi.boundingBox.minimumWorld);
+        const currentSize = size[axis];
+        if (currentSize === 0) return;
+
+        const factor = targetSize / currentSize;
+        mesh.scaling.scaleInPlace(factor);
+
+    }
+
+
+    function swingPutter(pivot, startAngle, endAngle, scene, onComplete){
+        const fps = 60;
+        const totalFrames = 10; // 0.5 seconds
+
+        // Ease-in gives acceleration toward the bottom of the arc (impact)
+        const ease = new BABYLON.QuadraticEase();
+        ease.setEasingMode(BABYLON.EasingFunction.EASINGMODE_EASEIN);
+
+        BABYLON.Animation.CreateAndStartAnimation(
+            "puttSwing",
+            pivot,
+            "rotation.z",
+            fps,
+            totalFrames,
+            startAngle,
+            endAngle,
+            BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, // Play once, no loop/ping-pong
+            ease,
+            onComplete
+        );
+    }
 
 
     assetsManager.onTaskSuccessObservable.add(async function (task) {
+        realputter.setParent(null);
         //disable ball physics for a while
         scene.physicsEnabled = false;
         const bwhite = BABYLON.Color3.White();
@@ -1062,8 +1122,15 @@ var createScene = async function () {
             }
 
 
-            startbbx = (stmesh.getBoundingInfo().boundingBox.extendSize.y * stmesh.scaling.y);
+            startbbx = (stmesh.getBoundingInfo().boundingBox.extendSizeWorld.y * 2);//full start mesh height
             startsize = startbbx;
+
+            //realputter.scaling.setAll(startbbx * 20);//set imported putter size
+            setSize(realputter, 'y', startbbx*18);
+            pivotNode.position = realputter.getBoundingInfo().boundingBox.extendSizeWorld.y*2
+            realputter.setParent(pivotNode);
+
+            setSize(voxelBALL, 'y', startbbx);//set imported ball size
 
             xyz = 0;
             let bbxz;
@@ -1509,7 +1576,6 @@ var createScene = async function () {
             realputter.setEnabled(true)
         }
 
-
         var inpointer = BABYLON.MeshBuilder.CreateBox("inpointer", { size: 0.13 }, scene);
         inpointer.parent = pulling_disk;
         inpointer.isPickable = false;
@@ -1687,34 +1753,34 @@ var createScene = async function () {
                 prevBallPos.copyFrom(ballPos);
             }
             //if (t_v > 0.5) {            
-                // Cast from slightly above the previous position down to the bottom of the current position
-                rayStart.set(prevBallPos.x, prevBallPos.y + ballRadius, prevBallPos.z);
-                rayEnd.set(ballPos.x, ballPos.y - ballRadius, ballPos.z);
+            // Cast from slightly above the previous position down to the bottom of the current position
+            rayStart.set(prevBallPos.x, prevBallPos.y + ballRadius, prevBallPos.z);
+            rayEnd.set(ballPos.x, ballPos.y - ballRadius, ballPos.z);
 
-                havokRayResult.reset();
-                scene.getPhysicsEngine().raycastToRef(rayStart, rayEnd, havokRayResult);
+            havokRayResult.reset();
+            scene.getPhysicsEngine().raycastToRef(rayStart, rayEnd, havokRayResult);
 
-                if (havokRayResult.hasHit) {
-                    const hitBody = havokRayResult.body;
-                    const hitName = hitBody?.transformNode?.name?.toLowerCase() || "";
+            if (havokRayResult.hasHit) {
+                const hitBody = havokRayResult.body;
+                const hitName = hitBody?.transformNode?.name?.toLowerCase() || "";
 
-                    // Ignore hits against the ball itself or the water trigger
-                    if (hitName !== "ball" && hitName !== "water") {
-                        const surfaceY = havokRayResult.hitPointWorld.y;
-                        const ballBottomY = ballPos.y - ballRadius;
+                // Ignore hits against the ball itself or the water trigger
+                if (hitName !== "ball" && hitName !== "water") {
+                    const surfaceY = havokRayResult.hitPointWorld.y;
+                    const ballBottomY = ballPos.y - ballRadius;
 
-                        // If the bottom of the ball penetrated below the Havok surface
-                        if (ballBottomY < surfaceY - 0.02) {
-                            if (kicked != 0) {
-                                ball.position.y = surfaceY + ballRadius + 0.01;
-                                if (bv.y < 0) {
-                                    ball.physicsBody.setLinearVelocity(new BABYLON.Vector3(bv.x, 0, bv.z));
-                                }
+                    // If the bottom of the ball penetrated below the Havok surface
+                    if (ballBottomY < surfaceY - 0.1) {
+                        if (kicked != 0) {
+                            ball.position.y = surfaceY + ballRadius + 0.01;
+                            if (bv.y < 0) {
+                                ball.physicsBody.setLinearVelocity(new BABYLON.Vector3(bv.x, 0, bv.z));
                             }
-                            else { ball.position = startloc }
                         }
+                        else { ball.position = startloc }
                     }
                 }
+            }
             //}
 
             // Save current position for the next frame
@@ -1767,46 +1833,46 @@ var createScene = async function () {
                 }, 2000)
 
             }
-            else if (isEND == true && xyz == 0 && kicked!=0) {
-                                setTimeout(() => {
+            else if (isEND == true && xyz == 0 && kicked != 0) {
+                setTimeout(() => {
                     let chp = state.get('checkpoint');
                     const exp = genExplosion(new BABYLON.Vector3(chp.x, chp.y, chp.z), scene);
                     exp.scaling.multiplyInPlace(new BABYLON.Vector3(3, 3, 3)); //BIGGER EXPLOSION
                 }, 500);
 
                 //USER WIN
-                
+
                 //Calculate finish time
                 const stt = parseInt(sessionStorage.getItem('start time'));
                 const endtime = ((Date.now() - stt) / 1000).toFixed(2);
 
-                setTimeout(()=>{
-                music.setVolume(1);
-                ge('losewinin').innerHTML = "YOU WIN";
-                ge('losewinin').style.color = "var(-green)";
-                ge("won").style.display = "flex";
-                camera.useAutoRotationBehavior = true;
+                setTimeout(() => {
+                    music.setVolume(1);
+                    ge('losewinin').innerHTML = "YOU WIN";
+                    ge('losewinin').style.color = "var(-green)";
+                    ge("won").style.display = "flex";
+                    camera.useAutoRotationBehavior = true;
 
 
-                ge('wintime').innerHTML = 'Time :- ' + endtime + ' seconds';
+                    ge('wintime').innerHTML = 'Time :- ' + endtime + ' seconds';
 
-                xyz = 1;
+                    xyz = 1;
 
-                //ask if user wants to replay or go to menu to load a new course
+                    //ask if user wants to replay or go to menu to load a new course
 
 
-                //Save to SERVER if user is logged in!
-                if (Parse.User.current()) {
-                    const levels = Parse.Object.extend("record");
-                    const lve = new levels();
-                    lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'won' }).then((levels) => {
-                        console.log('saved info');
-                    },
-                        (error) => {
-                            console.log(error)
-                        }
-                    );
-                }
+                    //Save to SERVER if user is logged in!
+                    if (Parse.User.current()) {
+                        const levels = Parse.Object.extend("record");
+                        const lve = new levels();
+                        lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'won' }).then((levels) => {
+                            console.log('saved info');
+                        },
+                            (error) => {
+                                console.log(error)
+                            }
+                        );
+                    }
                 }, 2000)
             }
             else {
@@ -1954,7 +2020,7 @@ var createScene = async function () {
             spect.position.copyFrom(ball.position);
         });
 
-
+        let torad = 0;
         //NORMALIZE PICKER POSITION.
         function mousemovef(pickResult) {
             if (!pickResult.hit || !pickResult.pickedPoint) return;
@@ -2000,8 +2066,9 @@ var createScene = async function () {
                         if (realputter.isEnabled() == false) realputter.setEnabled(true);
 
                         //here we give it movement
-                        //realputter.setAbsolutePosition(pickResult.pickedPoint);//first distance
-
+                        realputter.position.z = distance * 0.2;//first distance
+                        torad = (distance / 4) * 60;
+                        pivotNode.rotation.x = BABYLON.Tools.ToRadians(torad);
                     }
                     else {
                         shadower.position.z = distance * 0.8;
@@ -2055,6 +2122,12 @@ var createScene = async function () {
                 scene.getPhysicsEngine().setSubTimeStep(1000 / 30)
                 //increase checking to prevent tunneling
                 if (xtrrx > 3.5) { scene.getPhysicsEngine().setSubTimeStep(1000 / 60) }
+                if (putted == 'Standard') {
+                    realputter.position.z = 0;//first distance
+                    swingPutter(gripPivot, torad, 0, scene, () => {
+                        console.log("Swingung!");
+                    });
+                }
                 //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
                 ball.physicsBody.applyImpulse(strr, ball.getAbsolutePosition());
                 //use impulse to adjust volume or hit sound
@@ -2069,6 +2142,10 @@ var createScene = async function () {
                 checkkicks()
             }
             else {
+                // Usage:
+                swingPutter(gripPivot, torad, 10, scene, () => {
+                    console.log("Swingung!");
+                });
                 //PULL THRESHOLD IS NOT REACHED
                 if (thxc == true) {
                     //call4thaputt();
