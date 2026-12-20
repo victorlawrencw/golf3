@@ -1706,10 +1706,13 @@ var createScene = async function () {
 
                     // If the bottom of the ball penetrated below the Havok surface
                     if (ballBottomY < surfaceY - 0.02) {
-                        ball.position.y = surfaceY + ballRadius + 0.01;
-                        if (bv.y < 0) {
-                            ball.physicsBody.setLinearVelocity(new BABYLON.Vector3(bv.x, 0, bv.z));
+                        if (kicked != 0) {
+                            ball.position.y = surfaceY + ballRadius + 0.5;
+                            if (bv.y < 0) {
+                                ball.physicsBody.setLinearVelocity(new BABYLON.Vector3(bv.x, 0, bv.z));
+                            }
                         }
+                        else { ball.position = startloc }
                     }
                 }
             }
