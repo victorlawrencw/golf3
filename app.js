@@ -1777,7 +1777,7 @@ const waterWavePlugin = new WaterWavePlugin(waterWaveMat);
                 }
                 else if (t_v < 0.05 && actt == false && stoppedx == false) {
 
-                    if (hitAny) {                    //ALLOW DRAG FUNCTION... stoppedx is a switcher for knwing if ball has stopped, actt is for knowing to enable drag
+                    if (hitANY) {                    //ALLOW DRAG FUNCTION... stoppedx is a switcher for knwing if ball has stopped, actt is for knowing to enable drag
                         if (stoppedx == false) {
                             genBoxTrail(0);
                             readytoplay.play();
