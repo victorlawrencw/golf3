@@ -58,8 +58,8 @@ let courseExtras = []; // Holds voxel destructibles, glass shard systems, etc.
 let wateragg = null;
 let nol = null;
 let hitANY;
-let idle = 1/30;
-let idle2 = 1000/30;
+let idle = 1 / 30;
+let idle2 = 1000 / 30;
 let currentrate;
 
 const color1 = new BABYLON.Color3(0.1, 0.9, 0.1);//green
@@ -150,7 +150,7 @@ var createScene = async function () {
   }
 `;
 
-                            BABYLON.Effect.ShadersStore["waterWaveVertexShader"] = `
+    BABYLON.Effect.ShadersStore["waterWaveVertexShader"] = `
     precision highp float;
     attribute vec3 position;
     uniform mat4 worldViewProjection;
@@ -167,7 +167,7 @@ var createScene = async function () {
     }
 `;
 
-BABYLON.Effect.ShadersStore["waterWaveFragmentShader"] = `
+    BABYLON.Effect.ShadersStore["waterWaveFragmentShader"] = `
     precision highp float;
     varying float vHeight;
     uniform vec3 baseColor;
@@ -408,39 +408,39 @@ BABYLON.Effect.ShadersStore["waterWaveFragmentShader"] = `
     horizonplaner.rotation.x = Math.PI / 2;
     horizonplaner.isPickable = false;
 
-   /* const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
-    pureColorMat.diffuseColor = new BABYLON.Color3(0.0, 0.013, 0.1);//BEST COLOR POSSIBLE
+    /* const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
+     pureColorMat.diffuseColor = new BABYLON.Color3(0.0, 0.013, 0.1);//BEST COLOR POSSIBLE
+     pureColorMat.specularColor = new BABYLON.Color3(0, 0, 0);
+     pureColorMat.ambientColor = new BABYLON.Color3(0.031, 0.05, 0.26);
+     pureColorMat.emissiveColor = new BABYLON.Color3(0.3526, 0.4795, 0.86);
+     pureColorMat.specularPower = 0;
+     waterground.material = pureColorMat;
+     horizonplaner.material = pureColorMat*/
+
+    /*
+        const waterShaderMat = new BABYLON.ShaderMaterial("waterWaveMat", scene, "waterWave", {
+        attributes: ["position"],
+        uniforms: ["worldViewProjection", "time", "baseColor", "crestColor"]
+    });
+    
+    // Matches your original pureColorMat emissive/ambient blue tones
+    waterShaderMat.setColor3("baseColor", new BABYLON.Color3(0.3526, 0.4795, 0.86));
+    waterShaderMat.setColor3("crestColor", new BABYLON.Color3(0.55, 0.70, 0.98));
+    waterShaderMat.setFloat("time", 0.0);
+    
+    waterground.material = waterShaderMat;*/
+
+
+    const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
+    pureColorMat.diffuseColor = new BABYLON.Color3(0.0, 0.013, 0.1);
     pureColorMat.specularColor = new BABYLON.Color3(0, 0, 0);
     pureColorMat.ambientColor = new BABYLON.Color3(0.031, 0.05, 0.26);
     pureColorMat.emissiveColor = new BABYLON.Color3(0.3526, 0.4795, 0.86);
     pureColorMat.specularPower = 0;
-    waterground.material = pureColorMat;
-    horizonplaner.material = pureColorMat*/
 
-/*
-    const waterShaderMat = new BABYLON.ShaderMaterial("waterWaveMat", scene, "waterWave", {
-    attributes: ["position"],
-    uniforms: ["worldViewProjection", "time", "baseColor", "crestColor"]
-});
-
-// Matches your original pureColorMat emissive/ambient blue tones
-waterShaderMat.setColor3("baseColor", new BABYLON.Color3(0.3526, 0.4795, 0.86));
-waterShaderMat.setColor3("crestColor", new BABYLON.Color3(0.55, 0.70, 0.98));
-waterShaderMat.setFloat("time", 0.0);
-
-waterground.material = waterShaderMat;*/
-
-
-const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
-pureColorMat.diffuseColor = new BABYLON.Color3(0.0, 0.013, 0.1);
-pureColorMat.specularColor = new BABYLON.Color3(0, 0, 0);
-pureColorMat.ambientColor = new BABYLON.Color3(0.031, 0.05, 0.26);
-pureColorMat.emissiveColor = new BABYLON.Color3(0.3526, 0.4795, 0.86);
-pureColorMat.specularPower = 0;
-
-// Clone pureColorMat for the animated water so horizonplaner stays flat
-const waterWaveMat = pureColorMat.clone("waterWaveMat");
-const waterWavePlugin = new WaterWavePlugin(waterWaveMat);
+    // Clone pureColorMat for the animated water so horizonplaner stays flat
+    const waterWaveMat = pureColorMat.clone("waterWaveMat");
+    const waterWavePlugin = new WaterWavePlugin(waterWaveMat);
 
     ge('lighth').onclick = changelight;
     ge('lightbtn').onclick = changelight;
@@ -788,8 +788,8 @@ const waterWavePlugin = new WaterWavePlugin(waterWaveMat);
             waterground.updateVerticesData(BABYLON.VertexBuffer.NormalKind, normals);
         }*/
 
-            // GPU updates all wave vertices in one uniform call
-           waterWavePlugin.time = timerr;
+        // GPU updates all wave vertices in one uniform call
+        waterWavePlugin.time = timerr;
 
 
         //SPS PARTICLES EFFECT ANIMATION HERE
@@ -1293,6 +1293,7 @@ const waterWavePlugin = new WaterWavePlugin(waterWaveMat);
                 }
                 else if (mname.indexOf("course") > -1) {
                     {
+                        coursex.computeWorldMatrix(true);
                         let iom = mname.indexOf("course");
                         let coursex = m;
 
@@ -1446,11 +1447,13 @@ const waterWavePlugin = new WaterWavePlugin(waterWaveMat);
                     if (putted == 'Classic' || putted == "Standard") labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
 
                     //this is the last mesh or node in the loaded task..
-                    scene.physicsEnabled = true;
                     failsafe = 0;
                 }
                 if (ms == (task.loadedMeshes.length - 1)) {
+                    ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
+                    ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
                     ball.physicsBody.disablePreStep = false;
+                    scene.physicsEnabled = true;
 
                     finishedsetup()
                 }
@@ -1781,7 +1784,7 @@ const waterWavePlugin = new WaterWavePlugin(waterWaveMat);
                         if (stoppedx == false) {
                             genBoxTrail(0);
                             readytoplay.play();
-                            scene.getPhysicsEngine().setSubTimeStep(1000/30);
+                            scene.getPhysicsEngine().setSubTimeStep(1000 / 30);
                         }
 
                         stoppedx = true;
@@ -1954,9 +1957,9 @@ const waterWavePlugin = new WaterWavePlugin(waterWaveMat);
                 //set as new checkpoint as well :)
                 let newpos = rvec(ball.position);
                 state.set('checkpoint', newpos);
-                scene.getPhysicsEngine().setSubTimeStep(1000/30)
+                scene.getPhysicsEngine().setSubTimeStep(1000 / 30)
                 //increase checking to prevent tunneling
-                if (xtrrx > 3.5) { scene.getPhysicsEngine().setSubTimeStep(1000/60) }
+                if (xtrrx > 3.5) { scene.getPhysicsEngine().setSubTimeStep(1000 / 60) }
                 //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
                 ball.physicsBody.applyImpulse(strr, ball.getAbsolutePosition());
                 //use impulse to adjust volume or hit sound
