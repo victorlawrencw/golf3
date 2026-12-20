@@ -400,7 +400,7 @@ BABYLON.Effect.ShadersStore["waterWaveFragmentShader"] = `
     water.isPickable = false;
 
 
-    let waterground = BABYLON.MeshBuilder.CreateGround('wave', { width: 300, height: 300, subdivisions: 50, updatable: true }, scene);
+    let waterground = BABYLON.MeshBuilder.CreateGround('wave', { width: 300, height: 300, subdivisions: 50, updatable: false }, scene);
     waterground.receiveShadows = true;
     waterground.isPickable = false;
 
@@ -417,7 +417,7 @@ BABYLON.Effect.ShadersStore["waterWaveFragmentShader"] = `
     waterground.material = pureColorMat;
     horizonplaner.material = pureColorMat*/
 
-
+/*
     const waterShaderMat = new BABYLON.ShaderMaterial("waterWaveMat", scene, "waterWave", {
     attributes: ["position"],
     uniforms: ["worldViewProjection", "time", "baseColor", "crestColor"]
@@ -428,8 +428,19 @@ waterShaderMat.setColor3("baseColor", new BABYLON.Color3(0.3526, 0.4795, 0.86));
 waterShaderMat.setColor3("crestColor", new BABYLON.Color3(0.55, 0.70, 0.98));
 waterShaderMat.setFloat("time", 0.0);
 
-waterground.material = waterShaderMat;
+waterground.material = waterShaderMat;*/
 
+
+const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
+pureColorMat.diffuseColor = new BABYLON.Color3(0.0, 0.013, 0.1);
+pureColorMat.specularColor = new BABYLON.Color3(0, 0, 0);
+pureColorMat.ambientColor = new BABYLON.Color3(0.031, 0.05, 0.26);
+pureColorMat.emissiveColor = new BABYLON.Color3(0.3526, 0.4795, 0.86);
+pureColorMat.specularPower = 0;
+
+// Clone pureColorMat for the animated water so horizonplaner stays flat
+const waterWaveMat = pureColorMat.clone("waterWaveMat");
+const waterWavePlugin = new WaterWavePlugin(waterWaveMat);
 
     ge('lighth').onclick = changelight;
     ge('lightbtn').onclick = changelight;
@@ -778,7 +789,7 @@ waterground.material = waterShaderMat;
         }*/
 
             // GPU updates all wave vertices in one uniform call
-           waterShaderMat.setFloat("time", timerr);
+           waterWavePlugin.time = timerr;
 
 
         //SPS PARTICLES EFFECT ANIMATION HERE

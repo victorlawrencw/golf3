@@ -1232,3 +1232,48 @@ async function createShards(mesh, options, callback) {
 
         return expag
 }
+
+
+class WaterWavePlugin extends BABYLON.MaterialPluginBase {
+    constructor(material) {
+        super(material, "WaterWave", 200, { "WATERWAVE": false });
+        this._enable(true);
+        this.time = 0;
+    }
+
+    getClassName() {
+        return "WaterWavePlugin";
+    }
+
+    prepareDefines(defines) {
+        defines["WATERWAVE"] = true;
+    }
+
+    getUniforms() {
+        return {
+            ubo: [{ name: "waveTime", size: 1, type: "float" }],
+            vertex: `
+                #ifdef WATERWAVE
+                    uniform float waveTime;
+                #endif
+            `
+        };
+    }
+
+    bindForSubMesh(uniformBuffer) {
+        uniformBuffer.updateFloat("waveTime", this.time);
+    }
+
+    getCustomCode(shaderType) {
+        if (shaderType === "vertex") {
+            return {
+                "CUSTOM_VERTEX_UPDATE": `
+                    #ifdef WATERWAVE
+                        positionUpdated.y += sin(positionUpdated.x * 0.5 + waveTime) * 0.4 + cos(positionUpdated.z * 0.4 + waveTime * 0.8) * 0.4;
+                    #endif
+                `
+            };
+        }
+        return null;
+    }
+}
