@@ -1424,6 +1424,21 @@ scene.onBeforeRenderObservable.add(() => {
 
 
 
+                            if (coursex.material.name == '__GLTFLoader._default' || scene.getMaterialByName("__GLTFLoader._default")) {
+                                let newdefault = new BABYLON.StandardMaterial("newdefault", scene);
+
+                                newdefault.specularColor = new BABYLON.Color3(.3, .3, .3);
+                                newdefault.specularPower = 1;
+                                newdefault.ambientColor = new BABYLON.Color3(.1, .1, .1);
+                                newdefault.diffuseColor = new BABYLON.Color3(.9, .9, .9);
+                                //coursex.material = newdefault;
+                            }
+                            else {/*load normal material*/ }
+
+
+
+
+
 
 
 

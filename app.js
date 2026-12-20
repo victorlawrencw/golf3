@@ -304,6 +304,36 @@ var createScene = async function () {
     watermat.backfaceCulling = false;
     watermat.alpha = 0;
 
+    var pullmat = new BABYLON.StandardMaterial("null", scene);
+    pullmat.alpha = 0;
+
+    var inmat = new BABYLON.StandardMaterial("nullx", scene);
+    inmat.diffuseColor = new BABYLON.Color3(0.8, 0.1, 0.2);
+
+    var blmat = new BABYLON.StandardMaterial("nullxy", scene);
+    blmat.diffuseColor = new BABYLON.Color3(0.8, 0.1, 0.2);
+    blmat.alpha = 0;
+
+    // 4. Enable needAlphaBlending for alpha support
+    const fillMat = new BABYLON.ShaderMaterial("fillMat", scene, "cupFill", {
+        attributes: ["position", "uv"],
+        uniforms: ["worldViewProjection", "fill", "time", "fillColor", "bgColor"],
+        needAlphaBlending: true,
+    });
+
+    // 5. Set Color4 values (R, G, B, A)
+    fillMat.setColor4("fillColor", new BABYLON.Color4(0.15, 0.65, 0.95, 0.9));  // Semi-transparent blue
+    fillMat.setColor4("bgColor", new BABYLON.Color4(0.15, 0.15, 0.18, 0.8));
+    fillMat.setFloat("fill", 0.0);
+
+
+
+    const nol = new BABYLON.SelectionOutlineLayer('outlay', scene);
+    nol.outlineColor = bwhite;
+    nol.outlineThickness = 1;
+    nol.occlusionStrength = 0.1;
+    nol.occlusionThreshold = 0.0001;
+
     const dynTex = new BABYLON.DynamicTexture("discTex", { width: 256, height: 256 }, scene, true);
     dynTex.hasAlpha = true;
 
@@ -472,6 +502,8 @@ var createScene = async function () {
         }
     });
 
+
+    assetsManager.reset();
 
     //load default course :)
     if (courseloc == undefined) { courseloc = 'https://golf3.onrender.com/boredApes.glb/' }
@@ -769,7 +801,7 @@ var createScene = async function () {
         //now we create a new one
         switch (gshape) {
             case null:
-                ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: (startbbx*2), subdivisions: 4, flat: true }, scene);
+                ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: (startbbx * 2), subdivisions: 4, flat: true }, scene);
                 new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                 break;
             case "Box":
@@ -781,7 +813,7 @@ var createScene = async function () {
                 new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.CYLINDER, phs, scene);
                 break;
             case "Sphere":
-                ball = BABYLON.MeshBuilder.CreateGoldberg("ball", { size: startbbx*2 }, scene);
+                ball = BABYLON.MeshBuilder.CreateGoldberg("ball", { size: startbbx * 2 }, scene);
                 new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                 break;
             case "Voxel":
@@ -988,7 +1020,7 @@ var createScene = async function () {
             if (gM('ball') == null) {
                 switch (gshape) {
                     case null:
-                        ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: (startbbx*1.5), subdivisions: 4, flat: true }, scene);
+                        ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: (startbbx * 1.5), subdivisions: 4, flat: true }, scene);
                         ball.position.copyFrom(startloc);
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                         break;
@@ -1003,7 +1035,7 @@ var createScene = async function () {
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.CYLINDER, phs, scene);
                         break;
                     case "Sphere":
-                        ball = BABYLON.MeshBuilder.CreateGoldberg("ball", { size: (startbbx*1.5) }, scene);
+                        ball = BABYLON.MeshBuilder.CreateGoldberg("ball", { size: (startbbx * 1.5) }, scene);
                         ball.position.copyFrom(startloc);
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                         break;
@@ -1020,15 +1052,6 @@ var createScene = async function () {
                 ball.physicsBody.disablePreStep = true;
                 ball.physicsBody.setLinearVelocity(new BABYLON.Vector3(0, 0, 0));
 
-                let trailM = new BABYLON.StandardMaterial('trailm', scene);
-                trailM.diffuseColor = new BABYLON.Color3(0.8, 0.7, 0.7); //A PERFECT GRAY!
-                trailM.alpha = 0.08; //SWEET IN THE MIDDLE
-
-                const nol = new BABYLON.SelectionOutlineLayer('outlay', scene);
-                nol.outlineColor = bwhite;
-                nol.outlineThickness = 1;
-                nol.occlusionStrength = 0.1;
-                nol.occlusionThreshold = 0.0001;
 
                 nol.addSelection(ball);
 
@@ -1203,16 +1226,6 @@ var createScene = async function () {
                             BABYLON.Tags.AddTagsTo(coursex, 'courseCHILD');
                             taggedM.push(coursex);
 
-                            if (coursex.material.name == '__GLTFLoader._default' || scene.getMaterialByName("__GLTFLoader._default")) {
-                                let newdefault = new BABYLON.StandardMaterial("newdefault", scene);
-
-                                newdefault.specularColor = new BABYLON.Color3(.3, .3, .3);
-                                newdefault.specularPower = 1;
-                                newdefault.ambientColor = new BABYLON.Color3(.1, .1, .1);
-                                newdefault.diffuseColor = new BABYLON.Color3(.9, .9, .9);
-                                //coursex.material = newdefault;
-                            }
-                            else {/*load normal material*/ }
                             /*const clonedc = m.clone('shadowcourse', null, false, false);
                             clonedc.position.y = m.getAbsolutePosition().y + 0.5;
                             clonedc.visibility = 0;
@@ -1364,15 +1377,6 @@ var createScene = async function () {
             showToast('fullscreen-ed', 1, 2000);
         }
 
-        var pullmat = new BABYLON.StandardMaterial("null", scene);
-        pullmat.alpha = 0;
-
-        var inmat = new BABYLON.StandardMaterial("nullx", scene);
-        inmat.diffuseColor = new BABYLON.Color3(0.8, 0.1, 0.2);
-
-        var blmat = new BABYLON.StandardMaterial("nullxy", scene);
-        blmat.diffuseColor = new BABYLON.Color3(0.8, 0.1, 0.2);
-        blmat.alpha = 0;
 
         var position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 6, radius: startbbx * 5 }, scene);
         //position_disk.rotation.x = Math.PI/2;
@@ -1395,17 +1399,6 @@ var createScene = async function () {
         //scene.setRenderingAutoClearDepthStencil(1, true, true, false);
 
 
-        // 4. Enable needAlphaBlending for alpha support
-        const fillMat = new BABYLON.ShaderMaterial("fillMat", scene, "cupFill", {
-            attributes: ["position", "uv"],
-            uniforms: ["worldViewProjection", "fill", "time", "fillColor", "bgColor"],
-            needAlphaBlending: true,
-        });
-
-        // 5. Set Color4 values (R, G, B, A)
-        fillMat.setColor4("fillColor", new BABYLON.Color4(0.15, 0.65, 0.95, 0.9));  // Semi-transparent blue
-        fillMat.setColor4("bgColor", new BABYLON.Color4(0.15, 0.15, 0.18, 0.8));
-        fillMat.setFloat("fill", 0.0);
         //HERE CHECKPOINT!
         if (putted == 'Fill') {
             position_disk.material = fillMat;
@@ -1954,6 +1947,12 @@ var createScene = async function () {
     //LOADERS
     //CONTROLLING AN ENCLOSED CODE FROM THE OUTSIDE
     ge('large-importer').onchange = function (evt) {
+        for (const key in BABYLON.FilesInput.FilesToLoad) {
+            if (Object.prototype.hasOwnProperty.call(BABYLON.FilesInput.FilesToLoad, key)) {
+                delete BABYLON.FilesInput.FilesToLoad[key];
+            }
+        }
+        
         file = (evt.target.files)[0];
         //let fileI = new BABYLON.FilesInput(engine, null, scene);
         //const newGame = true;
@@ -2020,7 +2019,7 @@ var createScene = async function () {
 
     async function fullreset() {
         failsafe = 1;
-        scene.onBeforeRenderObservable.remove(rend);
+        //scene.onBeforeRenderObservable.remove(rend);
         importedmeshes.forEach(function (im) {
             if (scene.getMeshByUniqueId(im) != null) {
 
@@ -2094,6 +2093,7 @@ var createScene = async function () {
                             gifWidth: 800,
                             interval: 0.5,
                         }, function (obj) {
+                            frames.length = 0;
                             if (!obj.error) {
                                 let nim = obj.image;
                                 console.log(nim);
