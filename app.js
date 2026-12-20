@@ -1044,6 +1044,9 @@ var createScene = async function () {
                 //ALL EXPLOSIVES WILL BE VISIBLE, and They give out a radial explosion
                 //The variable are as follows: radius(0-9), strength(0-9) and Countdown(0-9 seconds) eg explosive34 ... the origin equals the position of the explosive itself
                 //This will also include some normal variables... not realy important
+                if(mname == '__root__'){
+                    //dunno what to use this for yet
+                }
                 if (mname.indexOf("explosive") > -1) {
                     {
                         //EXPLOSIVES with countdown
