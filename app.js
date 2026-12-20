@@ -370,7 +370,7 @@ BABYLON.Effect.ShadersStore["waterWaveFragmentShader"] = `
 
 
     const nol = new BABYLON.SelectionOutlineLayer('outlay', scene);
-    nol.outlineColor = bwhite;
+    nol.outlineColor = BABYLON.Color3.White();
     nol.outlineThickness = 1;
     nol.occlusionStrength = 0.1;
     nol.occlusionThreshold = 0.0001;
