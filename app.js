@@ -396,20 +396,6 @@ var createScene = async function () {
     const generateRandomString = (length = 10) => Math.random().toString(20).substr(2, length);
     const random_name = generateRandomString(200) + '.glb';
 
-    //LOADING THE VOXEL BALL, IT IS ONLY 3KB
-    const loaded = await BABYLON.SceneLoader.ImportMeshAsync("mesh", "https://golf3.onrender.com/assets/", "nomatball.glb", scene);
-    const voxelBALL = loaded.meshes[0];
-    voxelBALL.isVisible = false;
-
-    const realputterx = await BABYLON.SceneLoader.ImportMeshAsync("mesh", "https://golf3.onrender.com/assets/", "golfputter.glb", scene);
-    const realputter = realputterx.meshes[0];
-    realputter.setEnabled(false);
-
-    let assetsManager = new BABYLON.AssetsManager(scene);
-    assetsManager.useDefaultLoadingScreen = false;
-
-    assetsManager.autoHideLoadingUI = false;
-
 
 
     //CREATE RANDOM PATCHES OF BOXES TO SIMULATE LOW POLY GRASSES AND CLOUDS
@@ -430,6 +416,17 @@ var createScene = async function () {
         checkkicks()
     }
 
+    //LOAD ALL IMPORTANT GAME ASSETS
+    //LOADING THE VOXEL BALL, IT IS ONLY 3KB
+    const loaded = await BABYLON.SceneLoader.ImportMeshAsync("mesh", "https://golf3.onrender.com/assets/", "nomatball.glb", scene);
+    const voxelBALL = loaded.meshes[0];
+    voxelBALL.isVisible = false;
+
+    const realputterx = await BABYLON.SceneLoader.ImportMeshAsync("mesh", "https://golf3.onrender.com/assets/", "golfputter.glb", scene);
+    const realputter = realputterx.meshes[0];
+    realputter.setEnabled(false);
+
+
     //load all sound tracks
     const [hardhit, norhit, impactx, waterplop, stretched, playclick, readytoplay, sclick, music] = await Promise.all([
         BABYLON.CreateSoundAsync('hardshot', 'assets/metal-shot.wav'),
@@ -443,6 +440,11 @@ var createScene = async function () {
         BABYLON.CreateSoundAsync('music', 'assets/pripac-cozy-game-beats-323490.mp3', { autoplay: true, loop: true })
     ]);
 
+    //USER ASSETS LOADER
+    let assetsManager = new BABYLON.AssetsManager(scene);
+    assetsManager.useDefaultLoadingScreen = false;
+
+    assetsManager.autoHideLoadingUI = false;
 
     window.addEventListener('pointerdown', () => {
         audioEngine.unlockAsync();
@@ -1768,7 +1770,7 @@ var createScene = async function () {
             inpointer.setAbsolutePosition(pickResult.pickedPoint);
 
             if (pickResult.hit) {
-                if (distance <= 4){
+                if (distance <= 4) {
 
                     if (putted == "Classic") {
                         //THIS WHOLE SECTION NEEDS A REVAMP -- REVAMPED
