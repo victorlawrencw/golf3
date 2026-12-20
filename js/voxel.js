@@ -645,10 +645,12 @@ async function createVoxelDestructible(scene, source, options) {
 
         incl.isVisible = false;
         incl.position = new BABYLON.Vector3(-130, 70, -80);
+        incl.isPickable = false;
 
         const box = BABYLON.MeshBuilder.CreateBox("cloudy", { width: 4, height: 3, depth: 7 }, scene);
 
         box.setPivotMatrix(BABYLON.Matrix.Translation(0, 0.5, 0), false);
+        box.isPickable = false;
 
         box.parent = incl;
 
@@ -831,6 +833,7 @@ async function createVoxelDestructible(scene, source, options) {
         //main holder
         const invish = BABYLON.MeshBuilder.CreateBox('grassHolder', { width: 500, depth: 500, height: 0.5 }, scene);
         invish.isVisible = false;
+        invish.isPickable = false;
 
         const box = BABYLON.MeshBuilder.CreateBox("box", { width: 0.9, height: 1.5, depth: 0.9 }, scene);
         box.setPivotMatrix(BABYLON.Matrix.Translation(0, 0.5, 0), false);
@@ -873,6 +876,7 @@ async function createVoxelDestructible(scene, source, options) {
         }
 
         box.thinInstanceAdd(matrices);
+        box.isPickable = false;
         shadowGenerator.addShadowCaster(box);
     }
 

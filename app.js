@@ -366,13 +366,16 @@ var createScene = async function () {
     water.material = watermat;
     wateragg = new BABYLON.PhysicsAggregate(water, BABYLON.PhysicsShapeType.BOX, { restitution: 0, friction: 15, mass: 0 }, scene);
     wateragg.body.setPrestepType(BABYLON.PhysicsPrestepType.TELEPORT);
+    water.isPickable = false;
 
 
     let waterground = BABYLON.MeshBuilder.CreateGround('wave', { width: 300, height: 300, subdivisions: 25, updatable: true }, scene);
     waterground.receiveShadows = true;
+    waterground.isPickable = false;
 
     const horizonplaner = BABYLON.MeshBuilder.CreateDisc('HORIZON', { radius: 700, tessellation: 32, updatable: false }, scene)
     horizonplaner.rotation.x = Math.PI / 2;
+    horizonplaner.isPickable = false;
 
     const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
     pureColorMat.diffuseColor = new BABYLON.Color3(0.0, 0.013, 0.1);//BEST COLOR POSSIBLE
@@ -408,6 +411,7 @@ var createScene = async function () {
     ////CREATING A REDUNDANT SUN, BECAUSE MY LIL BRO WOULD LIKE IT THERE HAHA
     const sun = BABYLON.MeshBuilder.CreateSphere('THE_SUN', { diameter: 10, segments: 32 }, scene);
     sun.position = new BABYLON.Vector3(-100, 90, -100);
+    sun.isPickable = false;
     const sunmat = new BABYLON.StandardMaterial('sunmat', scene);
     sunmat.emissiveColor = BABYLON.Color3.White();
     sunmat.disableLighting = true;
@@ -1096,7 +1100,8 @@ var createScene = async function () {
                 //WILL DEFINATELY ATTEND TO THIS LATER!
                 let m = task.loadedMeshes[ms];
                 let mname = m.name.toLowerCase();
-                importedmeshes.push(m.uniqueId)
+                importedmeshes.push(m.uniqueId);
+                m.isPickable = false;
 
                 //ALL EXPLOSIVES WILL BE VISIBLE, and They give out a radial explosion
                 //The variable are as follows: radius(0-9), strength(0-9) and Countdown(0-9 seconds) eg explosive34 ... the origin equals the position of the explosive itself
