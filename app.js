@@ -329,7 +329,7 @@ var createScene = async function () {
     waterground.receiveShadows = true;
 
     const horizonplaner = BABYLON.MeshBuilder.CreateDisc('HORIZON', { radius: 700, tessellation: 64, updatable: false }, scene)
-    horizonplaner.rotation.x = Math.PI/2;
+    horizonplaner.rotation.x = Math.PI / 2;
 
     const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
     pureColorMat.diffuseColor = new BABYLON.Color3(0.0, 0.013, 0.1);//BEST COLOR POSSIBLE
@@ -901,9 +901,6 @@ var createScene = async function () {
         //root.computeWorldMatrix(true);
 
 
-        startbbx = (gM("start").getBoundingInfo().boundingBox.extendSize.y * gM("start").scaling.y);
-        startsize = startbbx;
-
         let checkerx = [];
 
         task.loadedMeshes.forEach((nmesh) => {
@@ -946,6 +943,9 @@ var createScene = async function () {
                 bbz = gM("course").getBoundingInfo().boundingBox.maximumWorld.z;
             }
 
+
+            startbbx = (gM("start").getBoundingInfo().boundingBox.extendSize.y * gM("start").scaling.y);
+            startsize = startbbx;
 
             xyz = 0;
             let bbxz;
@@ -1045,7 +1045,7 @@ var createScene = async function () {
                 //ALL EXPLOSIVES WILL BE VISIBLE, and They give out a radial explosion
                 //The variable are as follows: radius(0-9), strength(0-9) and Countdown(0-9 seconds) eg explosive34 ... the origin equals the position of the explosive itself
                 //This will also include some normal variables... not realy important
-                if(mname == '__root__'){
+                if (mname == '__root__') {
                     //dunno what to use this for yet
                 }
                 if (mname.indexOf("explosive") > -1) {
