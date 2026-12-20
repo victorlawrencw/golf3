@@ -1127,7 +1127,7 @@ var createScene = async function () {
 
             //realputter.scaling.setAll(startbbx * 20);//set imported putter size
             setSize(realputter, 'y', startbbx*18);
-            pivotNode.position = realputter.getBoundingInfo().boundingBox.extendSizeWorld.y*2
+            pivotNode.position = new BABYLON.Vector3(realputter.x, realputter.getBoundingInfo().boundingBox.extendSizeWorld.y*2, realputter.z);
             realputter.setParent(pivotNode);
 
             setSize(voxelBALL, 'y', startbbx);//set imported ball size
