@@ -662,7 +662,7 @@ var createScene = async function () {
 
 
     let taggedMeshes = gT('courseCHILD');
-    const particleCount = 10;
+    const particleCount = 5;
 
     const SPS = new BABYLON.SolidParticleSystem("SPSx", scene);
     const boxModelx = BABYLON.MeshBuilder.CreateBox("boxxxx", { size: 0.1 }, scene);
@@ -1609,12 +1609,57 @@ var createScene = async function () {
         }
 
 
+
         taggedMeshes = gT('courseCHILD');
         const binfo = ge('Binfo');
         const angvel = ge('angvel');
         const endx = gM("end");
         const playbutt = ge("play");
         let frameCounter = 0;
+
+        // Reuse a single Ray object outside the render loop to avoid garbage collection
+        const downRay = new BABYLON.Ray(BABYLON.Vector3.Zero(), new BABYLON.Vector3(0, -1, 0), 2);
+
+        function fastFloorCheck(ball, taggedMeshes, ballRadius) {
+            const pos = ball.getAbsolutePosition();
+
+            // 1. Cheap AABB check first: skip raycast if ball isn't near any course mesh
+            let nearCourse = false;
+            for (let i = 0; i < courseMeshes.length; i++) {
+                if (taggedMeshes[i].getBoundingInfo().boundingBox.intersectsPoint(pos)) {
+                    nearCourse = true;
+                    break;
+                }
+            }
+            if (!nearCourse) return null;
+
+            // 2. Only raycast against the specific course meshes, with fastCheck = true
+            downRay.origin.set(pos.x, pos.y + ballRadius, pos.z);
+            downRay.length = ballRadius * 2;
+
+            const hit = scene.pickWithRay(
+                downRay,
+                (m) => taggedMeshes.includes(m),
+                true // fastCheck = true stops on the first hit instead of sorting all hits
+            );
+
+            if (hit && hit.hit && (pos.y - ballRadius) < hit.pickedPoint.y - 0.02) {
+                return hit.pickedPoint.y;
+            }
+            return null;
+        }
+
+        const havokRayResult = new BABYLON.PhysicsRaycastResult();
+        const rayStart = new BABYLON.Vector3();
+        const rayEnd = new BABYLON.Vector3();
+        let prevBallPos = new BABYLON.Vector3();
+
+        // Runs inside Havok's WASM BVH tree — ~10x faster than JS mesh picking
+        scene.getPhysicsEngine().raycastToRef(startPos, endPos, rayResult);
+        if (rayResult.hasHit) {
+            // hitPointWorld gives exact surface contact
+        }
+
 
 
         /****** SPECIAL SECTION ******/
@@ -1623,7 +1668,7 @@ var createScene = async function () {
             if (failsafe == 1) return
             else if (failsafe == 0 && scene.physicsEnabled == false) scene.physicsEnabled = true;
 
-            if(ball.position.y<-9){ball.position.startloc}
+            if (ball.position.y < -9) { ball.position = startloc }
 
             let bv = ball.physicsBody.getLinearVelocity();
             let avl = ball.physicsBody.getAngularVelocity();
@@ -1637,6 +1682,44 @@ var createScene = async function () {
             }
 
             let getkicks = state.get('kicks');
+
+
+            const ballPos = ball.getAbsolutePosition();
+            const ballRadius = startbbx * 1.5;
+
+            // Initialize prevBallPos on the first frame
+            if (prevBallPos.lengthSquared() === 0) {
+                prevBallPos.copyFrom(ballPos);
+            }
+
+            // Cast from slightly above the previous position down to the bottom of the current position
+            rayStart.set(prevBallPos.x, prevBallPos.y + ballRadius, prevBallPos.z);
+            rayEnd.set(ballPos.x, ballPos.y - ballRadius, ballPos.z);
+
+            havokRayResult.reset();
+            scene.getPhysicsEngine().raycastToRef(rayStart, rayEnd, havokRayResult);
+
+            if (havokRayResult.hasHit) {
+                const hitBody = havokRayResult.body;
+                const hitName = hitBody?.transformNode?.name?.toLowerCase() || "";
+
+                // Ignore hits against the ball itself or the water trigger
+                if (hitName !== "ball" && hitName !== "water") {
+                    const surfaceY = havokRayResult.hitPointWorld.y;
+                    const ballBottomY = ballPos.y - ballRadius;
+
+                    // If the bottom of the ball penetrated below the Havok surface
+                    if (ballBottomY < surfaceY - 0.02) {
+                        ball.position.y = surfaceY + ballRadius + 0.01;
+                        if (bv.y < 0) {
+                            ball.physicsBody.setLinearVelocity(new BABYLON.Vector3(bv.x, 0, bv.z));
+                        }
+                    }
+                }
+            }
+
+            // Save current position for the next frame
+            prevBallPos.copyFrom(ball.getAbsolutePosition());
 
             const isEND = ball.intersectsPoint(endx.position, true);
 
