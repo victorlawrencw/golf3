@@ -1722,7 +1722,7 @@ var createScene = async function () {
 
                 //let this calc the difference in position of the ball.
                 let lastpos = state.get('checkpoint');
-                if (++frameCounter % 4 === 0) {
+                if (frameCounter % 4 === 0) {
                     hitANY = taggedMeshes.some((target) => ball.intersectsMesh(target, true));
                 }
 
