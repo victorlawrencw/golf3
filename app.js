@@ -787,6 +787,7 @@ var createScene = async function () {
                 voxelBALL.isVisible = true;
                 ball = voxelBALL;
                 new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
+                break;
         }
 
         //then position it at the position last one was removed
@@ -931,16 +932,17 @@ var createScene = async function () {
             let bbx;
             let bby;
             let bbz;
+            const gitcourse = gM("course");
 
             if (scene.getNodeByName("course").getChildMeshes().length == 0) {
-                bbx = gM("course").getBoundingInfo().boundingBox.maximumWorld.x;
-                bby = gM("course").getBoundingInfo().boundingBox.maximumWorld.y;
-                bbz = gM("course").getBoundingInfo().boundingBox.maximumWorld.z;
+                bbx = gitcourse.getBoundingInfo().boundingBox.maximumWorld.x;
+                bby = gitcourse.getBoundingInfo().boundingBox.maximumWorld.y;
+                bbz = gitcourse.getBoundingInfo().boundingBox.maximumWorld.z;
             }
             else {
-                bbx = gM("course").getBoundingInfo().boundingBox.maximumWorld.x;
-                bby = gM("course").getBoundingInfo().boundingBox.maximumWorld.y;
-                bbz = gM("course").getBoundingInfo().boundingBox.maximumWorld.z;
+                bbx = gitcourse.getBoundingInfo().boundingBox.maximumWorld.x;
+                bby = gitcourse.getBoundingInfo().boundingBox.maximumWorld.y;
+                bbz = gitcourse.getBoundingInfo().boundingBox.maximumWorld.z;
             }
 
 
@@ -950,16 +952,16 @@ var createScene = async function () {
             xyz = 0;
             let bbxz;
             if (bbx > bbz) {
-                bbxz = bbx + (gM("course").scaling.x * 0)
+                bbxz = bbx + (gitcourse.scaling.x * 0)
             }
             else {
-                bbxz = bbz + (gM("course").scaling.z * 0)
+                bbxz = bbz + (gitcourse.scaling.z * 0)
             }
 
             //THE WATER IS RIGHT BELOW THE COURSE, ONCE THE BALL HITS THE MESH IT WILL RESET THE BALL... while the helper ground will show the shadow. this setup will increase performance
             wateragg = new BABYLON.PhysicsAggregate(water, BABYLON.PhysicsShapeType.BOX, { restitution: 0, friction: 15, mass: 0 }, scene);
 
-            const { min } = gM('course').getHierarchyBoundingVectors(true);
+            const { min } = gitcourse.getHierarchyBoundingVectors(true);
             //rootNode.position.y -= min.y;
 
 
@@ -999,6 +1001,7 @@ var createScene = async function () {
                         voxelBALL.isVisible = true;
                         ball = voxelBALL;
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
+                        break;
                 }
 
 
