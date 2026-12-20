@@ -1768,16 +1768,20 @@ var createScene = async function () {
                 }, 2000)
 
             }
+            else if (isEND == true && xyz == 0 && kicked!=0) {
+                                setTimeout(() => {
+                    let chp = state.get('checkpoint');
+                    const exp = genExplosion(new BABYLON.Vector3(chp.x, chp.y, chp.z), scene);
+                    exp.scaling.multiplyInPlace(new BABYLON.Vector3(3, 3, 3)); //BIGGER EXPLOSION
+                }, 500);
 
-            else if (isEND == true && xyz == 0) {
-                showToast('WINNNNNNNN!', 2, 5000);
                 //USER WIN
+                
                 //Calculate finish time
                 const stt = parseInt(sessionStorage.getItem('start time'));
                 const endtime = ((Date.now() - stt) / 1000).toFixed(2);
 
-                //ge("won").style.display = "block";
-                //ge("winimage").style.display = "block";
+                setTimeout(()=>{
                 music.setVolume(1);
                 ge('losewinin').innerHTML = "YOU WIN";
                 ge('losewinin').style.color = "var(-green)";
@@ -1804,6 +1808,7 @@ var createScene = async function () {
                         }
                     );
                 }
+                }, 2000)
             }
             else {
                 //Break the funtion if its already a win or a loss
