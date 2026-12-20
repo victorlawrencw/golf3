@@ -49,6 +49,7 @@ const pspeed = 0.05;
 const pamp = 0.1;
 const totalCountr = 20;
 let taggedM = [];
+let strtloc2;
 let state = new Map();
 state.set('kicks', 3);
 
@@ -332,10 +333,10 @@ var createScene = async function () {
 
     const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
     pureColorMat.diffuseColor = new BABYLON.Color3(0.0, 0.013, 0.1);//BEST COLOR POSSIBLE
-    pureColorMat.specularColor = new BABYLON.Color3(0.05, 0.41, 0.85);
+    pureColorMat.specularColor = new BABYLON.Color3(0, 0, 0);
     pureColorMat.ambientColor = new BABYLON.Color3(0.031, 0.05, 0.26);
     pureColorMat.emissiveColor = new BABYLON.Color3(0.3526, 0.4795, 0.86);
-    pureColorMat.specularPower = 10;
+    pureColorMat.specularPower = 0;
     waterground.material = pureColorMat;
     horizonplaner.material = pureColorMat
 
@@ -887,12 +888,12 @@ var createScene = async function () {
         scene.physicsEnabled = false;
 
         //still dont understand why I did this, removed their parent, and set positions to their own positions???
-        if (courseloc == 'https://golf3.onrender.com/boredApes.glb/') {
+        /*if (courseloc == 'https://golf3.onrender.com/boredApes.glb/') {
             for (var rt = 0; rt < task.loadedMeshes.length; rt++) {
                 task.loadedMeshes[rt].parent = null;
                 task.loadedMeshes[rt].position = task.loadedMeshes[rt].position
             }
-        }
+        }*/
 
         //task.loadedMeshes[0].position = task.loadedMeshes[0].position
         //const root = task.loadedMeshes;
@@ -922,7 +923,8 @@ var createScene = async function () {
             return;
         }
         else {
-            startloc = (gM("start").getAbsolutePosition());
+            startloc = gM("start").getAbsolutePosition();
+
             ge("play").disabled = false;
             ge("pauseb").disabled = false;
             ge("captureb").disabled = false;
@@ -1141,7 +1143,8 @@ var createScene = async function () {
                 }
                 else if (mname.indexOf("start") > -1) {
                     {
-                        m.dispose();
+                        strtloc2 = m.position;
+                        m.isVisible = false;
                     }
                 }
                 else if (mname.indexOf("end") > -1) {
@@ -1315,7 +1318,7 @@ var createScene = async function () {
 
                 }
 
-                m.position = m.position;
+                //m.position = m.position;
 
                 if (ms == (task.loadedMeshes.length - 1) && failsafe == 1) {
                     ball.physicsBody.disablePreStep = false;
