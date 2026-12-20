@@ -98,13 +98,9 @@ function biasedRandom(min, max, power = 2) {
 function sch(key, val, exec) {
     if (state.get(key) == val) {
         //if the state remains the same
-        console.log('same!')
         return true
     }
     //if the state has change, execute the value
-    console.log('saved ', state.get(key));
-    console.log('value', val)
-
     state.set(key, val);
     if (exec) exec();
     return false;
@@ -1147,6 +1143,13 @@ var createScene = async function () {
                 //get unique id and dispose appropriate meshes
                 await fullreset();
                 importedmeshes = [];
+
+                /*ball.physicsBody.disablePreStep = true;
+                ball.position.copyFrom(startloc);
+                ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
+                ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
+                ball.isVisible = true;
+                camera.lockedTarget = ball;*/
             }
             //scene.debugLayer.show();
 
@@ -1450,6 +1453,9 @@ var createScene = async function () {
                     failsafe = 0;
                 }
                 if (ms == (task.loadedMeshes.length - 1)) {
+                    ball.position.y += 0.05;
+                    ball.computeWorldMatrix(true);
+
                     ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
                     ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
                     ball.physicsBody.disablePreStep = false;
