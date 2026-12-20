@@ -605,9 +605,9 @@ var createScene = async function () {
     };
 
     SPS.updateParticle = (particle) => {
-        if (!gM('ball')) return;
+        if (!ball) return;
 
-        const origin = emitterMesh.getAbsolutePosition();
+        const origin = ball.getAbsolutePosition();
         const dist = BABYLON.Vector3.Distance(particle.position, origin);
 
         if (dist >= maxDistance) {
