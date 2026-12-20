@@ -1454,6 +1454,70 @@ scene.onBeforeRenderObservable.add(() => {
 
 
 
+                            //TO BE TESTED
+
+                            BABYLON.Effect.ShadersStore["waterWaveVertexShader"] = `
+    precision highp float;
+    attribute vec3 position;
+    uniform mat4 worldViewProjection;
+    uniform float time;
+    varying float vHeight;
+
+    void main(void) {
+        vec3 pos = position;
+        float wave1 = sin(pos.x * 0.5 + time) * 0.4;
+        float wave2 = cos(pos.z * 0.4 + time * 0.8) * 0.4;
+        pos.y = wave1 + wave2;
+        vHeight = pos.y;
+        gl_Position = worldViewProjection * vec4(pos, 1.0);
+    }
+`;
+
+BABYLON.Effect.ShadersStore["waterWaveFragmentShader"] = `
+    precision highp float;
+    varying float vHeight;
+    uniform vec3 baseColor;
+    uniform vec3 crestColor;
+
+    void main(void) {
+        // Subtle color shift between wave troughs (-0.8) and crests (+0.8)
+        float factor = clamp((vHeight + 0.8) / 1.6, 0.0, 1.0);
+        vec3 color = mix(baseColor, crestColor, factor * 0.35);
+        gl_FragColor = vec4(color, 1.0);
+    }
+`;
+
+
+const waterShaderMat = new BABYLON.ShaderMaterial("waterWaveMat", scene, "waterWave", {
+    attributes: ["position"],
+    uniforms: ["worldViewProjection", "time", "baseColor", "crestColor"]
+});
+
+// Matches your original pureColorMat emissive/ambient blue tones
+waterShaderMat.setColor3("baseColor", new BABYLON.Color3(0.3526, 0.4795, 0.86));
+waterShaderMat.setColor3("crestColor", new BABYLON.Color3(0.55, 0.70, 0.98));
+waterShaderMat.setFloat("time", 0.0);
+
+waterground.material = waterShaderMat;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
