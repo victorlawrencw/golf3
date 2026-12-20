@@ -1453,7 +1453,7 @@ var createScene = async function () {
                     failsafe = 0;
                 }
                 if (ms == (task.loadedMeshes.length - 1)) {
-                    ball.position.y += 0.05;
+                    ball.position.y += 0.2;
                     ball.computeWorldMatrix(true);
 
                     ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
@@ -1622,6 +1622,8 @@ var createScene = async function () {
             //pipeline.depthOfField.focusDistance = camera.radius * 1000;//might not work
             if (failsafe == 1) return
             else if (failsafe == 0 && scene.physicsEnabled == false) scene.physicsEnabled = true;
+
+            if(ball.position.y<-9){ball.position.startloc}
 
             let bv = ball.physicsBody.getLinearVelocity();
             let avl = ball.physicsBody.getAngularVelocity();
