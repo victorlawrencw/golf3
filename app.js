@@ -153,7 +153,7 @@ var createScene = async function () {
 
     BABYLON.SceneLoader.ShowLoadingScreen = false;
     engine.enableOfflineSupport = false;
-    engine.setHardwareScalingLevel(1 / window.devicePixelRatio);
+    engine.setHardwareScalingLevel(Math.max(0.75, 1 / window.devicePixelRatio));
 
     const phs = { mass: 0.3, restitution: 0.1, friction: 40 };
 
@@ -363,10 +363,10 @@ var createScene = async function () {
     wateragg.body.setPrestepType(BABYLON.PhysicsPrestepType.TELEPORT);
 
 
-    let waterground = BABYLON.MeshBuilder.CreateGround('wave', { width: 300, height: 300, subdivisions: 50, updatable: true }, scene);
+    let waterground = BABYLON.MeshBuilder.CreateGround('wave', { width: 300, height: 300, subdivisions: 25, updatable: true }, scene);
     waterground.receiveShadows = true;
 
-    const horizonplaner = BABYLON.MeshBuilder.CreateDisc('HORIZON', { radius: 700, tessellation: 64, updatable: false }, scene)
+    const horizonplaner = BABYLON.MeshBuilder.CreateDisc('HORIZON', { radius: 700, tessellation: 32, updatable: false }, scene)
     horizonplaner.rotation.x = Math.PI / 2;
 
     const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
@@ -689,7 +689,7 @@ var createScene = async function () {
 
 
 
-
+    let counterwater = 0;
     scene.registerBeforeRender(() => {
         timerr += 0.05;
         tpulse += pspeed;
@@ -698,22 +698,25 @@ var createScene = async function () {
         pulser.scaleX = scale;
         pulser.scaleY = scale;
 
-        for (let i = 0; i < numberOfVertices; i++) {
-            const x = positions[i * 3];
-            const z = positions[i * 3 + 2];
+        if (++counterwater % 4 === 0) {
 
-            const wave1 = Math.sin(x * 0.5 + timerr) * 0.4;
-            const wave2 = Math.cos(z * 0.4 + timerr * 0.8) * 0.4;
+            for (let i = 0; i < numberOfVertices; i++) {
+                const x = positions[i * 3];
+                const z = positions[i * 3 + 2];
 
-            positions[i * 3 + 1] = wave1 + wave2;
+                const wave1 = Math.sin(x * 0.5 + timerr) * 0.4;
+                const wave2 = Math.cos(z * 0.4 + timerr * 0.8) * 0.4;
+
+                positions[i * 3 + 1] = wave1 + wave2;
+            }
+
+            waterground.updateVerticesData(BABYLON.VertexBuffer.PositionKind, positions);
+
+            const indices = waterground.getIndices();
+            let normals = waterground.getVerticesData(BABYLON.VertexBuffer.NormalKind);
+            BABYLON.VertexData.ComputeNormals(positions, indices, normals);
+            waterground.updateVerticesData(BABYLON.VertexBuffer.NormalKind, normals);
         }
-
-        waterground.updateVerticesData(BABYLON.VertexBuffer.PositionKind, positions);
-
-        const indices = waterground.getIndices();
-        let normals = waterground.getVerticesData(BABYLON.VertexBuffer.NormalKind);
-        BABYLON.VertexData.ComputeNormals(positions, indices, normals);
-        waterground.updateVerticesData(BABYLON.VertexBuffer.NormalKind, normals);
 
 
 
