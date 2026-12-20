@@ -1719,7 +1719,7 @@ var createScene = async function () {
             // Save current position for the next frame
             prevBallPos.copyFrom(ball.getAbsolutePosition());
 
-            const isEND = ball.intersectsPoint(endx.position, true);
+            const isEND = ball.intersectsMesh(endx, true);
 
             if (kicked != 0 && getkicks == 0 && isEND == false && t_v < 0.05 && xyz == 0) {
                 xyz = 1;
