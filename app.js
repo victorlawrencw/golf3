@@ -1805,9 +1805,8 @@ var createScene = async function () {
                 //ge("loseimage").style.display = "block";
 
                 setTimeout(() => {
-                    let chp = state.get('checkpoint');
-                    const exp = genExplosion(new BABYLON.Vector3(chp.x, chp.y, chp.z), scene);
-                    exp.scaling.multiplyInPlace(new BABYLON.Vector3(3, 3, 3)); //BIGGER EXPLOSION
+                    const exp = genExplosion(ball.getAbsolutePosition(), scene);
+                    exp.scaling.multiplyInPlace(new BABYLON.Vector3(2, 2, 2)); //BIGGER EXPLOSION
                 }, 500);
 
                 setTimeout(() => {
