@@ -451,7 +451,7 @@ var createScene = async function () {
         lightingx = newlight;
 
         //toggle lighting and mention what light is set
-        showToast(lightingx+' lighting', 2, 1000);
+        showToast(lightingx + ' lighting', 2, 1000);
 
         if (lightingx == 'natural') elight.intensity = 5;
         else if (lightingx == 'bright') elight.intensity = 7;
@@ -476,8 +476,8 @@ var createScene = async function () {
     gll.customEmissiveColorSelector = function (mesh, submesh, material, result) { if (mesh === sun) { result.set(1.0, 0.75, 0.1, 1.0) } }
 
 
-    const shadowGenerator = new BABYLON.CascadedShadowGenerator(2048, elight);
-    shadowGenerator.numCascades = 3;
+    const shadowGenerator = new BABYLON.CascadedShadowGenerator(1024, elight);
+    shadowGenerator.numCascades = 2;
     shadowGenerator.lambda = 0.7;                 // more resolution near the camera
     shadowGenerator.stabilizeCascades = true;     // reduces shimmering
     shadowGenerator.autoCalcDepthBounds = true;
@@ -1032,7 +1032,7 @@ var createScene = async function () {
     }
 
 
-    function swingPutter(pivot, startAngle, endAngle, scene, onComplete){
+    function swingPutter(pivot, startAngle, endAngle, scene, onComplete) {
         const fps = 60;
         const totalFrames = 10; // 0.5 seconds
 
@@ -1126,8 +1126,8 @@ var createScene = async function () {
             startsize = startbbx;
 
             //realputter.scaling.setAll(startbbx * 20);//set imported putter size
-            setSize(realputter, 'y', startbbx*18);
-            pivotNode.position = new BABYLON.Vector3(realputter.x, realputter.getBoundingInfo().boundingBox.extendSizeWorld.y*2, realputter.z);
+            setSize(realputter, 'y', startbbx * 18);
+            pivotNode.position = new BABYLON.Vector3(realputter.x, realputter.getBoundingInfo().boundingBox.extendSizeWorld.y * 2, realputter.z);
             realputter.setParent(pivotNode);
 
             setSize(voxelBALL, 'y', startbbx);//set imported ball size
@@ -1510,7 +1510,7 @@ var createScene = async function () {
 
                 //m.position = m.position;
 
-                if(mname.indexOf('course') > -1 || mname.indexOf('end') > -1 || mname.indexOf('bouncer') > -1 || mname.indexOf('explosive') > -1 || mname.indexOf('glass') > -1){
+                if (mname.indexOf('course') > -1 || mname.indexOf('end') > -1 || mname.indexOf('bouncer') > -1 || mname.indexOf('explosive') > -1 || mname.indexOf('glass') > -1) {
                     m.freezeWorldMatrix();
                 }
 
@@ -1683,12 +1683,14 @@ var createScene = async function () {
         const angvel = ge('angvel');
         const endx = gM("end");
         const playbutt = ge("play");
+        const wonEl = ge('won');
         let frameCounter = 0;
+        let isEND = false;
 
         // Reuse a single Ray object outside the render loop to avoid garbage collection
         const downRay = new BABYLON.Ray(BABYLON.Vector3.Zero(), new BABYLON.Vector3(0, -1, 0), 2);
 
-        function fastFloorCheck(ball, taggedMeshes, ballRadius) {
+        /*function fastFloorCheck(ball, taggedMeshes, ballRadius) {
             const pos = ball.getAbsolutePosition();
 
             // 1. Cheap AABB check first: skip raycast if ball isn't near any course mesh
@@ -1715,12 +1717,16 @@ var createScene = async function () {
                 return hit.pickedPoint.y;
             }
             return null;
-        }
+        }*/
 
         const havokRayResult = new BABYLON.PhysicsRaycastResult();
         const rayStart = new BABYLON.Vector3();
         const rayEnd = new BABYLON.Vector3();
         let prevBallPos = new BABYLON.Vector3();
+        let tempvec = new BABYLON.Vector3();
+        const tempVel = new BABYLON.Vector3();
+        const tempAngVel = new BABYLON.Vector3();
+        const tempPos = new BABYLON.Vector3();
 
         // Runs inside Havok's WASM BVH tree — ~10x faster than JS mesh picking
 
@@ -1732,7 +1738,6 @@ var createScene = async function () {
             if (failsafe == 1) return
             else if (failsafe == 0 && scene.physicsEnabled == false) scene.physicsEnabled = true;
 
-            if (ball.position.y < -9) { ball.position = startloc }
 
             let bv = ball.physicsBody.getLinearVelocity();
             let avl = ball.physicsBody.getAngularVelocity();
@@ -1743,53 +1748,55 @@ var createScene = async function () {
             if (++frameCounter % 4 === 0) {
                 binfo.innerHTML = newVEL;
                 angvel.innerHTML = newANG;
+                isEND = ball.intersectsMesh(endx, false);
             }
 
             let getkicks = state.get('kicks');
 
 
             const ballPos = ball.getAbsolutePosition();
-            const ballRadius = startbbx * 1.5;
+            const ballRadius = startbbx;
 
             // Initialize prevBallPos on the first frame
             if (prevBallPos.lengthSquared() === 0) {
                 prevBallPos.copyFrom(ballPos);
             }
-            //if (t_v > 0.5) {            
-            // Cast from slightly above the previous position down to the bottom of the current position
-            rayStart.set(prevBallPos.x, prevBallPos.y + ballRadius, prevBallPos.z);
-            rayEnd.set(ballPos.x, ballPos.y - ballRadius, ballPos.z);
 
-            havokRayResult.reset();
-            scene.getPhysicsEngine().raycastToRef(rayStart, rayEnd, havokRayResult);
+            if (t_v > 0.5) {
+                // Cast from slightly above the previous position down to the bottom of the current position
+                rayStart.set(prevBallPos.x, prevBallPos.y + ballRadius, prevBallPos.z);
+                rayEnd.set(ballPos.x, ballPos.y - ballRadius, ballPos.z);
 
-            if (havokRayResult.hasHit) {
-                const hitBody = havokRayResult.body;
-                const hitName = hitBody?.transformNode?.name?.toLowerCase() || "";
+                havokRayResult.reset();
+                scene.getPhysicsEngine().raycastToRef(rayStart, rayEnd, havokRayResult);
 
-                // Ignore hits against the ball itself or the water trigger
-                if (hitName !== "ball" && hitName !== "water") {
-                    const surfaceY = havokRayResult.hitPointWorld.y;
-                    const ballBottomY = ballPos.y - ballRadius;
+                if (havokRayResult.hasHit) {
+                    const hitBody = havokRayResult.body;
+                    const hitName = hitBody?.transformNode?.name?.toLowerCase() || "";
 
-                    // If the bottom of the ball penetrated below the Havok surface
-                    if (ballBottomY < surfaceY - 0.1) {
-                        if (kicked != 0) {
-                            ball.position.y = surfaceY + ballRadius + 0.01;
-                            if (bv.y < 0) {
-                                ball.physicsBody.setLinearVelocity(new BABYLON.Vector3(bv.x, 0, bv.z));
+                    // Ignore hits against the ball itself or the water trigger
+                    if (hitName !== "ball" && hitName !== "water") {
+                        const surfaceY = havokRayResult.hitPointWorld.y;
+                        const ballBottomY = ballPos.y - ballRadius;
+
+                        // If the bottom of the ball penetrated below the Havok surface
+                        if (ballBottomY < surfaceY - 0.1) {
+                            if (kicked != 0) {
+                                ball.position.y = surfaceY + ballRadius + 0.01;
+                                if (bv.y < 0) {
+                                    tempVel.set(bv.x, 0, bv.z);
+                                    ball.physicsBody.setLinearVelocity(tempVel);
+                                }
                             }
+                            else { ball.position.copyFrom(startloc) }
                         }
-                        else { ball.position = startloc }
                     }
                 }
             }
-            //}
 
             // Save current position for the next frame
             prevBallPos.copyFrom(ball.getAbsolutePosition());
 
-            const isEND = ball.intersectsMesh(endx, true);
 
             if (kicked != 0 && getkicks == 0 && isEND == false && t_v < 0.05 && xyz == 0) {
                 xyz = 1;
@@ -1880,7 +1887,7 @@ var createScene = async function () {
             }
             else {
                 //Break the funtion if its already a win or a loss
-                if (ge('won').style.display == 'flex') return
+                if (wonEl.style.display == 'flex') return
                 //NO WIN YET                                            
 
 
@@ -1890,7 +1897,7 @@ var createScene = async function () {
                     hitANY = taggedMeshes.some((target) => ball.intersectsMesh(target, true));
                 }
 
-                if (ball.intersectsMesh(water, false) && kicked != 0) {
+                if (ball.position.y - ballRadius <= water.position.y && kicked != 0) {
                     //dispose the ball first... or rather make it invisible +the trail
                     ball.isVisible = false;
                     spsMesh.isVisible = false;//replced trailmesh
@@ -2006,8 +2013,9 @@ var createScene = async function () {
                 }
                 if (t_v < 4 && t_v > 0.1) {
                     //slows the ball more when it is slow -- so it doesnt take ages to stop
-                    const anlv = ball.physicsBody.getAngularVelocity();
-                    ball.physicsBody.setAngularVelocity(anlv.scale(0.85));
+                    ball.physicsBody.getAngularVelocityToRef(tempAngVel);
+                    tempAngVel.scaleInPlace(0.85);
+                    ball.physicsBody.setAngularVelocity(tempAngVel);
                 }
 
                 if (t_v < 0.05 && putted == 'Classic' && actt == false) {
@@ -2024,6 +2032,9 @@ var createScene = async function () {
         });
 
         let torad = 0;
+        const flatMask = new BABYLON.Vector3(1, 0, 1);
+        const pullDelta = new BABYLON.Vector3();
+
         //NORMALIZE PICKER POSITION.
         function mousemovef(pickResult) {
             if (!pickResult.hit || !pickResult.pickedPoint) return;
@@ -2093,7 +2104,10 @@ var createScene = async function () {
                 let xtrr = inpointer.getAbsolutePosition();
                 //let pull = pickResult.pickedPoint.subtract(ball.position);
 
-                strr = BABYLON.Vector3.Clamp(ball.position.subtract(xtrr).multiply(new BABYLON.Vector3(1, 0, 1)), 0.01, 9);
+                ball.position.subtractToRef(xtrr, pullDelta);
+                pullDelta.multiplyInPlace(flatMask);
+                BABYLON.Vector3.ClampToRef(pullDelta, 0.01, 9, strr);
+
                 inmat.alpha = 1;
             }
         }
@@ -2101,9 +2115,9 @@ var createScene = async function () {
         let pickedval;
 
         scene.onPointerDown = function () {
-            if (scene.pick(scene.pointerX, scene.pointerY).hit == true) {
-                pickedval = scene.pick(scene.pointerX, scene.pointerY);
-                if (BABYLON.Vector3.Distance(scene.pick(scene.pointerX, scene.pointerY).pickedPoint, ball.position) < 1) {
+            pickedval = scene.pick(scene.pointerX, scene.pointerY);
+            if (pickedval.hit == true) {
+                if (BABYLON.Vector3.Distance(pickedval.pickedPoint, ball.position) < 1) {
                     actt = true;
                 }
             }
@@ -2146,11 +2160,11 @@ var createScene = async function () {
             }
             else {
                 // Usage:
-                if(putted == "Standard") {
-                swingPutter(pivotNode, torad, 10, scene, () => {
-                    console.log("Swingung!");
-                })
-            }
+                if (putted == "Standard") {
+                    swingPutter(pivotNode, torad, 10, scene, () => {
+                        console.log("Swingung!");
+                    })
+                }
                 //PULL THRESHOLD IS NOT REACHED
                 if (thxc == true) {
                     //call4thaputt();
@@ -2181,7 +2195,7 @@ var createScene = async function () {
 
         scene.onPointerMove = function () {
             if (actt == false) return;
-            const thepick = scene.pick(scene.pointerX, scene.pointerY);
+            const thepick = scene.pick(scene.pointerX, scene.pointerY, (mesh) => mesh === pulling_disk);
             if (thepick.hit && BABYLON.Vector3.Distance(thepick.pickedPoint, pulling_disk.position) < 30) {
                 scene.activeCamera.detachControl(canvas);
                 mousemovef(thepick)
@@ -2318,7 +2332,6 @@ var createScene = async function () {
 
         courseExtras.length = 0;
 
-        scene.onBeforeRenderObservable.remove(rend);
         importedmeshes.forEach(function (im) {
             if (scene.getMeshByUniqueId(im) != null) {
 
