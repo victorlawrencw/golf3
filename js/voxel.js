@@ -841,8 +841,8 @@ async function createVoxelDestructible(scene, source, options) {
         box.parent = invish;
 
         const mat = new BABYLON.StandardMaterial("mat", scene);
-        mat.diffuseColor = new BABYLON.Color3(0.2, 0.7, 0.3); // Solid green
-        mat.specularColor = new BABYLON.Color3(0, 0, 0);
+        mat.diffuseColor = new BABYLON.Color3(0, 0, 0); // Solid green
+        mat.specularColor = new BABYLON.Color3(0.054, 0.17, 0.0048);
         mat.specularPower = 0;
         box.material = mat;
 

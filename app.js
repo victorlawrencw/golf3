@@ -396,7 +396,7 @@ var createScene = async function () {
     water.isPickable = false;
 
 
-    let waterground = BABYLON.MeshBuilder.CreateGround('wave', { width: 300, height: 300, subdivisions: 25, updatable: true }, scene);
+    let waterground = BABYLON.MeshBuilder.CreateGround('wave', { width: 300, height: 300, subdivisions: 12, updatable: true }, scene);
     waterground.receiveShadows = true;
     waterground.isPickable = false;
 
@@ -1122,7 +1122,7 @@ var createScene = async function () {
             }
 
 
-            startbbx = (stmesh.getBoundingInfo().boundingBox.extendSizeWorld.y * 2);//full start mesh height
+            startbbx = (stmesh.getBoundingInfo().boundingBox.extendSizeWorld.y * 1.7);//full start mesh height
             startsize = startbbx;
 
             //realputter.scaling.setAll(startbbx * 20);//set imported putter size
@@ -1396,7 +1396,6 @@ var createScene = async function () {
                             m.outlineWidth = 0.06;
                             m.outlineColor = bwhite
 
-
                         }
                         else {
                             //if it does have child meshes inside it
@@ -1510,6 +1509,10 @@ var createScene = async function () {
                 }
 
                 //m.position = m.position;
+
+                if(mname.indexOf('course') > -1 || mname.indexOf('end') > -1 || mname.indexOf('bouncer') > -1 || mname.indexOf('explosive') > -1 || mname.indexOf('glass') > -1){
+                    m.freezeWorldMatrix();
+                }
 
                 if (ms == (task.loadedMeshes.length - 1) && failsafe == 1) {
 
@@ -2001,10 +2004,10 @@ var createScene = async function () {
                     }//1 means enable spsmesh, just run once here
                     stoppedx = false;
                 }
-                if (t_v < 5 && t_v > 0.1) {
+                if (t_v < 4 && t_v > 0.1) {
                     //slows the ball more when it is slow -- so it doesnt take ages to stop
                     const anlv = ball.physicsBody.getAngularVelocity();
-                    ball.physicsBody.setAngularVelocity(anlv.scale(0.92));
+                    ball.physicsBody.setAngularVelocity(anlv.scale(0.85));
                 }
 
                 if (t_v < 0.05 && putted == 'Classic' && actt == false) {
@@ -2124,7 +2127,7 @@ var createScene = async function () {
                 if (xtrrx > 3.5) { scene.getPhysicsEngine().setSubTimeStep(1000 / 60) }
                 if (putted == 'Standard') {
                     realputter.position.z = 0;//first distance
-                    swingPutter(gripPivot, torad, 0, scene, () => {
+                    swingPutter(pivotNode, torad, 0, scene, () => {
                         console.log("Swingung!");
                     });
                 }
@@ -2143,9 +2146,11 @@ var createScene = async function () {
             }
             else {
                 // Usage:
-                swingPutter(gripPivot, torad, 10, scene, () => {
+                if(putted == "Standard") {
+                swingPutter(pivotNode, torad, 10, scene, () => {
                     console.log("Swingung!");
-                });
+                })
+            }
                 //PULL THRESHOLD IS NOT REACHED
                 if (thxc == true) {
                     //call4thaputt();
