@@ -1369,12 +1369,14 @@ var createScene = async function () {
                         let restitution = 3;
                         if (mname.length > iom + 7) mass = Number(mname.slice(iom + 7, iom + 8)) * 0.1;
                         if (mname.length > iom + 8) restitution = Number(mname.slice(iom + 8, iom + 9)) * 10;
-                        new BABYLON.PhysicsAggregate(bouncerx, BABYLON.PhysicsShapeType.CONVEX_HULL, { mass: 1, restitution: restitution, friction: 0 }, scene);
+                        let baggg = new BABYLON.PhysicsAggregate(bouncerx, BABYLON.PhysicsShapeType.CONVEX_HULL, { mass: 1, restitution: restitution, friction: 0 }, scene);
                         m.renderOutline = true;
                         m.outlineWidth = 0.04;
                         m.outlineColor = bwhite
                         shadowGenerator.addShadowCaster(m);
                         m.receiveShadows = true;
+
+                        courseAggregates.push(baggg);
 
                     }
                 }
@@ -1389,7 +1391,8 @@ var createScene = async function () {
                         if (mname.length == 6) mass = 1;
                         if (mname.length > iom + 7) restitution = Number(mname.slice(iom + 7, iom + 8)) * 0.1;
                         if (mname.length > iom + 8) friction = Number(mname.slice(iom + 8, iom + 9)) * 0.1;
-                        new BABYLON.PhysicsAggregate(m, BABYLON.PhysicsShapeType.CONVEX_HULL, { mass: mass, restitution: restitution, friction: friction }, scene);
+                        let customAggregate = new BABYLON.PhysicsAggregate(m, BABYLON.PhysicsShapeType.CONVEX_HULL, { mass: mass, restitution: restitution, friction: friction }, scene);
+                        courseAggregates.push(customAggregate);
                         shadowGenerator.addShadowCaster(m);
                         m.receiveShadows = true;
 
