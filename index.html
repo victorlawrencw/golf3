@@ -964,12 +964,10 @@
 			urlOpener(cid);
 		}
 		function isMobileDevice() {
-    // 1. Check modern User-Agent Client Hints if available (Chrome/Edge/Android)
     if (navigator.userAgentData && typeof navigator.userAgentData.mobile === "boolean") {
         return navigator.userAgentData.mobile;
     }
 
-    // 2. Check for touch screen + coarse pointer (finger) or small screen
     const hasTouch = navigator.maxTouchPoints > 0 || "ontouchstart" in window;
     const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
     const isSmallScreen = Math.min(window.innerWidth, window.innerHeight) <= 820;

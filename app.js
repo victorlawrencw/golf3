@@ -61,6 +61,7 @@ let hitANY;
 let idle = 1 / 30;
 let idle2 = 1000 / 30;
 let currentrate;
+let isMobile = isMobileDevice();
 
 const color1 = new BABYLON.Color3(0.1, 0.9, 0.1);//green
 const color2 = new BABYLON.Color3(0.9, 0.9, 0.1);//yellow
@@ -184,7 +185,7 @@ var createScene = async function () {
 
     BABYLON.SceneLoader.ShowLoadingScreen = false;
     engine.enableOfflineSupport = false;
-    engine.setHardwareScalingLevel(Math.max(0.8, 1 / window.devicePixelRatio));
+    engine.setHardwareScalingLevel(isMobile ? 1.0 : Math.max(0.75, 1 / window.devicePixelRatio));
 
     const phs = { mass: 0.3, restitution: 0.1, friction: 40 };
 
@@ -396,7 +397,7 @@ var createScene = async function () {
     water.isPickable = false;
 
 
-    let waterground = BABYLON.MeshBuilder.CreateGround('wave', { width: 300, height: 300, subdivisions: 12, updatable: true }, scene);
+    let waterground = BABYLON.MeshBuilder.CreateGround('wave', { width: 300, height: 300, subdivisions: isMobile ? 12 : 25, updatable: true }, scene);
     waterground.receiveShadows = true;
     waterground.isPickable = false;
 
@@ -469,16 +470,15 @@ var createScene = async function () {
     sunmat.disableLighting = true;
     sun.material = sunmat;
 
-    const gll = new BABYLON.GlowLayer('glow', scene, { mainTextureFixedSize: 256, blurKernelSize: 64 });
+    const gll = new BABYLON.GlowLayer('glow', scene, { mainTextureFixedSize: isMobile ? 256 : 512, blurKernelSize: isMobile ? 64 : 128 });
     gll.intensity = 1.5;
     gll.addIncludedOnlyMesh(sun);
 
     gll.customEmissiveColorSelector = function (mesh, submesh, material, result) { if (mesh === sun) { result.set(1.0, 0.75, 0.1, 1.0) } }
 
 
-    const shadowGenerator = new BABYLON.CascadedShadowGenerator(1024, elight);
-    if(isMobileDevice())shadowGenerator.numCascades = 2;
-    else shadowGenerator.numCascades = 3;
+    const shadowGenerator = new BABYLON.CascadedShadowGenerator(isMobile ? 1024 : 2048, elight);
+    shadowGenerator.numCascades = isMobile ? 2 : 3;
     shadowGenerator.lambda = 0.7;                 // more resolution near the camera
     shadowGenerator.stabilizeCascades = true;     // reduces shimmering
     shadowGenerator.autoCalcDepthBounds = true;
@@ -1056,6 +1056,63 @@ var createScene = async function () {
     }
 
 
+    state.set('puttzz', [])
+    let puttzz = state.get('puttzz');
+
+    ge('fullscreen').onclick = function () {
+        engine.switchFullscreen(true)
+        showToast('fullscreen-ed', 1, 2000);
+    }
+
+
+    var position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 6, radius: startbbx * 5 }, scene);
+    //position_disk.rotation.x = Math.PI/2;
+    position_disk.enableEdgesRendering();
+    position_disk.edgesWidth = 2 / startbbx;
+    position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
+    position_disk.isVisible = false;
+    position_disk.material = shadowmat;
+
+
+
+    var pulling_disk = BABYLON.MeshBuilder.CreateDisc('holder', { tessellation: 8, radius: 100 }, scene);
+    pulling_disk.material = pullmat;
+    pulling_disk.rotation.x = Math.PI / 2;
+    pulling_disk.position.z = -0.1;
+    position_disk.parent = pulling_disk;
+    pulling_disk.material = blmat;
+    position_disk.renderingGroupId = 1;
+
+
+
+    var inpointer = BABYLON.MeshBuilder.CreateBox("inpointer", { size: 0.13 }, scene);
+    inpointer.parent = pulling_disk;
+    inpointer.isPickable = false;
+    inpointer.material = inmat;
+    inpointer.isVisible = false;
+
+    var spect = BABYLON.MeshBuilder.CreateBox("boxx", { size: 0.1 }, scene);
+    spect.material = pullmat;
+    spect.isPickable = false;
+    spect.position = ball.position;
+
+
+    for (var x = 0; x < 5; x++) {
+        var putt = BABYLON.MeshBuilder.CreateBox("putt" + x.toString(), { size: 0.09, flat: true, updatable: false }, scene);
+        putt.material = matt;
+        putt.isVisible = false;
+        putt.isPickable = false;
+        putt.parent = spect;
+        putt.scaling.x = 2.2;
+        putt.scaling.z = 2.3;
+        putt.scaling.y = 1.7;
+        putt.renderOverlay = true;
+        putt.overlayAlpha = 0.5;
+        putt.renderingGroupId = 1;
+        puttzz.push(putt);
+    }
+
+
     assetsManager.onTaskSuccessObservable.add(async function (task) {
         realputter.setParent(null);
         //disable ball physics for a while
@@ -1536,34 +1593,7 @@ var createScene = async function () {
             }
         }
 
-        state.set('puttzz', [])
-        let puttzz = state.get('puttzz');
 
-        ge('fullscreen').onclick = function () {
-            engine.switchFullscreen(true)
-            showToast('fullscreen-ed', 1, 2000);
-        }
-
-
-        var position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 6, radius: startbbx * 5 }, scene);
-        //position_disk.rotation.x = Math.PI/2;
-        position_disk.enableEdgesRendering();
-        position_disk.edgesWidth = 2 / startbbx;
-        position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
-        position_disk.isVisible = false;
-        position_disk.material = shadowmat;
-
-
-
-        var pulling_disk = BABYLON.MeshBuilder.CreateDisc('holder', { tessellation: 8, radius: 100 }, scene);
-        pulling_disk.material = pullmat;
-        pulling_disk.rotation.x = Math.PI / 2;
-        pulling_disk.position.z = -0.1;
-        pulling_disk.position = ball.position;
-        position_disk.parent = pulling_disk;
-        pulling_disk.material = blmat;
-        position_disk.renderingGroupId = 1;
-        //scene.setRenderingAutoClearDepthStencil(1, true, true, false);
 
 
         //HERE CHECKPOINT!
@@ -1580,33 +1610,9 @@ var createScene = async function () {
             realputter.setEnabled(true)
         }
 
-        var inpointer = BABYLON.MeshBuilder.CreateBox("inpointer", { size: 0.13 }, scene);
-        inpointer.parent = pulling_disk;
-        inpointer.isPickable = false;
-        inpointer.material = inmat;
-        inpointer.isVisible = false;
-
-        var spect = BABYLON.MeshBuilder.CreateBox("boxx", { size: 0.1 }, scene);
-        spect.material = pullmat;
-        spect.isPickable = false;
-        spect.position = ball.position;
 
 
-        for (var x = 0; x < 5; x++) {
-            var putt = BABYLON.MeshBuilder.CreateBox("putt" + x.toString(), { size: 0.09, flat: true, updatable: false }, scene);
-            putt.material = matt;
-            putt.isVisible = false;
-            putt.isPickable = false;
-            putt.parent = spect;
-            putt.scaling.x = 2.2;
-            putt.scaling.z = 2.3;
-            putt.scaling.y = 1.7;
-            putt.renderOverlay = true;
-            putt.overlayAlpha = 0.5;
-            putt.renderingGroupId = 1;
-            puttzz.push(putt);
-        }
-
+        pulling_disk.position = ball.position;
         realputter.parent = puttzz[4];//IT SHOULD FOLLOW THE LAST PUTT WHEN MOVING, SO PUTT IS THE PARENT
 
         var actt = false;
@@ -1951,7 +1957,8 @@ var createScene = async function () {
                 }
                 else if (t_v < 0.05 && actt == false && stoppedx == false) {
 
-                    if (hitANY) {                    //ALLOW DRAG FUNCTION... stoppedx is a switcher for knwing if ball has stopped, actt is for knowing to enable drag
+                    if (hitANY) {
+                        //ALLOW DRAG FUNCTION... stoppedx is a switcher for knwing if ball has stopped, actt is for knowing to enable drag
                         if (stoppedx == false) {
                             genBoxTrail(0);
                             readytoplay.play();
@@ -1963,7 +1970,7 @@ var createScene = async function () {
                         if (putted == "Classic") {
 
                             if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { labelPlane.setEnabled(true); labelPlane.position.copyFrom(ball.getAbsolutePosition()).addInPlaceFromFloats(0, 1.5, 0); updateImpulse('0'); pulling_disk.setEnabled(true); position_disk.isVisible = true; }
-                            inpointer.isVisible = true;
+                            //inpointer.isVisible = true;
                             position_disk.scaling.setAll(1);
                             inmat.alpha = 1;
 
@@ -1991,6 +1998,8 @@ var createScene = async function () {
                         }
                     }
 
+                    pulling_disk.position.set(ball.position.x, ball.position.y - 0.1, ball.position.z);
+                    spect.position.copyFrom(ball.position);
                 }
                 else if (t_v > 0.07) {
                     if (stoppedx == true) {
@@ -2026,9 +2035,6 @@ var createScene = async function () {
                     labelPlane.position.y = ball.getAbsolutePosition().y + 1.5 + floff;
                 }
             }
-
-            pulling_disk.position.set(ball.position.x, ball.position.y - 0.1, ball.position.z);
-            spect.position.copyFrom(ball.position);
         });
 
         let torad = 0;
@@ -2113,11 +2119,12 @@ var createScene = async function () {
         }
 
         let pickedval;
+        let grR = isMobile ? 1.4 : 1.0;
 
         scene.onPointerDown = function () {
             pickedval = scene.pick(scene.pointerX, scene.pointerY);
             if (pickedval.hit == true) {
-                if (BABYLON.Vector3.Distance(pickedval.pickedPoint, ball.position) < 1) {
+                if (BABYLON.Vector3.Distance(pickedval.pickedPoint, ball.position) < grR) {
                     actt = true;
                 }
             }
@@ -2348,10 +2355,10 @@ var createScene = async function () {
         });
 
 
-        gM("boxx")?.dispose(false, true);
+        /*gM("boxx")?.dispose(false, true);
         gM("inpointer")?.dispose();
         gM("disc_putt")?.dispose();
-        gM("holder")?.dispose(false, true);
+        gM("holder")?.dispose(false, true);*/
 
         taggedM.length = 0;
         stoppedx = false;
