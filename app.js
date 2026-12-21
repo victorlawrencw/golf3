@@ -477,7 +477,8 @@ var createScene = async function () {
 
 
     const shadowGenerator = new BABYLON.CascadedShadowGenerator(1024, elight);
-    shadowGenerator.numCascades = 2;
+    if(isMobileDevice())shadowGenerator.numCascades = 2;
+    else shadowGenerator.numCascades = 3;
     shadowGenerator.lambda = 0.7;                 // more resolution near the camera
     shadowGenerator.stabilizeCascades = true;     // reduces shimmering
     shadowGenerator.autoCalcDepthBounds = true;
@@ -1788,7 +1789,7 @@ var createScene = async function () {
                                     ball.physicsBody.setLinearVelocity(tempVel);
                                 }
                             }
-                            else { ball.position.copyFrom(startloc) }
+                            else { ball.position = startloc; console.log('revived') }
                         }
                     }
                 }
