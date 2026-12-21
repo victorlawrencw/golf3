@@ -184,7 +184,7 @@ var createScene = async function () {
 
     BABYLON.SceneLoader.ShowLoadingScreen = false;
     engine.enableOfflineSupport = false;
-    engine.setHardwareScalingLevel(Math.max(0.75, 1 / window.devicePixelRatio));
+    engine.setHardwareScalingLevel(Math.max(0.8, 1 / window.devicePixelRatio));
 
     const phs = { mass: 0.3, restitution: 0.1, friction: 40 };
 
