@@ -1288,6 +1288,9 @@ var createScene = async function () {
                 importedmeshes.push(m.uniqueId);
                 m.isPickable = false;
 
+                const groups = getAnimationGroupsForMesh(m, task.loadedAnimationGroups);
+                const animated = isMeshAnimated(m, task.loadedAnimationGroups);
+
                 //ALL EXPLOSIVES WILL BE VISIBLE, and They give out a radial explosion
                 //The variable are as follows: radius(0-9), strength(0-9) and Countdown(0-9 seconds) eg explosive34 ... the origin equals the position of the explosive itself
                 //This will also include some normal variables... not realy important
@@ -1347,9 +1350,12 @@ var createScene = async function () {
 
                 }
                 else if (mname.indexOf('breakable') > -1) {
+                    const mass = 3;
+                    if (mname.length > iom + 5) mass = Number(mname.slice(iom + 9, iom + 6));
+
                     //create voxels for the breakable, experimental
                     const vox = await createVoxelDestructible(scene, [m], {
-                        voxelSize: 0.25, fitTo: 6, shadowGenerator: shadowGenerator, fillDepth: 3
+                        voxelSize: 0.25, fitTo: 6, shadowGenerator: shadowGenerator, fillDepth: 3, voxelMass: (0.25 / mass)
                     });
                     vox.watch(ball);
                     courseExtras.push(vox);
@@ -1391,17 +1397,49 @@ var createScene = async function () {
                         if (mname.length == 6) mass = 1;
                         if (mname.length > iom + 7) restitution = Number(mname.slice(iom + 7, iom + 8)) * 0.1;
                         if (mname.length > iom + 8) friction = Number(mname.slice(iom + 8, iom + 9)) * 0.1;
-                        let customAggregate = new BABYLON.PhysicsAggregate(m, BABYLON.PhysicsShapeType.CONVEX_HULL, { mass: mass, restitution: restitution, friction: friction }, scene);
-                        courseAggregates.push(customAggregate);
-                        shadowGenerator.addShadowCaster(m);
-                        m.receiveShadows = true;
 
-                        m.renderOutline = true;
-                        m.outlineWidth = 0.06;
-                        m.outlineColor = bwhite
+                        /*
+                        const physh = new BABYLON.PhysicsShapesConvexHull(m, scene);
+                        physh.material = { friction: friction, restitution: restitution };
 
+                        const bodyp = new BABYLON.PhysicsBody(m, BABYLON.PhysicsMotionType.ANIMATED, false, scene);
+                        bodyp.shape = physh;
+                        bodyp.setMassProperties({ mass: mass });
+                        bodyp.disablePreStep = false;*/
+
+                        if (animated) {
+                            const agg = new BABYLON.PhysicsAggregate(
+                                m,
+                                BABYLON.PhysicsShapeType.CONVEX_HULL,
+                                { mass: mass, friction: friction, restitution: restitution },
+                                scene
+                            );
+                            agg.body.setMotionType(BABYLON.PhysicsMotionType.ANIMATED);
+                            agg.body.disablePreStep = false;
+                            courseAggregates.push(agg);
+                        } else {
+                            const agg = new BABYLON.PhysicsAggregate(
+                                m,
+                                BABYLON.PhysicsShapeType.CONVEX_HULL,
+                                { mass: mass, friction: friction, restitution: restitution },
+                                scene
+                            );
+                            courseAggregates.push(agg);
+                        }
+
+                            /*DOESNT USE AGGREGATES ANYMORE
+                            let customAggregate = new BABYLON.PhysicsAggregate(m, BABYLON.PhysicsShapeType.CONVEX_HULL, { mass: mass, restitution: restitution, friction: friction }, scene);
+                            customAggregate.body.setMotionType(BABYLON.PhysicsMotionType.ANIMATED);
+                            courseAggregates.push(customAggregate);*/
+                            shadowGenerator.addShadowCaster(m);
+                            m.receiveShadows = true;
+
+                            m.renderOutline = true;
+                            m.outlineWidth = 0.06;
+                            m.outlineColor = bwhite
+
+                        }
                     }
-                }
                 else if (mname.indexOf("start") > -1) {
                     {
                         strtloc2 = m.position;
@@ -1443,6 +1481,7 @@ var createScene = async function () {
 
                             const aggrecou = new BABYLON.PhysicsAggregate(coursex, BABYLON.PhysicsShapeType.MESH, basephy, scene);
                             BABYLON.Tags.AddTagsTo(coursex, 'courseCHILD');
+                            courseAggregates.push(aggrecou);
                             taggedM.push(coursex);
 
                             /*const clonedc = m.clone('shadowcourse', null, false, false);
@@ -1479,10 +1518,10 @@ var createScene = async function () {
                                     childMesh.receiveShadows = true;
                                     BABYLON.Tags.AddTagsTo(childMesh, 'courseCHILD');
                                     taggedM.push(childMesh);
+
                                     childMesh.renderOutline = true;
                                     childMesh.outlineWidth = 0.06;
                                     childMesh.outlineColor = new BABYLON.Color3(1, 1, 1);
-
                                 }
                             });
 

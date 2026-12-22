@@ -1277,3 +1277,43 @@ class WaterWavePlugin extends BABYLON.MaterialPluginBase {
         return null;
     }
 }
+
+
+
+
+// Helper: Get all AnimationGroups affecting a mesh (or its parent TransformNode)
+function getAnimationGroupsForMesh(mesh, animationGroups) {
+    return animationGroups.filter((group) =>
+        group.targetedAnimations.some(
+            (ta) => ta.target === mesh || ta.target === mesh.parent
+        )
+    );
+}
+
+// Helper: Full check for AnimationGroups, direct animations, or skeleton animations
+function isMeshAnimated(mesh, animationGroups) {
+    // 1. Targeted by any AnimationGroup (directly or via parent TransformNode)
+    const inGroup = animationGroups.some((group) =>
+        group.targetedAnimations.some(
+            (ta) => ta.target === mesh || ta.target === mesh.parent
+        )
+    );
+
+    // 2. Direct animations on the mesh or its parent
+    const hasDirectAnimations =
+        (mesh.animations && mesh.animations.length > 0) ||
+        (mesh.parent && mesh.parent.animations && mesh.parent.animations.length > 0);
+
+    // 3. Skeletal / bone animation
+    const hasSkeletonAnimation =
+        mesh.skeleton !== null &&
+        ((mesh.skeleton.animations && mesh.skeleton.animations.length > 0) ||
+            mesh.skeleton.bones.some((bone) => bone.animations && bone.animations.length > 0) ||
+            animationGroups.some((group) =>
+                group.targetedAnimations.some((ta) =>
+                    mesh.skeleton.bones.includes(ta.target)
+                )
+            ));
+
+    return inGroup || hasDirectAnimations || hasSkeletonAnimation;
+}
