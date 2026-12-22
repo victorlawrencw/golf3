@@ -62,6 +62,11 @@ let idle = 1 / 30;
 let idle2 = 1000 / 30;
 let currentrate;
 let isMobile = isMobileDevice();
+const maxlow = startbbx / 1.3;
+const rate = maxlow / 10;//ten levels of reaching lowest level of hitting, this one allows for more angular shots
+let hitheight = 0;
+let levelshower = 0;
+
 
 const color1 = new BABYLON.Color3(0.1, 0.9, 0.1);//green
 const color2 = new BABYLON.Color3(0.9, 0.9, 0.1);//yellow
@@ -634,7 +639,7 @@ var createScene = async function () {
     let timerr = 0;
 
 
-    //CAN BE SELECTED MESH FOR BOXES AND CLASSIC
+    //CAN BE SELECTED MESH FOR BOXES AND CLASSIC... //expert mode will have an additional ui showing hit point
     const guix = BABYLON.GUI.AdvancedDynamicTexture.CreateFullscreenUI('UI');
 
 
@@ -649,7 +654,45 @@ var createScene = async function () {
 
     guix.addControl(pulser);
 
+    //create expert mode ui
+    const emm = new BABYLON.GUI.Rectangle('rect1');//this will cntrol the height hit of the putter
+    emm.width = '20px';
+    emm.height = '100px';
+    emm.color = 'white';
+    emm.horizontalAlignment = BABYLON.GUI.Control.HORIZONTAL_ALIGNMENT_LEFT;
+    emm.verticalAlignment = BABYLON.GUI.Control.VERTICAL_ALIGNMENT_BOTTOM;
+    emm.left = '10px';
+    emm.bottom = '200px';
 
+    emm.thickness = 5;
+    emm.setPointerBlocker = true;
+    emm.background = 'transparent';//this one is clickable when it is enabled
+    emm.isVisible = false;//disable at first
+
+    const lshgui = new BABYLON.GUI.Rectangle('rect1');
+    lshgui.width = '20px';
+    lshgui.height = '0px';
+    lshgui.background = '#ffffff';
+    lshgui.thickness = 0;
+    lshgui.verticalAlignment = BABYLON.GUI.Control.VERTICAL_ALIGNMENT_TOP;
+
+    emm.addControl(lshgui);
+
+    let levelshower = 0;
+
+    emm.onPointerDownObservable.add(function () {
+        isHolding = true
+    })
+
+    emm.onPointerUpObservable.add(function () {
+        isHolding = false
+    })
+
+    guix.addControl(emm);
+
+    if (em === 'true') {
+        emm.isVisible = true;
+    }
 
     const labelPlane = BABYLON.MeshBuilder.CreatePlane("labelPlane", { width: 2, height: 2, sideOrientation: BABYLON.Mesh.DOUBLESIDE }, scene);
     labelPlane.material = dytextmat;
@@ -662,6 +705,14 @@ var createScene = async function () {
 
 
 
+    ge('expertbtn').onclick = function () {
+        settingsswitch('expert_mode', 'expertbtn');
+        ls.getItem('expert_btn');
+        if (em === 'true') {
+            emm.isVisible = true;
+        }
+        else { emm.isVisible = false }
+    }
 
 
     ge('showinfo').onclick = function () {
@@ -899,25 +950,26 @@ var createScene = async function () {
 
         //change the ball in the scene itself
         //First discard the existing ball
+        let oldballpos = ball.getAbsolutePosition()
         ball.physicsBody.disablePreStep = true;
         ball.dispose();
 
         //now we create a new one
         switch (gshape) {
             case null:
-                ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: (startbbx * 2), subdivisions: 4, flat: true }, scene);
+                ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: startbbx, subdivisions: 4, flat: true }, scene);
                 new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                 break;
             case "Box":
-                ball = BABYLON.MeshBuilder.CreateBox("ball", { size: (startbbx * 2) }, scene);
+                ball = BABYLON.MeshBuilder.CreateBox("ball", { size: startbbx }, scene);
                 new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.BOX, phs, scene);
                 break;
             case "Cylinder":
-                ball = BABYLON.MeshBuilder.CreateCylinder("ball", { diameter: (startbbx * 2), tessellation: 3, height: (startbbx * 0.2) }, scene);
+                ball = BABYLON.MeshBuilder.CreateCylinder("ball", { diameter: startbbx, tessellation: 3, height: (startbbx * 0.2) }, scene);
                 new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.CYLINDER, phs, scene);
                 break;
             case "Sphere":
-                ball = BABYLON.MeshBuilder.CreateGoldberg("ball", { size: startbbx * 2 }, scene);
+                ball = BABYLON.MeshBuilder.CreateGoldberg("ball", { size: startbbx }, scene);
                 new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                 break;
             case "Voxel":
@@ -926,6 +978,8 @@ var createScene = async function () {
                 new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                 break;
         }
+
+        ball.setAbsolutePosition(oldballpos);
 
         ball.physicsBody.disablePreStep = false;
         //then position it at the position last one was removed
@@ -1180,7 +1234,7 @@ var createScene = async function () {
             }
 
 
-            startbbx = (stmesh.getBoundingInfo().boundingBox.extendSizeWorld.y * 1.7);//full start mesh height
+            startbbx = (stmesh.getBoundingInfo().boundingBox.extendSizeWorld.y * 1.7);//almost full start mesh height. *2 is full height
             startsize = startbbx;
 
             //realputter.scaling.setAll(startbbx * 20);//set imported putter size
@@ -1219,7 +1273,7 @@ var createScene = async function () {
             if (gM('ball') == null) {
                 switch (gshape) {
                     case null:
-                        ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: (startbbx * 1.5), subdivisions: 4, flat: true }, scene);
+                        ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: (startbbx / 2), subdivisions: 4, flat: true }, scene);
                         ball.position.copyFrom(startloc);
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                         break;
@@ -1229,12 +1283,12 @@ var createScene = async function () {
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.BOX, phs, scene);
                         break;
                     case "Cylinder":
-                        ball = BABYLON.MeshBuilder.CreateCylinder("ball", { diameter: (startbbx * 1.5), tessellation: 3, height: (startbbx * 0.3) }, scene);
+                        ball = BABYLON.MeshBuilder.CreateCylinder("ball", { diameter: startbbx, tessellation: 3, height: (startbbx * 0.3) }, scene);
                         ball.position.copyFrom(startloc);
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.CYLINDER, phs, scene);
                         break;
                     case "Sphere":
-                        ball = BABYLON.MeshBuilder.CreateGoldberg("ball", { size: (startbbx * 1.5) }, scene);
+                        ball = BABYLON.MeshBuilder.CreateGoldberg("ball", { size: startbbx }, scene);
                         ball.position.copyFrom(startloc);
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                         break;
@@ -1427,19 +1481,19 @@ var createScene = async function () {
                             courseAggregates.push(agg);
                         }
 
-                            /*DOESNT USE AGGREGATES ANYMORE
-                            let customAggregate = new BABYLON.PhysicsAggregate(m, BABYLON.PhysicsShapeType.CONVEX_HULL, { mass: mass, restitution: restitution, friction: friction }, scene);
-                            customAggregate.body.setMotionType(BABYLON.PhysicsMotionType.ANIMATED);
-                            courseAggregates.push(customAggregate);*/
-                            shadowGenerator.addShadowCaster(m);
-                            m.receiveShadows = true;
+                        /*DOESNT USE AGGREGATES ANYMORE
+                        let customAggregate = new BABYLON.PhysicsAggregate(m, BABYLON.PhysicsShapeType.CONVEX_HULL, { mass: mass, restitution: restitution, friction: friction }, scene);
+                        customAggregate.body.setMotionType(BABYLON.PhysicsMotionType.ANIMATED);
+                        courseAggregates.push(customAggregate);*/
+                        shadowGenerator.addShadowCaster(m);
+                        m.receiveShadows = true;
 
-                            m.renderOutline = true;
-                            m.outlineWidth = 0.06;
-                            m.outlineColor = bwhite
+                        m.renderOutline = true;
+                        m.outlineWidth = 0.06;
+                        m.outlineColor = bwhite
 
-                        }
                     }
+                }
                 else if (mname.indexOf("start") > -1) {
                     {
                         strtloc2 = m.position;
@@ -2077,6 +2131,22 @@ var createScene = async function () {
                     labelPlane.position.y = ball.getAbsolutePosition().y + 1.5 + floff;
                 }
             }
+
+
+            if (isHolding === true) {
+                if (hitheight != maxlow){
+                //increase the hit height... WHICH IS ALSO DEACREASING HIT HEIGHT
+                hitheight += rate;
+                //set ui do display the level on ball
+                levelshower += 1;
+                lshgui.height = (levelshower * 10).toString() + 'px';
+            }
+            }
+            else {
+                hitheight = 0;
+                levelshower = 0;
+                lshgui.height = '0px';
+            }
         });
 
         let torad = 0;
@@ -2194,11 +2264,15 @@ var createScene = async function () {
                         console.log("Swingung!");
                     });
                 }
+
+                //Use the xtrr to also calculate hit point, high power will hit lower on the ball for more range[3.8max]
+                hitheight = (strr / 3.8) * (startbbx / 2);//the lowest it can hit is center-bottom of the ball;
+
                 //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
-                ball.physicsBody.applyImpulse(strr, ball.getAbsolutePosition());
+                ball.physicsBody.applyImpulse(strr, (ball.getAbsolutePosition().subtract(new BABYLON.Vector3(0, -(hitheight), 0))));
                 //use impulse to adjust volume or hit sound
-                if (xtrrx < 2.5) { norhit.volume = Math.min(xtrrx / 4); norhit.play() }
-                else { hardhit.volume = Math.min(xtrrx / 4); hardhit.play() }
+                if (xtrrx < 2.5) { norhit.volume = Math.min(xtrrx / 4, 0.5); norhit.play() }
+                else { hardhit.volume = Math.min(xtrrx / 4, 1); hardhit.play() }
 
                 kicked++;
                 state.set('kicks', (state.get('kicks') - 1));
@@ -2532,17 +2606,25 @@ var createScene = async function () {
 
 
     document.addEventListener("keydown", function (opk) {
-        let keyc = opk.keyCode;
-        let keyn = opk.key;
-        if (keyn == "control") {
-            //i dont know wtf to use this for yet.//
+        let keyc = opk.code;
+        //let keyn = opk.key;
+        if(opk.repeat) return;
 
+        if (keyc == "control") {
+            //i dont know wtf to use this for yet.//
+            //change camera maybe?
+            ge('showinfo').click()
         }
-        else if (keyn == "escape") {
+        else if (keyc == "escape") {
             //a back button of some sort... but mainly for in-pause.
-            if (ge("menu").style.display == 'false') ge('play').click();
+            if (ge("menu").style.display == 'none' && ge("gameMenu").style.display == "none") pauseGame();
+        }
+        else if(keyc == 'Space'){
+            isHolding = true
         }
     });
+
+    document.addEventListener('keyup', (key)=>{if(key.code == 'Space'){isHolding = false}})
 
 
     function resetGameState() {
@@ -2617,7 +2699,9 @@ var createScene = async function () {
     }
 
     //PAUSE THE GAME... LIKE A BOSS.
-    ge('pauseb').onclick = function () {
+    ge('pauseb').onclick = pauseGame;
+    
+    function pauseGame() {
         music.setVolume(1);
         ge("gameMenu").style.display = "block";
         ge('timeelapsed').innerHTML = "Total time: <div style='color:var(--blue)'>" + ((Date.now() - parseInt(sessionStorage.getItem('start time'))) / 1000).toFixed(2) + 's </div>';
