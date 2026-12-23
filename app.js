@@ -1267,7 +1267,7 @@ var createScene = async function () {
 
             // 3. Parent realputter to pivotNode and zero out its local position so it hangs straight down to the ball
             realputter.setParent(pivotNode);
-            realputter.position = new BABYLON.Vector3(0, -realputterh / 2, 0); // Adjust Y if the mesh origin is at its center vs bottom
+            realputter.position = new BABYLON.Vector3(0, -realputterh, 0); // Adjust Y if the mesh origin is at its center vs bottom
 
             realputter.position = BABYLON.Vector3.Zero();
             realputter.rotation = new BABYLON.Vector3(Math.PI, 0, 0);
@@ -2268,7 +2268,7 @@ var createScene = async function () {
 
                         //here we give it movement
                         pivotNode.position.z = distance * 0.1;//first distance
-                        torad = BABYLON.Tools.ToRadians((distance / 4) * 45);;
+                        torad = -BABYLON.Tools.ToRadians((distance / 4) * 45);;
                         pivotNode.rotation.x = torad;
                     }
 
