@@ -2315,7 +2315,7 @@ var createScene = async function () {
                 if (putted == 'Standard') {
                     pivotNode.position.z = startbbx * 2;
                     swingPutter(pivotNode, torad, 0, scene, () => {
-                        console.log("Swingung!");
+                        torad = 0
                     });
                 }
 
@@ -2347,7 +2347,6 @@ var createScene = async function () {
                 if (putted == "Standard") {
                     if (torad != 0) {
                         swingPutter(pivotNode, torad, 0, scene, () => {
-                            console.log("Swingung!");
                             torad = 0;
                         })
                     }
