@@ -67,6 +67,7 @@ let maxlow = startbbx / 1.3;
 let rate = maxlow / 10;//ten levels of reaching lowest level of hitting, this one allows for more angular shots
 let hitheight = 0;
 let levelshower = 0;
+let realputterh;
 
 
 const color1 = new BABYLON.Color3(0.1, 0.9, 0.1);//green
@@ -1085,7 +1086,7 @@ var createScene = async function () {
 
         const factor = targetSize / currentSize;
         mesh.scaling.scaleInPlace(factor);
-
+        return mesh.getBoundingInfo().boundingBox.extendSizeWorld.y*2
     }
 
 
@@ -1238,8 +1239,8 @@ var createScene = async function () {
             startsize = startbbx;
 
             //realputter.scaling.setAll(startbbx * 20);//set imported putter size
-            setSize(realputter, 'y', startbbx * 18);
-            pivotNode.position = new BABYLON.Vector3(realputter.x, realputter.getBoundingInfo().boundingBox.extendSizeWorld.y * 2, realputter.z);
+            realputterh = setSize(realputter, 'y', startbbx * 18);
+            pivotNode.position = new BABYLON.Vector3(realputter.x, realputter.getBoundingInfo().boundingBox.extendSizeWorld.y * 2, realputter.z);//gets the new mesh height
             realputter.setParent(pivotNode);
 
             setSize(voxelBALL, 'y', startbbx);//set imported ball size
@@ -1715,7 +1716,7 @@ var createScene = async function () {
 
         pulling_disk.position = ball.getAbsolutePosition();
         labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
-        realputter.parent = puttzz[4];//IT SHOULD FOLLOW THE LAST PUTT WHEN MOVING, SO PUTT IS THE PARENT
+        pivotNode.setParent(puttzz[1]);//IT SHOULD FOLLOW THE LAST PUTT WHEN MOVING, SO PUTT IS THE PARENT
 
         var actt = false;
 
@@ -2070,7 +2071,7 @@ var createScene = async function () {
                                 inpointer.isVisible = false;
                                 labelPlane.setEnabled(true);
                                 updateImpulse('0');
-                                realputter.position.copyFrom(ball.getAbsolutePosition()).addInPlaceFromFloats(0, 4.1, 0);
+                                pivotNode.position.copyFrom(ball.getAbsolutePosition().addInPlaceFromFloats(0, realputterh+(startbbx/3), 0));
                                 realputter.setEnabled(true)
                             }
                         }
