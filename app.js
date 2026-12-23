@@ -61,6 +61,7 @@ let hitANY;
 let idle = 1 / 30;
 let idle2 = 1000 / 30;
 let currentrate;
+let isHolding = false;
 let isMobile = isMobileDevice();
 const maxlow = startbbx / 1.3;
 const rate = maxlow / 10;//ten levels of reaching lowest level of hitting, this one allows for more angular shots
