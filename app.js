@@ -551,6 +551,16 @@ var createScene = async function () {
     const realputter = realputterx.meshes[1];
     realputter.setParent(null);
     realputterx.meshes[0].dispose();
+
+    realputter.rotation = new BABYLON.Vector3.Zero();
+    realputter.rotationQuaternion = null;
+    realputter.computeWorldMatrix(true);
+
+    realputter.bakeTransformIntoVertices(
+        BABYLON.Matrix.Translation(-pBounds.center.x, -pBounds.maximum.y, -pBounds.center.z)
+    );
+    realputter.refreshBoundingInfo();
+
     const pivotNode = new BABYLON.TransformNode('pivotp', scene);
     pivotNode.position = new BABYLON.Vector3(0, 1.5, 0);//just a little to the top
     realputter.setEnabled(false);
@@ -1257,7 +1267,10 @@ var createScene = async function () {
             // 3. Parent realputter to pivotNode and zero out its local position so it hangs straight down to the ball
             realputter.setParent(pivotNode);
             realputter.position = new BABYLON.Vector3(0, -realputterh / 2, 0); // Adjust Y if the mesh origin is at its center vs bottom
-            realputter.rotation = new BABYLON.Vector3(Math.PI, 0, 0);
+            realputter.rotation = new BABYLON.Vector3.Zero();
+
+            realputter.position = BABYLON.Vector3.Zero();
+            realputter.rotation = BABYLON.Vector3.Zero();
 
             setSize(voxelBALL, 'y', startbbx);//set imported ball size
 
@@ -1742,7 +1755,7 @@ var createScene = async function () {
 
         pulling_disk.position = ball.getAbsolutePosition();
         labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
-        pivotNode.setParent(puttzz[1]);//IT SHOULD FOLLOW THE LAST PUTT WHEN MOVING, SO PUTT IS THE PARENT
+        //pivotNode.setParent(puttzz[1]);//IT SHOULD FOLLOW THE LAST PUTT WHEN MOVING, SO PUTT IS THE PARENT
 
         var actt = false;
 
@@ -2253,9 +2266,9 @@ var createScene = async function () {
                         if (realputter.isEnabled() == false) realputter.setEnabled(true);
 
                         //here we give it movement
-                        pivotNode.position.z = distance * 0.2;//first distance
-                        torad = (distance / 4) * 30;
-                        pivotNode.rotation.x = BABYLON.Tools.ToRadians(torad);
+                        pivotNode.position.z = distance * 0.1;//first distance
+                        torad = BABYLON.Tools.ToRadians((distance / 4) * 45);;
+                        pivotNode.rotation.x = torad;
                     }
 
                     for (var pn = 0; pn < 5; pn++) {//DIFFERENCE IS JUST 1... THIS SHOULD BE SIMPLE TO USE
@@ -2329,11 +2342,13 @@ var createScene = async function () {
             else {
                 // Usage:
                 if (putted == "Standard") {
-                    if(torad !=0){
+                    if (torad != 0) {
                         swingPutter(pivotNode, torad, BABYLON.Tools.ToRadians(10), scene, () => {
-                        console.log("Swingung!");
-                        torad = 0;
-                    })}
+                            console.log("Swingung!");
+                            torad = 0;
+                        })
+                    }
+                    pivotNode.position.z = 0;
                 }
                 //PULL THRESHOLD IS NOT REACHED
                 if (thxc == true) {
