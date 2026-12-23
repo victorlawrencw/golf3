@@ -44,7 +44,7 @@ let threshholdz = [[], [], [], [], []];
 let unq1;
 let attm = 0;
 let tpulse = 0;
-let startbbx;
+let startbbx = 1;
 const pspeed = 0.05;
 const pamp = 0.1;
 const totalCountr = 20;
@@ -68,6 +68,8 @@ let rate = maxlow / 10;//ten levels of reaching lowest level of hitting, this on
 let hitheight = 0;
 let levelshower = 0;
 let realputterh;
+let pointerObserver = null;
+let ballCollisionObserver = null;
 
 
 const color1 = new BABYLON.Color3(0.1, 0.9, 0.1);//green
@@ -623,7 +625,7 @@ var createScene = async function () {
         assetsManager.load();
     }
     else {
-        courseloc == cc;
+        courseloc = cc;
         var filename = courseloc.slice(courseloc.lastIndexOf('/') + 1);
         assetsManager.addMeshTask("NEWSCENE", "", courseloc, filename);
         loadtype = 'url';
@@ -668,7 +670,7 @@ var createScene = async function () {
     emm.bottom = '200px';
 
     emm.thickness = 5;
-    emm.setPointerBlocker = true;
+    emm.isPointerBlocker = true;
     emm.background = 'transparent';//this one is clickable when it is enabled
     emm.isVisible = false;//disable at first
 
@@ -681,7 +683,6 @@ var createScene = async function () {
 
     emm.addControl(lshgui);
 
-    let levelshower = 0;
 
     emm.onPointerDownObservable.add(function () {
         isHolding = true
@@ -955,7 +956,16 @@ var createScene = async function () {
         //First discard the existing ball
         let oldballpos = ball.getAbsolutePosition()
         ball.physicsBody.disablePreStep = true;
-        ball.dispose();
+        if (gshape != 'Voxel') {
+            if (ball.physicsBody) {
+                if (ball.physicsBody.shape) {
+                    ball.physicsBody.shape.dispose();
+                }
+                ball.physicsBody.dispose();
+                ball.physicsBody = null;
+            }
+            ball.dispose()
+        }
 
         //now we create a new one
         switch (gshape) {
@@ -1240,7 +1250,7 @@ var createScene = async function () {
 
             //realputter.scaling.setAll(startbbx * 20);//set imported putter size
             realputterh = setSize(realputter, 'y', startbbx * 18);
-            pivotNode.position = new BABYLON.Vector3(realputter.x, realputter.getBoundingInfo().boundingBox.extendSizeWorld.y * 2, realputter.z);//gets the new mesh height
+            pivotNode.position = new BABYLON.Vector3(realputter.position.x, realputter.getBoundingInfo().boundingBox.extendSizeWorld.y * 2, realputter.position.z);//gets the new mesh height
             realputter.setParent(pivotNode);
 
             setSize(voxelBALL, 'y', startbbx);//set imported ball size
@@ -1368,7 +1378,7 @@ var createScene = async function () {
 
                         const expag = new BABYLON.PhysicsAggregate(explosivex, BABYLON.PhysicsShapeType.MESH, { mass: 1, restitution: 0, friction: 0 }, scene);
                         expag.setCollisionCallbackEnabled(true);
-                        (explosivex.physicsBody.getCollisionObservable).add(function (collision) {
+                        explosivex.physicsBody.getCollisionObservable().add(function (collision) {
                             //if it collided against ball, it will explode
                             if (collision.collidedAgainst.transformNode.name == 'ball') { explode(origin, strength, radius, cdx, explosivex); explosivex.dispose() }
                         });
@@ -1405,7 +1415,8 @@ var createScene = async function () {
 
                 }
                 else if (mname.indexOf('breakable') > -1) {
-                    const mass = 3;
+                    let mass = 3;
+                    let iom = mname.indexOf("glass");
                     if (mname.length > iom + 5) mass = Number(mname.slice(iom + 9, iom + 6));
 
                     //create voxels for the breakable, experimental
@@ -1564,13 +1575,16 @@ var createScene = async function () {
                             );
 
                             const containerShape = new BABYLON.PhysicsShapeContainer(scene);
+                            let childSh = []
 
                             parentNode.getChildMeshes().forEach((childMesh) => {
                                 if (childMesh.getTotalVertices() > 0) {
                                     const childShape = new BABYLON.PhysicsShapeConvexHull(childMesh, scene);
                                     containerShape.addChildFromParent(parentNode, childShape, childMesh);
+                                    childSh.push(childShape);
                                     shadowGenerator.addShadowCaster(childMesh);
                                     childMesh.receiveShadows = true;
+
                                     BABYLON.Tags.AddTagsTo(childMesh, 'courseCHILD');
                                     taggedM.push(childMesh);
 
@@ -1584,36 +1598,15 @@ var createScene = async function () {
                             parentBody.shape = containerShape;
                             parentBody.shape.material = basephy;
                             parentBody.setMassProperties({ mass: 0 });
-                        }
 
-
-
-
-                        //CHECK IF BALL COLLIDES WITH PHYSICAL MATERIAL TO PLAY SOUND
-                        ball.physicsBody.setCollisionCallbackEnabled(true);
-                        ball.physicsBody.getCollisionObservable().add(function (collision) {
-                            //if it collided against the course itself
-                            const colvalue =
-                                typeof collision.impulse === "number"
-                                    ? collision.impulse
-                                    : collision.impulse?.length() ?? 0;
-
-                            if ((collision.collidedAgainst.transformNode.name.toLowerCase()).indexOf('course') > -1) {
-
-                                if (colvalue > 2) {
-                                    //when ball hits a surface hard
-                                    ball.outlineWidth = 0.09;
-                                    impactx.volume = Math.min(colvalue / 15, 1.0);
-                                    impactx.play();
-
-                                    //basically a short flash on hard impact
-                                    setTimeout(() => { ball.outlineWidth = 0.05 }, 80)
-                                    //identifier... function for alerting the user of the ball hit... some sort of assurance when sound is disabled. Already implemented hehe
+                            courseExtras.push({
+                                dispose: () => {
+                                    childShapes.forEach(shape => shape.dispose());
+                                    containerShape.dispose();
+                                    parentBody.dispose();
                                 }
-                            }
-
-                        });
-
+                            });
+                        }
                     }
                 }
                 else if (mname.indexOf("kicks") > -1) {
@@ -1689,6 +1682,33 @@ var createScene = async function () {
                 }
             }
         }
+
+
+        //CHECK IF BALL COLLIDES WITH PHYSICAL MATERIAL TO PLAY SOUND
+        ball.physicsBody.setCollisionCallbackEnabled(true);
+        ballCollisionObserver = ball.physicsBody.getCollisionObservable().add(function (collision) {
+            //if it collided against the course itself
+            const colvalue =
+                typeof collision.impulse === "number"
+                    ? collision.impulse
+                    : collision.impulse?.length() ?? 0;
+
+            if ((collision.collidedAgainst.transformNode.name.toLowerCase()).indexOf('course') > -1) {
+
+                if (colvalue > 2) {
+                    //when ball hits a surface hard
+                    ball.outlineWidth = 0.09;
+                    impactx.volume = Math.min(colvalue / 15, 1.0);
+                    impactx.play();
+
+                    //basically a short flash on hard impact
+                    setTimeout(() => { ball.outlineWidth = 0.05 }, 80)
+                    //identifier... function for alerting the user of the ball hit... some sort of assurance when sound is disabled. Already implemented hehe
+                }
+            }
+
+        });
+
 
 
         spect.position = ball.position;
@@ -1940,7 +1960,7 @@ var createScene = async function () {
                 setTimeout(() => {
                     music.setVolume(1);
                     ge('losewinin').innerHTML = "YOU WIN";
-                    ge('losewinin').style.color = "var(-green)";
+                    ge('losewinin').style.color = "var(--green)";
                     ge("won").style.display = "flex";
                     camera.useAutoRotationBehavior = true;
 
@@ -2057,7 +2077,7 @@ var createScene = async function () {
 
                         }
                         else if (putted == "Boxes") {
-                            if (pulser.isVisible == false) {if (playbutt.disabled == false) { pulser.isVisible = true } }
+                            if (pulser.isVisible == false) { if (playbutt.disabled == false) { pulser.isVisible = true } }
 
                             for (var pn = 0; pn < 5; pn++) {
                                 puttzz[pn].isVisible = true;
@@ -2139,6 +2159,48 @@ var createScene = async function () {
         const flatMask = new BABYLON.Vector3(1, 0, 1);
         const pullDelta = new BABYLON.Vector3();
 
+        let pickedval;
+        let grR = isMobile ? 1.4 : 1.0;
+        let nupperadd = new BABYLON.Vector3();
+
+
+
+
+
+
+
+
+
+        pointerObserver = scene.onPointerObservable.add((pointerInfo) => {
+            switch (pointerInfo.type) {
+                case BABYLON.PointerEventTypes.POINTERDOWN:
+                    pickedval = scene.pick(scene.pointerX, scene.pointerY);
+                    if (pickedval.hit && BABYLON.Vector3.Distance(pickedval.pickedPoint, ball.position) < grR) {
+                        actt = true;
+                    }
+                    break;
+
+                case BABYLON.PointerEventTypes.POINTERMOVE:
+                    if (!actt) return;
+                    const thepick = scene.pick(scene.pointerX, scene.pointerY, (mesh) => mesh === pulling_disk);
+                    if (thepick.hit && BABYLON.Vector3.Distance(thepick.pickedPoint, pulling_disk.position) < 30) {
+                        scene.activeCamera.detachControl(canvas);
+                        mousemovef(thepick);
+                    }
+                    break;
+
+                case BABYLON.PointerEventTypes.POINTERUP:
+                    upolo();
+                    break;
+            }
+        });
+
+
+
+
+
+
+
         //NORMALIZE PICKER POSITION.
         function mousemovef(pickResult) {
             if (!pickResult.hit || !pickResult.pickedPoint) return;
@@ -2190,11 +2252,6 @@ var createScene = async function () {
                         torad = (distance / 4) * 60;
                         pivotNode.rotation.x = BABYLON.Tools.ToRadians(torad);
                     }
-                    else {
-                        shadower.position.z = distance * 0.8;
-                        shadower.scaling.scaleInPlace(1 + (distance * 0.5))
-                    }
-
 
                     for (var pn = 0; pn < 5; pn++) {//DIFFERENCE IS JUST 1... THIS SHOULD BE SIMPLE TO USE
                         puttzz[pn].position.z = distance * (0.18 * (pn + 1));
@@ -2218,20 +2275,6 @@ var createScene = async function () {
             }
         }
 
-        let pickedval;
-        let grR = isMobile ? 1.4 : 1.0;
-
-        scene.onPointerDown = function () {
-            pickedval = scene.pick(scene.pointerX, scene.pointerY);
-            if (pickedval.hit == true) {
-                if (BABYLON.Vector3.Distance(pickedval.pickedPoint, ball.position) < grR) {
-                    actt = true;
-                }
-            }
-        }
-        scene.onPointerUp = upolo;
-
-        let nupperadd = new BABYLON.Vector3();
 
         function upolo(t_v) {
             actt = false;
@@ -2314,16 +2357,6 @@ var createScene = async function () {
                 fillMat.setFloat("fill", 0.0);
                 fillMat.setColor4("fillColor", new BABYLON.Color4(0.15, 0.65, 0.95, 0.9));
                 position_disk.scaling.setAll(1)
-            }
-        }
-
-
-        scene.onPointerMove = function () {
-            if (actt == false) return;
-            const thepick = scene.pick(scene.pointerX, scene.pointerY, (mesh) => mesh === pulling_disk);
-            if (thepick.hit && BABYLON.Vector3.Distance(thepick.pickedPoint, pulling_disk.position) < 30) {
-                scene.activeCamera.detachControl(canvas);
-                mousemovef(thepick)
             }
         }
 
@@ -2433,10 +2466,18 @@ var createScene = async function () {
     async function fullreset() {
         failsafe = 1;
 
-        // 1. Remove previous render loop observer
         if (rend) {
             scene.onBeforeRenderObservable.remove(rend);
             rend = null;
+        }
+        if (pointerObserver) {
+            scene.onPointerObservable.remove(pointerObserver);
+            pointerObserver = null;
+        }
+
+        if (ballCollisionObserver && ball?.physicsBody) {
+            ball.physicsBody.getCollisionObservable().remove(ballCollisionObserver);
+            ballCollisionObserver = null;
         }
 
         if (realputter) {
@@ -2461,7 +2502,7 @@ var createScene = async function () {
             if (scene.getMeshByUniqueId(im) != null) {
 
                 const tmesh = scene.getMeshByUniqueId(im);
-                if (tmesh.physicsBody) {
+                if (tmesh.physicsBod && !tmesh.physicsBody.isDisposedy) {
                     if (tmesh.physicsBody.shape) {
                         tmesh.physicsBody.shape.dispose();
                     }
@@ -2472,11 +2513,6 @@ var createScene = async function () {
             }
         });
 
-
-        /*gM("boxx")?.dispose(false, true);
-        gM("inpointer")?.dispose();
-        gM("disc_putt")?.dispose();
-        gM("holder")?.dispose(false, true);*/
 
         taggedM.length = 0;
         stoppedx = false;
@@ -2496,7 +2532,7 @@ var createScene = async function () {
 
     assetsManager.onProgress = function (remaining, totalC) {
         let percentage = ((totalC - remaining) / totalC) * 100;
-        loader = showToast("", 3, 100000, function () { });
+        if (loader == null) loader = showToast("", 3, 100000, function () { });
         if (percentage != 100) loader.innerHTML = loader.innerHTML + "Loading..." + percentage.toString() + "%";
         else loader.click()
     }
@@ -2613,12 +2649,12 @@ var createScene = async function () {
         //let keyn = opk.key;
         if (opk.repeat) return;
 
-        if (keyc == "control") {
+        if (keyc == "ControlLeft") {
             //i dont know wtf to use this for yet.//
             //change camera maybe?
             ge('showinfo').click()
         }
-        else if (keyc == "escape") {
+        else if (keyc == "Escape") {
             //a back button of some sort... but mainly for in-pause.
             if (ge("menu").style.display == 'none' && ge("gameMenu").style.display == "none") pauseGame();
         }
@@ -2635,7 +2671,6 @@ var createScene = async function () {
         //Reset win/loss and movement flags
         xyz = 0;
         kicked = 0;
-        actt = false;
         stoppedx = false;
         resetalready = false;
         animswitch = 0;
@@ -2709,7 +2744,7 @@ var createScene = async function () {
         ge("gameMenu").style.display = "block";
         ge('timeelapsed').innerHTML = "Total time: <div style='color:var(--blue)'>" + ((Date.now() - parseInt(sessionStorage.getItem('start time'))) / 1000).toFixed(2) + 's </div>';
         ge('kicked').innerHTML = 'Kicked: <div style="color:var(--green)">' + kicked + ' times</div>';
-        ge('remains').innerHTML = "remaining <div style='color:var(--pink)'>" + sessionStorage.getItem('kicks') + " kicks</div>";
+        ge('remains').innerHTML = "remaining <div style='color:var(--pink)'>" + state.get('kicks') + " kicks</div>";
         //physics engine must slow down & the counter must do the same, or rather counter completely and ball completely
         //also make it smooth slow mo both for the ball and camera. real smooth
         scene.getPhysicsEngine().setTimeStep(1 / 50000);
