@@ -1112,7 +1112,7 @@ var createScene = async function () {
         BABYLON.Animation.CreateAndStartAnimation(
             "puttSwing",
             pivot,
-            "rotation.z",
+            "rotation.x",
             fps,
             totalFrames,
             startAngle,
@@ -1251,8 +1251,13 @@ var createScene = async function () {
 
             //realputter.scaling.setAll(startbbx * 20);//set imported putter size
             realputterh = setSize(realputter, 'y', startbbx * 18);
-            pivotNode.position = new BABYLON.Vector3(realputter.position.x, realputter.getBoundingInfo().boundingBox.extendSizeWorld.y * 2, realputter.position.z);//gets the new mesh height
+            pivotNode.setParent(spect);
+            pivotNode.position = new BABYLON.Vector3(0, realputterh, 0);
+
+            // 3. Parent realputter to pivotNode and zero out its local position so it hangs straight down to the ball
             realputter.setParent(pivotNode);
+            realputter.position = new BABYLON.Vector3(0, -realputterh / 2, 0); // Adjust Y if the mesh origin is at its center vs bottom
+            realputter.rotation = BABYLON.Vector3.Zero();
 
             setSize(voxelBALL, 'y', startbbx);//set imported ball size
 
@@ -2094,7 +2099,6 @@ var createScene = async function () {
                                 inpointer.isVisible = false;
                                 labelPlane.setEnabled(true);
                                 updateImpulse('0');
-                                pivotNode.position.copyFrom(ball.getAbsolutePosition().addInPlaceFromFloats(0, realputterh + (startbbx / 3), 0));
                                 realputter.setEnabled(true)
                             }
                         }
@@ -2249,7 +2253,7 @@ var createScene = async function () {
                         if (realputter.isEnabled() == false) realputter.setEnabled(true);
 
                         //here we give it movement
-                        realputter.position.z = distance * 0.2;//first distance
+                        pivotNode.position.z = distance * 0.2;//first distance
                         torad = (distance / 4) * 60;
                         pivotNode.rotation.x = BABYLON.Tools.ToRadians(torad);
                     }
@@ -2325,7 +2329,7 @@ var createScene = async function () {
             else {
                 // Usage:
                 if (putted == "Standard") {
-                    swingPutter(pivotNode, torad, 10, scene, () => {
+                    swingPutter(pivotNode, torad, BABYLON.Tools.ToRadians(10), scene, () => {
                         console.log("Swingung!");
                     })
                 }
@@ -2533,10 +2537,11 @@ var createScene = async function () {
 
     assetsManager.onProgress = function (remaining, totalC) {
         let percentage = ((totalC - remaining) / totalC) * 100;
-        if (loader == null){loader = showToast("", 3, 100000, function () { });}
-        else{
-        if (percentage != 100) loader.innerHTML = "Loading..." + percentage.toString() + "%";
-        else loader.click()}
+        if (loader == null) { loader = showToast("Loading..." + percentage.toFixed(2) + "%", 3, 100000, function () { }); }
+        else {
+            if (percentage != 100) loader.innerHTML = "Loading..." + percentage.toString() + "%";
+            else loader.click()
+        }
     }
 
     function finishedsetup() {
