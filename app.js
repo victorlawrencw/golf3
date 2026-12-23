@@ -420,7 +420,7 @@ var createScene = async function () {
     pureColorMat.diffuseColor = new BABYLON.Color3(0.0, 0.013, 0.1);//BEST COLOR POSSIBLE
     pureColorMat.specularColor = new BABYLON.Color3(0, 0, 0);
     pureColorMat.ambientColor = new BABYLON.Color3(0.031, 0.05, 0.26);
-    pureColorMat.emissiveColor = new BABYLON.Color3(0.3526, 0.4795, 0.86);
+    pureColorMat.emissiveColor = new BABYLON.Color3(0.27, 0.3, 0.67);
     pureColorMat.specularPower = 0;
     waterground.material = pureColorMat;
     horizonplaner.material = pureColorMat
@@ -1646,7 +1646,7 @@ var createScene = async function () {
                         ge('infoblock').appendChild(dud);
                     }
                     checkkicks();
-                    m.dispose()
+                    m.isVisible = false
                 }
                 else if (mname.indexOf("deco") > -1) {
                     //DECO
@@ -1737,7 +1737,7 @@ var createScene = async function () {
 
 
         spect.position = ball.position;
-        position_disk.edgesWidth = startbbx * 3;
+        position_disk.edgesWidth = 2+startbbx;
 
         maxlow = startbbx / 1.3;
         rate = maxlow / 10;
@@ -2702,6 +2702,7 @@ var createScene = async function () {
 
     function resetGameState() {
         isRELOAD = true;
+        kicktimes = kicked;
         //Reset win/loss and movement flags
         xyz = 0;
         kicked = 0;
@@ -2709,10 +2710,8 @@ var createScene = async function () {
         resetalready = false;
         animswitch = 0;
 
-        //Reset kicks count to default (3) and rebuild UI buttons
-        state.set('kicks', 3);
-        ge('infoblock').innerHTML = '';
-        for (let i = 0; i < 3; i++) {
+        state.set('kicks', kicktimes)
+        for (let i = 0; i < kicktimes; i++) {
             let dud = document.createElement('button');
             dud.className = 'buttons duds';
             ge('infoblock').appendChild(dud);
