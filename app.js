@@ -73,9 +73,9 @@ let pointerObserver = null;
 let ballCollisionObserver = null;
 
 
-const color1 = new BABYLON.Color3(0.1, 0.9, 0.1);//green
-const color2 = new BABYLON.Color3(1, 0.9, 0);//yellow
-const color3 = new BABYLON.Color3(1, 0, 0);//red
+const color1 = new BABYLON.Color3(0.06, 0.5, 0.06);//green
+const color2 = new BABYLON.Color3(0.5, 0.4, 0);//yellow
+const color3 = new BABYLON.Color3(0.5, 0, 0);//red
 
 const givenColor = { color1, color2, color3 };
 
@@ -1151,7 +1151,7 @@ var createScene = async function () {
     }
 
 
-    var position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 6, radius: 1 * 5 }, scene);
+    var position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 6, radius: 1}, scene);
     //position_disk.rotation.x = Math.PI/2;
     position_disk.enableEdgesRendering();
     position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
@@ -2274,7 +2274,7 @@ var createScene = async function () {
                         if (realputter.isEnabled() == false) realputter.setEnabled(true);
 
                         //here we give it movement
-                        pivotNode.position.z = distance * 0.1;//first distance
+                        pivotNode.position.z = startbbx+(distance * 0.1);//first distance
                         torad = -BABYLON.Tools.ToRadians((distance / 4) * 45);;
                         pivotNode.rotation.x = torad;
                     }
