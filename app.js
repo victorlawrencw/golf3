@@ -1266,11 +1266,9 @@ var createScene = async function () {
             pivotNode.setParent(spect);
             pivotNode.position = new BABYLON.Vector3(0, realputterh, 0);
 
-            // 3. Parent realputter to pivotNode and zero out its local position so it hangs straight down to the ball
             realputter.setParent(pivotNode);
             realputter.position = new BABYLON.Vector3(0, realputterh - (startbbx * 2), 0); // Adjust Y if the mesh origin is at its center vs bottom
 
-            realputter.position = BABYLON.Vector3.Zero();
             realputter.rotation = new BABYLON.Vector3(Math.PI, 0, 0);
 
             setSize(voxelBALL, 'y', startbbx);//set imported ball size
@@ -1796,6 +1794,7 @@ var createScene = async function () {
                 //the boxes and the stuffs here
                 position_disk.isVisible = true;
                 labelPlane.setEnabled(true);
+                realputter.setEnabled(false);
                 pulser.isVisible = false;
                 for (var pn = 0; pn < 5; pn++) {
                     puttzz[pn].isVisible = false;
@@ -1804,6 +1803,7 @@ var createScene = async function () {
             else if (putted == 'Boxes') {
                 labelPlane.setEnabled(false);
                 position_disk.isVisible = false;
+
                 for (var pn = 0; pn < 5; pn++) {
                     puttzz[pn].isVisible = true;
                 }
@@ -1812,6 +1812,7 @@ var createScene = async function () {
                 labelPlane.setEnabled(false);
                 position_disk.material = fillMat;
                 position_disk.isVisible = true;
+                realputter.setEnabled(false);
                 pulser.isVisible = false;
                 for (var pn = 0; pn < 5; pn++) {
                     puttzz[pn].isVisible = false;
@@ -2084,7 +2085,6 @@ var createScene = async function () {
                         angvel.innerHTML = 'w = 0m/s';
                     }
 
-                    stoppedx = true;
 
                     if (hitANY) {
                         if (pulling_disk.isEnabled() == false) {
@@ -2111,17 +2111,15 @@ var createScene = async function () {
                             fillMat.setFloat("fill", 0.0);
                         }
                         else if (putted == "Standard") {
-                            if (realputter.isEnabled() == false) {
                                 labelPlane.setEnabled(true);
                                 updateImpulse('0');
-                                realputter.setEnabled(true);
                                 pivotNode.position.z = startbbx * 2;
-                            }
                         }
                     }
 
                     pulling_disk.position.set(ball.position.x, ball.position.y - 0.1, ball.position.z);
                     spect.position.copyFrom(ball.position);
+                    stoppedx = true
                 }
                 else if (t_v > 0.07) {
                     if (stoppedx == true) {
@@ -2131,7 +2129,6 @@ var createScene = async function () {
                         if (pulling_disk.isEnabled() == true) {
                             pulling_disk.setEnabled(false);
                             position_disk.isVisible = false;
-                            //realputter.setEnabled(false);
                         }
 
                         if (putted == 'Boxes') {
@@ -2502,11 +2499,6 @@ var createScene = async function () {
         if (ballCollisionObserver && ball?.physicsBody) {
             ball.physicsBody.getCollisionObservable().remove(ballCollisionObserver);
             ballCollisionObserver = null;
-        }
-
-        if (realputter) {
-            realputter.parent = null;
-            realputter.setEnabled(false);
         }
 
         courseAggregates.forEach(agg => {
