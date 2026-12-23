@@ -369,6 +369,7 @@ var createScene = async function () {
     fillMat.setColor4("fillColor", new BABYLON.Color4(0.15, 0.65, 0.95, 0.9));  // Semi-transparent blue
     fillMat.setColor4("bgColor", new BABYLON.Color4(0.15, 0.15, 0.18, 0.8));
     fillMat.setFloat("fill", 0.0);
+    fillMat.setFloat("time", 0.0);
 
 
 
@@ -1799,37 +1800,6 @@ var createScene = async function () {
         let frameCounter = 0;
         let isEND = false;
 
-        // Reuse a single Ray object outside the render loop to avoid garbage collection
-        const downRay = new BABYLON.Ray(BABYLON.Vector3.Zero(), new BABYLON.Vector3(0, -1, 0), 2);
-
-        /*function fastFloorCheck(ball, taggedMeshes, ballRadius) {
-            const pos = ball.getAbsolutePosition();
-
-            // 1. Cheap AABB check first: skip raycast if ball isn't near any course mesh
-            let nearCourse = false;
-            for (let i = 0; i < courseMeshes.length; i++) {
-                if (taggedMeshes[i].getBoundingInfo().boundingBox.intersectsPoint(pos)) {
-                    nearCourse = true;
-                    break;
-                }
-            }
-            if (!nearCourse) return null;
-
-            // 2. Only raycast against the specific course meshes, with fastCheck = true
-            downRay.origin.set(pos.x, pos.y + ballRadius, pos.z);
-            downRay.length = ballRadius * 2;
-
-            const hit = scene.pickWithRay(
-                downRay,
-                (m) => taggedMeshes.includes(m),
-                true // fastCheck = true stops on the first hit instead of sorting all hits
-            );
-
-            if (hit && hit.hit && (pos.y - ballRadius) < hit.pickedPoint.y - 0.02) {
-                return hit.pickedPoint.y;
-            }
-            return null;
-        }*/
 
         const havokRayResult = new BABYLON.PhysicsRaycastResult();
         const rayStart = new BABYLON.Vector3();
@@ -1840,7 +1810,7 @@ var createScene = async function () {
         const tempAngVel = new BABYLON.Vector3();
         const tempPos = new BABYLON.Vector3();
 
-        // Runs inside Havok's WASM BVH tree — ~10x faster than JS mesh picking
+        genBoxes.check(scene, taggedMeshes);
 
 
 
@@ -2146,21 +2116,21 @@ var createScene = async function () {
             }
 
 
-            if(frameCounter % 10 === 0) {
-            if (isHolding === true) {
-                if (hitheight != maxlow) {
-                    //increase the hit height... WHICH IS ALSO DEACREASING HIT HEIGHT
-                    hitheight += rate;
-                    //set ui do display the level on ball
-                    levelshower += 1;
-                    lshgui.height = (levelshower * 10).toString() + 'px';
+            if (frameCounter % 10 === 0) {
+                if (isHolding === true) {
+                    if (hitheight != maxlow) {
+                        //increase the hit height... WHICH IS ALSO DEACREASING HIT HEIGHT
+                        hitheight += rate;
+                        //set ui do display the level on ball
+                        levelshower += 1;
+                        lshgui.height = (levelshower * 10).toString() + 'px';
+                    }
+                }
+                else {
+                    levelshower = 0;
+                    lshgui.height = '0px';
                 }
             }
-            else {
-                levelshower = 0;
-                lshgui.height = '0px';
-            }
-        }
         });
 
         let torad = 0;
@@ -2199,7 +2169,7 @@ var createScene = async function () {
                     else if (putted == "Boxes") {
                         if (spect.isVisible == false) { position_disk.isVisible = false; spect.isVisible = true; pulser.isVisible = false; }
                         for (var pn = 0; pn < 5; pn++) {
-                            if(puttzz[pn].position.z>(startbbx+0.1)) puttzz[pn].isVisible = true;
+                            if (puttzz[pn].position.z > (startbbx + 0.1)) puttzz[pn].isVisible = true;
                             else puttzz[pn].isVisible = false
                             //IF PN = 0; 0+1=1; X0.18=0.18//MAX IS 3.6(z).  EACH MUST HAVE SAME MAX AS THE FURTHEST
                         }
@@ -2336,6 +2306,10 @@ var createScene = async function () {
             if (putted == 'Classic') { updateImpulse('0'); position_disk.scaling.setAll(1) }
             if (putted == "Shadow") {
                 shadower.isVisible = false;
+            }
+            if (putted == 'Fill') {
+                fillMat.setFloat("fill", 0.0);
+                fillMat.setColor4("fillColor", new BABYLON.Color4(0.15, 0.65, 0.95, 0.9));
             }
         }
 

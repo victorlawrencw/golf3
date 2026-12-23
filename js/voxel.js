@@ -2,7 +2,7 @@ async function createVoxelDestructible(scene, source, options) {
     const o = Object.assign({
         voxelSize: 0.22,       // voxel edge length
         fitTo: null,           // number => rescale the source so its largest side equals this, centre it on x/z, rest it on y = 0
-                               // null   => keep the source exactly where it is in world space
+        // null   => keep the source exactly where it is in world space
         solid: true,           // fill the inside
         fillDepth: Infinity,   // fill only this many layers below the surface (2-3 = much cheaper, hollow core)
         flipV: false,          // flip texture V when sampling colours
@@ -281,8 +281,10 @@ async function createVoxelDestructible(scene, source, options) {
             let r2 = 0; for (let j = start; j < start + count; j++) r2 = Math.max(r2, (X[j] - cx) ** 2 + (Y[j] - cy) ** 2 + (Z[j] - cz) ** 2);
             const L = level === 0 ? L0 : L1;
             for (let j = start; j < start + count; j++) { L[j * 3] = X[j] - cx; L[j * 3 + 1] = Y[j] - cy; L[j * 3 + 2] = Z[j] - cz; }
-            return { id: chunks.length, level, start, count, parent, kids: [], cx, cy, cz, rad: Math.sqrt(r2) + V * 0.87, ox: 0, oy: 0, oz: 0,
-                state: level === 0 ? 0 : 4, nb: [], anchored: false, pinned: false, node: null, body: null, shape: null, calm: 0, age: 0, px: 0, py: 0, pz: 0, qx: 0, qy: 0, qz: 0, qw: 1, vx: 0, vy: 0, vz: 0 };
+            return {
+                id: chunks.length, level, start, count, parent, kids: [], cx, cy, cz, rad: Math.sqrt(r2) + V * 0.87, ox: 0, oy: 0, oz: 0,
+                state: level === 0 ? 0 : 4, nb: [], anchored: false, pinned: false, node: null, body: null, shape: null, calm: 0, age: 0, px: 0, py: 0, pz: 0, qx: 0, qy: 0, qz: 0, qw: 1, vx: 0, vy: 0, vz: 0
+            };
         };
         let cur = 0; const fineSpecs = [];
         for (const gs of groups) {
@@ -491,7 +493,7 @@ async function createVoxelDestructible(scene, source, options) {
         y0 = Math.min(y0, y0 + sy) - pad; y1 = Math.max(y1, y1 + sy) + pad;
         z0 = Math.min(z0, z0 + sz) - pad; z1 = Math.max(z1, z1 + sz) + pad;
         const test = sn.radius ? (x, y, z) => segDist2(x, y, z, c.x, c.y, c.z, c.x + sx, c.y + sy, c.z + sz) <= pad2
-                               : (x, y, z) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && z >= z0 && z <= z1;
+            : (x, y, z) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && z >= z0 && z <= z1;
         let any = false;
         const kin = !sn.body, sp = Math.hypot(vx, vy, vz);
         for (const k of chunks) {
@@ -639,503 +641,546 @@ async function createVoxelDestructible(scene, source, options) {
 }
 
 
-    function genClouds(scene, shadowGenerator) {
-        //THIS CLOUD WILL LOOK MORE BOXY THAN POLYGONAL, MORE TO FIT STYLE, HOPE E WORK O
-        const incl = BABYLON.MeshBuilder.CreateBox("cloudHolder", { width: 500, depth: 500, height: 10 }, scene);
+function genClouds(scene, shadowGenerator) {
+    //THIS CLOUD WILL LOOK MORE BOXY THAN POLYGONAL, MORE TO FIT STYLE, HOPE E WORK O
+    const incl = BABYLON.MeshBuilder.CreateBox("cloudHolder", { width: 500, depth: 500, height: 10 }, scene);
 
-        incl.isVisible = false;
-        incl.position = new BABYLON.Vector3(-130, 70, -80);
-        incl.isPickable = false;
+    incl.isVisible = false;
+    incl.position = new BABYLON.Vector3(-130, 70, -80);
+    incl.isPickable = false;
 
-        const box = BABYLON.MeshBuilder.CreateBox("cloudy", { width: 4, height: 3, depth: 7 }, scene);
+    const box = BABYLON.MeshBuilder.CreateBox("cloudy", { width: 4, height: 3, depth: 7 }, scene);
 
-        box.setPivotMatrix(BABYLON.Matrix.Translation(0, 0.5, 0), false);
-        box.isPickable = false;
+    box.setPivotMatrix(BABYLON.Matrix.Translation(0, 0.5, 0), false);
+    box.isPickable = false;
 
-        box.parent = incl;
+    box.parent = incl;
 
-        const mat = new BABYLON.StandardMaterial("maty", scene);
-        mat.diffuseColor = new BABYLON.Color3(0.9, 0.9, 0.95);
-        mat.alpha = 0.5;
-        box.material = mat;
+    const mat = new BABYLON.StandardMaterial("maty", scene);
+    mat.diffuseColor = new BABYLON.Color3(0.9, 0.9, 0.95);
+    mat.alpha = 0.5;
+    box.material = mat;
 
-        // Cloud settings
-        const numPatches = 100;
-        const boxesPerPatch = 5;
-        const count = numPatches * boxesPerPatch;
-        const fieldSize = 500;
-        const patchRadius = 4;
+    // Cloud settings
+    const numPatches = 100;
+    const boxesPerPatch = 5;
+    const count = numPatches * boxesPerPatch;
+    const fieldSize = 500;
+    const patchRadius = 4;
 
-        // Dynamic instance data
-        const matricesData = new Float32Array(16 * count);
-        const matrices = [];
-        const instances = [];
-        const patches = [];
+    // Dynamic instance data
+    const matricesData = new Float32Array(16 * count);
+    const matrices = [];
+    const instances = [];
+    const patches = [];
 
-        // Wind direction and speed
-        const wind = new BABYLON.Vector3(0.07, 0, 0.04);
+    // Wind direction and speed
+    const wind = new BABYLON.Vector3(0.07, 0, 0.04);
 
-        // Create moving cloud patches
-        for (let p = 0; p < numPatches; p++) {
-            const patch = {
-                position: new BABYLON.Vector3(
-                    (Math.random() - 0.5) * fieldSize,
-                    Math.random() * 3,
-                    (Math.random() - 0.5) * fieldSize
+    // Create moving cloud patches
+    for (let p = 0; p < numPatches; p++) {
+        const patch = {
+            position: new BABYLON.Vector3(
+                (Math.random() - 0.5) * fieldSize,
+                Math.random() * 3,
+                (Math.random() - 0.5) * fieldSize
+            ),
+
+            speed: 0.7 + Math.random() * 0.7,
+            phase: Math.random() * Math.PI * 2,
+            size: 0.8 + Math.random() * 0.5
+        };
+
+        patches.push(patch);
+
+        for (let b = 0; b < boxesPerPatch; b++) {
+            const angle = Math.random() * Math.PI * 2;
+            const distance = Math.sqrt(Math.random()) * patchRadius;
+
+            const instance = {
+                patch,
+                localPosition: new BABYLON.Vector3(
+                    Math.cos(angle) * distance,
+                    (Math.random() - 0.5) * 1.5,
+                    Math.sin(angle) * distance
                 ),
 
-                speed: 0.7 + Math.random() * 0.7,
+                scale: new BABYLON.Vector3(
+                    1.5 + Math.random() * 2,
+                    1.5 + Math.random() * 1.5,
+                    4.5 + Math.random() * 2
+                ),
+
+                rotation: new BABYLON.Vector3(
+                    0,
+                    0,//Math.random() * Math.PI * 2,//NO ROTATION FOR NOW
+                    0
+                ),
+
                 phase: Math.random() * Math.PI * 2,
-                size: 0.8 + Math.random() * 0.5
+                sway: 0.4 + Math.random() * 0.8
             };
 
-            patches.push(patch);
+            instances.push(instance);
 
-            for (let b = 0; b < boxesPerPatch; b++) {
-                const angle = Math.random() * Math.PI * 2;
-                const distance = Math.sqrt(Math.random()) * patchRadius;
+            const matrix = BABYLON.Matrix.Compose(
+                instance.scale,
+                BABYLON.Quaternion.FromEulerAngles(
+                    instance.rotation.x,
+                    instance.rotation.y,
+                    instance.rotation.z
+                ),
+                patch.position.add(instance.localPosition)
+            );
 
-                const instance = {
-                    patch,
-                    localPosition: new BABYLON.Vector3(
-                        Math.cos(angle) * distance,
-                        (Math.random() - 0.5) * 1.5,
-                        Math.sin(angle) * distance
-                    ),
+            matrices.push(matrix);
+        }
+    }
 
-                    scale: new BABYLON.Vector3(
-                        1.5 + Math.random() * 2,
-                        1.5 + Math.random() * 1.5,
-                        4.5 + Math.random() * 2
-                    ),
+    // Use a dynamic thin-instance buffer
+    box.thinInstanceSetBuffer(
+        "matrix",
+        matricesData,
+        16,
+        false
+    );
 
-                    rotation: new BABYLON.Vector3(
-                        0,
-                        0,//Math.random() * Math.PI * 2,//NO ROTATION FOR NOW
-                        0
-                    ),
+    shadowGenerator.addShadowCaster(box);
 
-                    phase: Math.random() * Math.PI * 2,
-                    sway: 0.4 + Math.random() * 0.8
-                };
+    // Update cloud movement
+    let cloudTime = 0;
 
-                instances.push(instance);
+    scene.onBeforeRenderObservable.add(() => {
+        const deltaTime = engine.getDeltaTime() * 0.001;
+        cloudTime += deltaTime;
 
-                const matrix = BABYLON.Matrix.Compose(
-                    instance.scale,
-                    BABYLON.Quaternion.FromEulerAngles(
-                        instance.rotation.x,
-                        instance.rotation.y,
-                        instance.rotation.z
-                    ),
-                    patch.position.add(instance.localPosition)
-                );
+        for (const patch of patches) {
+            // Main wind movement
+            patch.position.x += wind.x * patch.speed;
+            patch.position.z += wind.z * patch.speed;
 
-                matrices.push(matrix);
+            // Gentle vertical movement for each cloud patch
+            patch.position.y =
+                Math.sin(cloudTime * 0.35 + patch.phase) * 1.2;
+
+            // Wrap patches around the cloud field
+            if (patch.position.x > fieldSize / 2) {
+                patch.position.x = -fieldSize / 2;
+            }
+
+            if (patch.position.z > fieldSize / 2) {
+                patch.position.z = -fieldSize / 2;
             }
         }
 
-        // Use a dynamic thin-instance buffer
-        box.thinInstanceSetBuffer(
-            "matrix",
-            matricesData,
-            16,
-            false
-        );
+        for (let i = 0; i < instances.length; i++) {
+            const cloud = instances[i];
+            const patch = cloud.patch;
 
-        shadowGenerator.addShadowCaster(box);
+            // Individual puff turbulence
+            const swayX =
+                Math.sin(cloudTime * 0.7 + cloud.phase) *
+                cloud.sway;
 
-        // Update cloud movement
-        let cloudTime = 0;
+            const swayY =
+                Math.sin(cloudTime * 0.45 + cloud.phase * 2) *
+                0.45;
 
-        scene.onBeforeRenderObservable.add(() => {
-            const deltaTime = engine.getDeltaTime() * 0.001;
-            cloudTime += deltaTime;
+            const swayZ =
+                Math.cos(cloudTime * 0.6 + cloud.phase) *
+                cloud.sway;
 
-            for (const patch of patches) {
-                // Main wind movement
-                patch.position.x += wind.x * patch.speed;
-                patch.position.z += wind.z * patch.speed;
+            const position = patch.position.add(
+                new BABYLON.Vector3(
+                    cloud.localPosition.x + swayX,
+                    cloud.localPosition.y + swayY,
+                    cloud.localPosition.z + swayZ
+                )
+            );
 
-                // Gentle vertical movement for each cloud patch
-                patch.position.y =
-                    Math.sin(cloudTime * 0.35 + patch.phase) * 1.2;
+            // Slight rolling motion, like soft floating cloud fragments
+            const rotation = BABYLON.Quaternion.FromEulerAngles(
+                Math.sin(cloudTime * 0.35 + cloud.phase) * 0.08,
+                cloud.rotation.y +
+                Math.sin(cloudTime * 0.2 + cloud.phase) * 0.15,
+                Math.cos(cloudTime * 0.3 + cloud.phase) * 0.08
+            );
 
-                // Wrap patches around the cloud field
-                if (patch.position.x > fieldSize / 2) {
-                    patch.position.x = -fieldSize / 2;
-                }
+            const scale = cloud.scale.clone();
 
-                if (patch.position.z > fieldSize / 2) {
-                    patch.position.z = -fieldSize / 2;
-                }
-            }
+            // Subtle breathing or volume change
+            const breathing =
+                1 + Math.sin(cloudTime * 0.5 + cloud.phase) * 0.04;
 
-            for (let i = 0; i < instances.length; i++) {
-                const cloud = instances[i];
-                const patch = cloud.patch;
+            scale.x *= breathing;
+            scale.y *= breathing;
+            scale.z *= breathing;
 
-                // Individual puff turbulence
-                const swayX =
-                    Math.sin(cloudTime * 0.7 + cloud.phase) *
-                    cloud.sway;
+            const matrix = BABYLON.Matrix.Compose(
+                scale,
+                rotation,
+                position
+            );
 
-                const swayY =
-                    Math.sin(cloudTime * 0.45 + cloud.phase * 2) *
-                    0.45;
+            matrix.copyToArray(matricesData, i * 16);
+        }
 
-                const swayZ =
-                    Math.cos(cloudTime * 0.6 + cloud.phase) *
-                    cloud.sway;
+        // Tell Babylon.js that the dynamic instance buffer changed
+        box.thinInstanceBufferUpdated("matrix");
+    });
 
-                const position = patch.position.add(
-                    new BABYLON.Vector3(
-                        cloud.localPosition.x + swayX,
-                        cloud.localPosition.y + swayY,
-                        cloud.localPosition.z + swayZ
-                    )
-                );
+}
 
-                // Slight rolling motion, like soft floating cloud fragments
-                const rotation = BABYLON.Quaternion.FromEulerAngles(
-                    Math.sin(cloudTime * 0.35 + cloud.phase) * 0.08,
-                    cloud.rotation.y +
-                    Math.sin(cloudTime * 0.2 + cloud.phase) * 0.15,
-                    Math.cos(cloudTime * 0.3 + cloud.phase) * 0.08
-                );
+function genBoxes(scene, shadowGenerator) {
+    //main holder
+    const invish = BABYLON.MeshBuilder.CreateBox('grassHolder', { width: 500, depth: 500, height: 0.5 }, scene);
+    invish.isVisible = false;
+    invish.isPickable = false;
 
-                const scale = cloud.scale.clone();
+    const box = BABYLON.MeshBuilder.CreateBox("box", { width: 0.9, height: 1.5, depth: 0.9 }, scene);
+    box.setPivotMatrix(BABYLON.Matrix.Translation(0, 0.5, 0), false);
 
-                // Subtle breathing or volume change
-                const breathing =
-                    1 + Math.sin(cloudTime * 0.5 + cloud.phase) * 0.04;
+    box.parent = invish;
 
-                scale.x *= breathing;
-                scale.y *= breathing;
-                scale.z *= breathing;
+    const mat = new BABYLON.StandardMaterial("mat", scene);
+    mat.diffuseColor = new BABYLON.Color3(0, 0, 0); // Solid green
+    mat.specularColor = new BABYLON.Color3(0.054, 0.17, 0.0048);
+    mat.specularPower = 0;
+    box.material = mat;
 
-                const matrix = BABYLON.Matrix.Compose(
-                    scale,
-                    rotation,
-                    position
-                );
+    const numPatches = 50;
+    const boxesPerPatch = 20;
+    const fieldSize = 200;
+    const patchRadius = 7.0;
 
-                matrix.copyToArray(matricesData, i * 16);
-            }
+    const matrices = [];
 
-            // Tell Babylon.js that the dynamic instance buffer changed
-            box.thinInstanceBufferUpdated("matrix");
+    for (let p = 0; p < numPatches; p++) {
+        const patchX = (Math.random() - 0.5) * fieldSize;
+        const patchZ = (Math.random() - 0.5) * fieldSize;
+
+        for (let b = 0; b < boxesPerPatch; b++) {
+            const angle = Math.random() * Math.PI * 2;
+            const dist = Math.random() * patchRadius;
+
+            const x = patchX + Math.cos(angle) * dist;
+            const z = patchZ + Math.sin(angle) * dist;
+            const height = 0.3 + Math.random() * 0.8;
+
+            const matrix = BABYLON.Matrix.Compose(
+                new BABYLON.Vector3(0.2, height, 0.2),
+                BABYLON.Quaternion.Identity(),
+                new BABYLON.Vector3(x, 0, z)
+            );
+
+            matrices.push(matrix);
+        }
+    }
+
+    box.thinInstanceAdd(matrices);
+    box.isPickable = false;
+    shadowGenerator.addShadowCaster(box);
+}
+
+genBoxes.check = function (scene, ccoust) {
+    //this checks if the thin instances touch the course and disposes them
+    // Implementation for checking touch and disposing instances
+    const box = genBoxes.box;
+    if (!box || !genBoxes.matrices.length || !ccoust) return;
+
+    ccoust.computeWorldMatrix(true);
+    const bounds = ccoust.getBoundingInfo().boundingBox;
+
+    const position = new BABYLON.Vector3();
+    const rayOrigin = new BABYLON.Vector3();
+    const rayDirection = new BABYLON.Vector3(0, -1, 0); // Pointing straight down
+    const ray = new BABYLON.Ray(rayOrigin, rayDirection, 100);
+
+    const startY = bounds.maximumWorld.y + 10;
+
+    const survivingMatrices = genBoxes.matrices.filter((matrix) => {
+        matrix.getTranslationToRef(position);
+
+        if (
+            position.x < bounds.minimumWorld.x || position.x > bounds.maximumWorld.x ||
+            position.z < bounds.minimumWorld.z || position.z > bounds.maximumWorld.z
+        ) {
+            return true; // Safe to keep
+        }
+
+        ray.origin.set(position.x, startY, position.z);
+        const hit = ray.intersectsMesh(ccoust);
+
+        return !hit.hit;
+    });
+
+    if (survivingMatrices.length !== genBoxes.matrices.length) {
+        genBoxes.matrices = survivingMatrices;
+
+        const buffer = new Float32Array(genBoxes.matrices.length * 16);
+        genBoxes.matrices.forEach((mat, index) => {
+            mat.copyToArray(buffer, index * 16);
         });
 
+        box.thinInstanceSetBuffer("matrix", buffer, 16);
     }
 
-    function genBoxes(scene, shadowGenerator) {
-        //main holder
-        const invish = BABYLON.MeshBuilder.CreateBox('grassHolder', { width: 500, depth: 500, height: 0.5 }, scene);
-        invish.isVisible = false;
-        invish.isPickable = false;
+}
 
-        const box = BABYLON.MeshBuilder.CreateBox("box", { width: 0.9, height: 1.5, depth: 0.9 }, scene);
-        box.setPivotMatrix(BABYLON.Matrix.Translation(0, 0.5, 0), false);
 
-        box.parent = invish;
+//ONE OFF USE EXPLOSIONS
+function genExplosion(exploc, scene, orm) {
+    const mainCount = 70;
+    const trailSegmentCount = 70;
+    const totalCount = mainCount + trailSegmentCount;
 
-        const mat = new BABYLON.StandardMaterial("mat", scene);
-        mat.diffuseColor = new BABYLON.Color3(0, 0, 0); // Solid green
-        mat.specularColor = new BABYLON.Color3(0.054, 0.17, 0.0048);
-        mat.specularPower = 0;
-        box.material = mat;
+    const sps = new BABYLON.SolidParticleSystem("solidBoxParticles", scene);
 
-        const numPatches = 50;
-        const boxesPerPatch = 20;
-        const fieldSize = 200;
-        const patchRadius = 7.0;
+    const boxModel = BABYLON.MeshBuilder.CreateBox("box", { size: 0.2 }, scene);
+    sps.addShape(boxModel, totalCount);
+    boxModel.dispose();
 
-        const matrices = [];
+    const spsMesh = sps.buildMesh();
 
-        for (let p = 0; p < numPatches; p++) {
-            const patchX = (Math.random() - 0.5) * fieldSize;
-            const patchZ = (Math.random() - 0.5) * fieldSize;
+    spsMesh.hasVertexAlpha = false;
+    spsMesh.position = exploc;//set the explosion position
 
-            for (let b = 0; b < boxesPerPatch; b++) {
-                const angle = Math.random() * Math.PI * 2;
-                const dist = Math.random() * patchRadius;
+    const spsMaterial = new BABYLON.StandardMaterial("emberMat", scene);
+    spsMaterial.diffuseColor = new BABYLON.Color3(1, 1, 1);
+    spsMaterial.specularColor = new BABYLON.Color3(0, 0, 0);
+    spsMaterial.emissiveColor = new BABYLON.Color3(0.5, 0.5, 0.5);
+    spsMesh.material = spsMaterial;
 
-                const x = patchX + Math.cos(angle) * dist;
-                const z = patchZ + Math.sin(angle) * dist;
-                const height = 0.3 + Math.random() * 0.8;
+    sps.computeParticleColor = true;
 
-                const matrix = BABYLON.Matrix.Compose(
-                    new BABYLON.Vector3(0.2, height, 0.2),
-                    BABYLON.Quaternion.Identity(),
-                    new BABYLON.Vector3(x, 0, z)
-                );
 
-                matrices.push(matrix);
-            }
-        }
+    const trailPool = [];
 
-        box.thinInstanceAdd(matrices);
-        box.isPickable = false;
-        shadowGenerator.addShadowCaster(box);
+
+    const colorCharcoal = new BABYLON.Color4(0.12, 0.12, 0.14, 1.0);
+    const colorRed = new BABYLON.Color4(0.95, 0.15, 0.05, 1.0);
+    const colorYellow = new BABYLON.Color4(1.00, 0.85, 0.10, 1.0);
+    //const colorAsh = new BABYLON.Color4(0.2, 0.2, 0.2, 1.0);
+
+    const spawnRadius = 0.05;
+    const maxHeight = 5.0;
+    const maxDistance = 10.0;
+    const baseSpread = 0.1;
+    let visibleCount;
+    //let outlierGravity = 0.012;
+
+
+    function spawnTrailSegment(x, y, z, baseScale, color) {
+        const seg = trailPool.pop();
+        if (!seg) return;
+
+        seg.position.set(x, y, z);
+        seg.rotation.set(
+            Math.random() * Math.PI,
+            Math.random() * Math.PI,
+            Math.random() * Math.PI
+        );
+        let randsc = Math.min(Math.random() * 10, 3);
+        seg.startScale = baseScale * 0.75 * randsc;
+        seg.scaling.setAll(seg.startScale);
+        seg.color.copyFrom(color);
+        seg.life = 1.0;
+        seg.isVisible = true;
     }
 
+    sps.beforeUpdateParticles = function () {
+        visibleCount = 0;
+    };
+
+    sps.recycleParticle = function (particle) {
+        const angle = BABYLON.Scalar.RandomRange(0, Math.PI * 2);
+
+        // 10% chance of outlier
+        const isOutlier = Math.random() < 0.10;
+
+        particle.isHorizontal = isOutlier;
+
+        let upwardSpeed, outwardSpeed;
+
+        particle.position.x = BABYLON.Scalar.RandomRange(-spawnRadius, spawnRadius);
+        particle.position.y = BABYLON.Scalar.RandomRange(-0.3, -0.1);
+        particle.position.z = BABYLON.Scalar.RandomRange(-spawnRadius, spawnRadius);
 
 
+        if (isOutlier) {
+            particle.position.y = BABYLON.Scalar.RandomRange(0.2, 0.3);
 
-    //ONE OFF USE EXPLOSIONS
-    function genExplosion(exploc, scene, orm) {
-        const mainCount = 70;
-        const trailSegmentCount = 70;
-        const totalCount = mainCount + trailSegmentCount;
+            //10 deg to 65deg
+            const launchElevation = BABYLON.Scalar.RandomRange(0.15, 1.15); // radians
 
-        const sps = new BABYLON.SolidParticleSystem("solidBoxParticles", scene);
+            const burstPower = biasedRandom(0.15, 0.35, 2.2);
 
-        const boxModel = BABYLON.MeshBuilder.CreateBox("box", { size: 0.2 }, scene);
-        sps.addShape(boxModel, totalCount);
-        boxModel.dispose();
+            particle.velocity.x = Math.cos(angle) * Math.cos(launchElevation) * burstPower;
+            particle.velocity.y = Math.sin(launchElevation) * burstPower;
+            particle.velocity.z = Math.sin(angle) * Math.cos(launchElevation) * burstPower;
 
-        const spsMesh = sps.buildMesh();
+            particle.gravity = BABYLON.Scalar.RandomRange(0.002, 0.005);
+            particle.drag = BABYLON.Scalar.RandomRange(0.992, 0.999); // Slows outward burst smoothly
 
-        spsMesh.hasVertexAlpha = false;
-        spsMesh.position = exploc;//set the explosion position
-
-        const spsMaterial = new BABYLON.StandardMaterial("emberMat", scene);
-        spsMaterial.diffuseColor = new BABYLON.Color3(1, 1, 1);
-        spsMaterial.specularColor = new BABYLON.Color3(0, 0, 0);
-        spsMaterial.emissiveColor = new BABYLON.Color3(0.5, 0.5, 0.5);
-        spsMesh.material = spsMaterial;
-
-        sps.computeParticleColor = true;
-
-
-        const trailPool = [];
-
-
-        const colorCharcoal = new BABYLON.Color4(0.12, 0.12, 0.14, 1.0);
-        const colorRed = new BABYLON.Color4(0.95, 0.15, 0.05, 1.0);
-        const colorYellow = new BABYLON.Color4(1.00, 0.85, 0.10, 1.0);
-        //const colorAsh = new BABYLON.Color4(0.2, 0.2, 0.2, 1.0);
-
-        const spawnRadius = 0.05;
-        const maxHeight = 5.0;
-        const maxDistance = 10.0;
-        const baseSpread = 0.1;
-        let visibleCount;
-        //let outlierGravity = 0.012;
-
-
-        function spawnTrailSegment(x, y, z, baseScale, color) {
-            const seg = trailPool.pop();
-            if (!seg) return;
-
-            seg.position.set(x, y, z);
-            seg.rotation.set(
-                Math.random() * Math.PI,
-                Math.random() * Math.PI,
-                Math.random() * Math.PI
+            particle.outlierScale = biasedRandom(0.25, 0.9, 2.0);
+            particle.rotSpeed = new BABYLON.Vector3(
+                BABYLON.Scalar.RandomRange(-0.15, 0.15),
+                BABYLON.Scalar.RandomRange(-0.15, 0.15),
+                BABYLON.Scalar.RandomRange(-0.15, 0.15)
             );
-            let randsc = Math.min(Math.random() * 10, 3);
-            seg.startScale = baseScale * 0.75 * randsc;
-            seg.scaling.setAll(seg.startScale);
-            seg.color.copyFrom(color);
-            seg.life = 1.0;
-            seg.isVisible = true;
+
+
+        } else {
+            // Normal vertical particles
+            upwardSpeed = BABYLON.Scalar.RandomRange(0.05, 0.2);
+            outwardSpeed = upwardSpeed * 0.4 * BABYLON.Scalar.RandomRange(0.2, 1.0);
+
+
+            particle.velocity.x = Math.cos(angle) * outwardSpeed;
+            particle.velocity.y = upwardSpeed;
+            particle.velocity.z = Math.sin(angle) * outwardSpeed;
         }
 
-        sps.beforeUpdateParticles = function () {
-            visibleCount = 0;
-        };
+        if (!isOutlier) {
+            particle.scaling.setAll(6);
+            const isW = Math.random() < 0.10;
+            particle.whitish = isW;
+        }
 
-        sps.recycleParticle = function (particle) {
-            const angle = BABYLON.Scalar.RandomRange(0, Math.PI * 2);
+        particle.color.copyFrom(colorCharcoal);
+        particle.isVisible = true;
+    };
 
-            // 10% chance of outlier
-            const isOutlier = Math.random() < 0.10;
-
-            particle.isHorizontal = isOutlier;
-
-            let upwardSpeed, outwardSpeed;
-
-            particle.position.x = BABYLON.Scalar.RandomRange(-spawnRadius, spawnRadius);
-            particle.position.y = BABYLON.Scalar.RandomRange(-0.3, -0.1);
-            particle.position.z = BABYLON.Scalar.RandomRange(-spawnRadius, spawnRadius);
+    sps.updateParticle = function (particle) {
+        if (!particle.isVisible) return;
+        const horizontalDist = Math.hypot(particle.position.x, particle.position.z);
 
 
-            if (isOutlier) {
-                particle.position.y = BABYLON.Scalar.RandomRange(0.2, 0.3);
-
-                //10 deg to 65deg
-                const launchElevation = BABYLON.Scalar.RandomRange(0.15, 1.15); // radians
-
-                const burstPower = biasedRandom(0.15, 0.35, 2.2);
-
-                particle.velocity.x = Math.cos(angle) * Math.cos(launchElevation) * burstPower;
-                particle.velocity.y = Math.sin(launchElevation) * burstPower;
-                particle.velocity.z = Math.sin(angle) * Math.cos(launchElevation) * burstPower;
-
-                particle.gravity = BABYLON.Scalar.RandomRange(0.002, 0.005);
-                particle.drag = BABYLON.Scalar.RandomRange(0.992, 0.999); // Slows outward burst smoothly
-
-                particle.outlierScale = biasedRandom(0.25, 0.9, 2.0);
-                particle.rotSpeed = new BABYLON.Vector3(
-                    BABYLON.Scalar.RandomRange(-0.15, 0.15),
-                    BABYLON.Scalar.RandomRange(-0.15, 0.15),
-                    BABYLON.Scalar.RandomRange(-0.15, 0.15)
-                );
-
-
+        if (particle.isTrailSegment) {
+            particle.life -= 0.04;
+            if (particle.life <= 0) {
+                particle.isVisible = false;
+                trailPool.push(particle);
             } else {
-                // Normal vertical particles
-                upwardSpeed = BABYLON.Scalar.RandomRange(0.05, 0.2);
-                outwardSpeed = upwardSpeed * 0.4 * BABYLON.Scalar.RandomRange(0.2, 1.0);
-
-
-                particle.velocity.x = Math.cos(angle) * outwardSpeed;
-                particle.velocity.y = upwardSpeed;
-                particle.velocity.z = Math.sin(angle) * outwardSpeed;
+                particle.scaling.setAll(particle.startScale * particle.life);
+                visibleCount++;
             }
+            return;
+        }
 
-            if (!isOutlier) {
-                particle.scaling.setAll(6);
-                const isW = Math.random() < 0.10;
-                particle.whitish = isW;
-            }
+        if (particle.position.y > maxHeight) {
+            particle.isVisible = false
+            return;
+        }
 
-            particle.color.copyFrom(colorCharcoal);
-            particle.isVisible = true;
-        };
+        if (particle.isHorizontal) {
 
-        sps.updateParticle = function (particle) {
-            if (!particle.isVisible) return;
-            const horizontalDist = Math.hypot(particle.position.x, particle.position.z);
-
-
-            if (particle.isTrailSegment) {
-                particle.life -= 0.04;
-                if (particle.life <= 0) {
-                    particle.isVisible = false;
-                    trailPool.push(particle);
-                } else {
-                    particle.scaling.setAll(particle.startScale * particle.life);
-                    visibleCount++;
-                }
+            if (horizontalDist >= maxDistance || particle.position.y < spsMesh.position.y) {
+                particle.isVisible = false;
                 return;
             }
 
-            if (particle.position.y > maxHeight) {
-                particle.isVisible = false
-                return;
+            particle.velocity.y -= particle.gravity;
+            particle.velocity.x *= particle.drag;
+            particle.velocity.z *= particle.drag;
+
+            particle.position.addInPlace(particle.velocity);
+            particle.rotation.addInPlace(particle.rotSpeed);
+
+            particle.scaling.setAll(particle.outlierScale);
+            let intercol = new BABYLON.Color4(0, 0, 0);
+
+            BABYLON.Color4.LerpToRef(particle.color, colorCharcoal, 0.95, intercol);
+
+            spawnTrailSegment(
+                particle.position.x,
+                particle.position.y,
+                particle.position.z,
+                particle.outlierScale,
+                intercol
+            );
+
+            let horpr = Math.min(Math.max(horizontalDist / maxDistance, 0), 1);
+            if (horpr < 0.40) {
+                const t = horpr / 0.30;
+                BABYLON.Color3.LerpToRef(colorCharcoal, colorRed, t, particle.color);
+            } else if (horpr < 0.75) {
+                const t = (horpr - 0.30) / 0.35;
+                BABYLON.Color3.LerpToRef(colorRed, colorYellow, t, particle.color);
+            } else {
+                const t = (horpr - 0.65) / 0.35;
+                BABYLON.Color3.LerpToRef(colorRed, colorCharcoal, t, particle.color);
             }
 
-            if (particle.isHorizontal) {
+        }
+        visibleCount++;
 
-                if (horizontalDist >= maxDistance || particle.position.y < spsMesh.position.y) {
-                    particle.isVisible = false;
-                    return;
+        if (!particle.isHorizontal) {
+            particle.position.addInPlace(particle.velocity);
+            const verticalProgress = Math.min(Math.max(particle.position.y / maxHeight, 0), 1);
+            const steepProgress = Math.pow((0.1 + verticalProgress), 4);
+
+            let currentScale = 2.5 + (Math.min((verticalProgress * 10), 2) * 1.25);
+            if (!particle.whitish) currentScale = 2.5 + (steepProgress * 4);
+            particle.scaling.setAll(currentScale);
+
+            //lets randomize a bit to get more variant
+            if (!particle.whitish) {
+                if (verticalProgress < 0.25) {
+                    const t = verticalProgress / 0.25;
+                    BABYLON.Color3.LerpToRef(colorCharcoal, colorCharcoal, t, particle.color);
                 }
-
-                particle.velocity.y -= particle.gravity;
-                particle.velocity.x *= particle.drag;
-                particle.velocity.z *= particle.drag;
-
-                particle.position.addInPlace(particle.velocity);
-                particle.rotation.addInPlace(particle.rotSpeed);
-
-                particle.scaling.setAll(particle.outlierScale);
-                let intercol = new BABYLON.Color4(0, 0, 0);
-
-                BABYLON.Color4.LerpToRef(particle.color, colorCharcoal, 0.95, intercol);
-
-                spawnTrailSegment(
-                    particle.position.x,
-                    particle.position.y,
-                    particle.position.z,
-                    particle.outlierScale,
-                    intercol
-                );
-
-                let horpr = Math.min(Math.max(horizontalDist / maxDistance, 0), 1);
-                if (horpr < 0.40) {
-                    const t = horpr / 0.30;
+                else if (verticalProgress < 0.50 && verticalProgress > 0.2) {
+                    const t = verticalProgress / 0.25;
                     BABYLON.Color3.LerpToRef(colorCharcoal, colorRed, t, particle.color);
-                } else if (horpr < 0.75) {
-                    const t = (horpr - 0.30) / 0.35;
+                } else if (verticalProgress < 0.75) {
+                    const t = (verticalProgress - 0.50) / 0.25;
                     BABYLON.Color3.LerpToRef(colorRed, colorYellow, t, particle.color);
                 } else {
-                    const t = (horpr - 0.65) / 0.35;
-                    BABYLON.Color3.LerpToRef(colorRed, colorCharcoal, t, particle.color);
-                }
-
-            }
-            visibleCount++;
-
-            if (!particle.isHorizontal) {
-                particle.position.addInPlace(particle.velocity);
-                const verticalProgress = Math.min(Math.max(particle.position.y / maxHeight, 0), 1);
-                const steepProgress = Math.pow((0.1 + verticalProgress), 4);
-
-                let currentScale = 2.5 + (Math.min((verticalProgress * 10), 2) * 1.25);
-                if (!particle.whitish) currentScale = 2.5 + (steepProgress * 4);
-                particle.scaling.setAll(currentScale);
-
-                //lets randomize a bit to get more variant
-                if (!particle.whitish) {
-                    if (verticalProgress < 0.25) {
-                        const t = verticalProgress / 0.25;
-                        BABYLON.Color3.LerpToRef(colorCharcoal, colorCharcoal, t, particle.color);
-                    }
-                    else if (verticalProgress < 0.50 && verticalProgress > 0.2) {
-                        const t = verticalProgress / 0.25;
-                        BABYLON.Color3.LerpToRef(colorCharcoal, colorRed, t, particle.color);
-                    } else if (verticalProgress < 0.75) {
-                        const t = (verticalProgress - 0.50) / 0.25;
-                        BABYLON.Color3.LerpToRef(colorRed, colorYellow, t, particle.color);
-                    } else {
-                        let t = (verticalProgress - 0.75) / 0.25;
-                        if (t > 0.5) t = 1;
-                        BABYLON.Color3.LerpToRef(colorYellow, colorRed, t, particle.color);
-                    }
-                }
-                else {
-                    BABYLON.Color4.LerpToRef(colorRed, colorCharcoal, 0.8, particle.color);
+                    let t = (verticalProgress - 0.75) / 0.25;
+                    if (t > 0.5) t = 1;
+                    BABYLON.Color3.LerpToRef(colorYellow, colorRed, t, particle.color);
                 }
             }
-        };
+            else {
+                BABYLON.Color4.LerpToRef(colorRed, colorCharcoal, 0.8, particle.color);
+            }
+        }
+    };
 
-        sps.initParticles = function () {
+    sps.initParticles = function () {
+        trailPool.length = 0;
+
+        for (let p = 0; p < sps.nbParticles; p++) {
+            const particle = sps.particles[p];
+            if (p < mainCount) {
+                particle.isTrailSegment = false;
+                sps.recycleParticle(particle);
+            } else {
+                particle.isTrailSegment = true;
+                particle.isVisible = false;
+                trailPool.push(particle);
+            }
+        }
+    };
+
+    sps.initParticles();
+    sps.setParticles();
+
+    const renderOB = scene.registerBeforeRender(() => {
+        sps.setParticles();
+        if (visibleCount === 0) {
             trailPool.length = 0;
 
-            for (let p = 0; p < sps.nbParticles; p++) {
-                const particle = sps.particles[p];
-                if (p < mainCount) {
-                    particle.isTrailSegment = false;
-                    sps.recycleParticle(particle);
-                } else {
-                    particle.isTrailSegment = true;
-                    particle.isVisible = false;
-                    trailPool.push(particle);
-                }
-            }
-        };
-
-        sps.initParticles();
-        sps.setParticles();
-
-        const renderOB = scene.registerBeforeRender(() => {
-            sps.setParticles();
-            if (visibleCount === 0) {
-                trailPool.length = 0;
-
-                scene.onBeforeRenderObservable.remove(renderOB);
-                sps.dispose();
-            }
-        }, -1, true);
+            scene.onBeforeRenderObservable.remove(renderOB);
+            sps.dispose();
+        }
+    }, -1, true);
 
 
-        return spsMesh
-    }
-    //END EXPLOSION PARTICLES
+    return spsMesh
+}
+//END EXPLOSION PARTICLES
 
 
 
@@ -1230,7 +1275,7 @@ async function createShards(mesh, options, callback) {
     };
     if (callback) callback()
 
-        return expag
+    return expag
 }
 
 
