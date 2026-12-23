@@ -1932,6 +1932,7 @@ var createScene = async function () {
 
             if (kicked != 0 && getkicks == 0 && isEND == false && t_v < 0.05 && xyz == 0) {
                 xyz = 1;
+                let distfr = ball.getAbsolutePosition().subtract(gM('end').getAbsolutePosition()).length().toFixed(2)
                 //USER LOST
                 //ge("loseimage").style.display = "block";
 
@@ -1957,7 +1958,7 @@ var createScene = async function () {
                     const endtime = ((Date.now() - stt) / 1000).toFixed(2);
 
 
-                    ge('wintime').innerHTML = 'Time : ' + endtime + 's';
+                    ge('wintime').innerHTML = 'Time : ' + endtime + 's, Distance From hole: '+distfr+' units';
 
                     //Save to SERVER if user is logged in!
                     if (Parse.User.current()) {
