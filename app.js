@@ -1691,7 +1691,7 @@ var createScene = async function () {
 
 
         spect.position = ball.position;
-        position_disk.edgesWidth = 2 / startbbx;
+        position_disk.edgesWidth = startbbx;
         position_disk.scaling.setAll(startbbx);
 
         maxlow = startbbx / 1.3;
