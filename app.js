@@ -63,8 +63,8 @@ let idle2 = 1000 / 30;
 let currentrate;
 let isHolding = false;
 let isMobile = isMobileDevice();
-const maxlow = startbbx / 1.3;
-const rate = maxlow / 10;//ten levels of reaching lowest level of hitting, this one allows for more angular shots
+let maxlow = startbbx / 1.3;
+let rate = maxlow / 10;//ten levels of reaching lowest level of hitting, this one allows for more angular shots
 let hitheight = 0;
 let levelshower = 0;
 
@@ -1692,6 +1692,9 @@ var createScene = async function () {
         spect.position = ball.position;
         position_disk.edgesWidth = 2 / startbbx;
 
+        maxlow = startbbx / 1.3;
+        rate = maxlow / 10;
+
         //HERE CHECKPOINT!
         if (putted == 'Fill') {
             position_disk.material = fillMat;
@@ -2135,16 +2138,15 @@ var createScene = async function () {
 
 
             if (isHolding === true) {
-                if (hitheight != maxlow){
-                //increase the hit height... WHICH IS ALSO DEACREASING HIT HEIGHT
-                hitheight += rate;
-                //set ui do display the level on ball
-                levelshower += 1;
-                lshgui.height = (levelshower * 10).toString() + 'px';
-            }
+                if (hitheight != maxlow) {
+                    //increase the hit height... WHICH IS ALSO DEACREASING HIT HEIGHT
+                    hitheight += rate;
+                    //set ui do display the level on ball
+                    levelshower += 1;
+                    lshgui.height = (levelshower * 10).toString() + 'px';
+                }
             }
             else {
-                hitheight = 0;
                 levelshower = 0;
                 lshgui.height = '0px';
             }
@@ -2279,7 +2281,7 @@ var createScene = async function () {
                 kicked++;
                 state.set('kicks', (state.get('kicks') - 1));
                 //now we remove one indicator
-                if(ge('infoblock').childNodes.length > 0) {
+                if (ge('infoblock').childNodes.length > 0) {
                     ge('infoblock').childNodes[0].remove();
                 }
                 document.getElementById('kicked').innerHTML = 'played ' + kicked + ' times';
@@ -2612,7 +2614,7 @@ var createScene = async function () {
     document.addEventListener("keydown", function (opk) {
         let keyc = opk.code;
         //let keyn = opk.key;
-        if(opk.repeat) return;
+        if (opk.repeat) return;
 
         if (keyc == "control") {
             //i dont know wtf to use this for yet.//
@@ -2623,12 +2625,12 @@ var createScene = async function () {
             //a back button of some sort... but mainly for in-pause.
             if (ge("menu").style.display == 'none' && ge("gameMenu").style.display == "none") pauseGame();
         }
-        else if(keyc == 'Space'){
+        else if (keyc == 'Space') {
             isHolding = true
         }
     });
 
-    document.addEventListener('keyup', (key)=>{if(key.code == 'Space'){isHolding = false}})
+    document.addEventListener('keyup', (key) => { if (key.code == 'Space') { isHolding = false; hitheight = 0 } })
 
 
     function resetGameState() {
@@ -2704,7 +2706,7 @@ var createScene = async function () {
 
     //PAUSE THE GAME... LIKE A BOSS.
     ge('pauseb').onclick = pauseGame;
-    
+
     function pauseGame() {
         music.setVolume(1);
         ge("gameMenu").style.display = "block";
