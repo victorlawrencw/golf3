@@ -1257,7 +1257,7 @@ var createScene = async function () {
             // 3. Parent realputter to pivotNode and zero out its local position so it hangs straight down to the ball
             realputter.setParent(pivotNode);
             realputter.position = new BABYLON.Vector3(0, -realputterh / 2, 0); // Adjust Y if the mesh origin is at its center vs bottom
-            realputter.rotation = BABYLON.Vector3.Zero();
+            realputter.rotation = new BABYLON.Vector3(Math.PI, 0, 0);
 
             setSize(voxelBALL, 'y', startbbx);//set imported ball size
 
@@ -2254,7 +2254,7 @@ var createScene = async function () {
 
                         //here we give it movement
                         pivotNode.position.z = distance * 0.2;//first distance
-                        torad = (distance / 4) * 60;
+                        torad = (distance / 4) * 30;
                         pivotNode.rotation.x = BABYLON.Tools.ToRadians(torad);
                     }
 
@@ -2329,9 +2329,11 @@ var createScene = async function () {
             else {
                 // Usage:
                 if (putted == "Standard") {
-                    swingPutter(pivotNode, torad, BABYLON.Tools.ToRadians(10), scene, () => {
+                    if(torad !=0){
+                        swingPutter(pivotNode, torad, BABYLON.Tools.ToRadians(10), scene, () => {
                         console.log("Swingung!");
-                    })
+                        torad = 0;
+                    })}
                 }
                 //PULL THRESHOLD IS NOT REACHED
                 if (thxc == true) {
