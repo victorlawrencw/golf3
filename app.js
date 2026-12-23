@@ -53,6 +53,7 @@ let strtloc2;
 let state = new Map();
 state.set('kicks', 3);
 let isRELOAD = false;
+let isOfficial = false;
 let courseAggregates = [];
 let courseExtras = []; // Holds voxel destructibles, glass shard systems, etc.
 let wateragg = null;
@@ -2532,9 +2533,10 @@ var createScene = async function () {
 
     assetsManager.onProgress = function (remaining, totalC) {
         let percentage = ((totalC - remaining) / totalC) * 100;
-        if (loader == null) loader = showToast("", 3, 100000, function () { });
-        if (percentage != 100) loader.innerHTML = loader.innerHTML + "Loading..." + percentage.toString() + "%";
-        else loader.click()
+        if (loader == null){loader = showToast("", 3, 100000, function () { });}
+        else{
+        if (percentage != 100) loader.innerHTML = "Loading..." + percentage.toString() + "%";
+        else loader.click()}
     }
 
     function finishedsetup() {
