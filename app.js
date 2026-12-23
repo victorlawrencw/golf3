@@ -1151,7 +1151,7 @@ var createScene = async function () {
     }
 
 
-    var position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 6, radius: 1}, scene);
+    var position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 6, radius: 1 }, scene);
     //position_disk.rotation.x = Math.PI/2;
     position_disk.enableEdgesRendering();
     position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
@@ -2274,7 +2274,7 @@ var createScene = async function () {
                         if (realputter.isEnabled() == false) realputter.setEnabled(true);
 
                         //here we give it movement
-                        pivotNode.position.z = startbbx+(distance * 0.1);//first distance
+                        pivotNode.position.z = startbbx + (distance * 0.1);//first distance
                         torad = -BABYLON.Tools.ToRadians((distance / 4) * 45);;
                         pivotNode.rotation.x = torad;
                     }
@@ -2318,11 +2318,15 @@ var createScene = async function () {
                 //increase checking to prevent tunneling
                 if (xtrrx > 3.5) { scene.getPhysicsEngine().setSubTimeStep(1000 / 60) }
 
-                //Use the xtrr to also calculate hit point, high power will hit lower on the ball for more range[3.8max]
-                hitheight = (xtrrx / 4) * (startbbx / 2);//the lowest it can hit is center-bottom of the ball;
-                console.log(startbbx, hitheight, strr);
+                let addup = 1;
 
-                let nupper = hitheight * 2; //this hits it a bit upward
+                if (hitheight == 0) {
+                    //Use the xtrr to also calculate hit point, high power will hit lower on the ball for more range[3.8max]
+                    hitheight = (xtrrx / 4) * (startbbx / 2);//the lowest it can hit is center-bottom of the ball;
+                    console.log(startbbx, hitheight, strr);
+                }
+                else { addup = 2 }
+                let nupper = hitheight * 2 * addup; //this hits it a bit upward
                 nupperadd.set(0, nupper, 0);
 
                 if (putted == 'Standard') {
@@ -2332,9 +2336,9 @@ var createScene = async function () {
                         //applies impulse once swing is done
                         ball.physicsBody.applyImpulse(strr.add(nupperadd), (ball.getAbsolutePosition().subtract(new BABYLON.Vector3(0, hitheight, 0))));
                     });
-                }else{
-                //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
-                ball.physicsBody.applyImpulse(strr.add(nupperadd), (ball.getAbsolutePosition().subtract(new BABYLON.Vector3(0, hitheight, 0))))
+                } else {
+                    //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
+                    ball.physicsBody.applyImpulse(strr.add(nupperadd), (ball.getAbsolutePosition().subtract(new BABYLON.Vector3(0, hitheight, 0))))
                 }
                 //use impulse to adjust volume or hit sound
                 if (xtrrx < 2.5) { norhit.volume = Math.min(xtrrx / 4, 0.5); norhit.play() }
