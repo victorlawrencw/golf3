@@ -546,11 +546,14 @@ var createScene = async function () {
     voxelBALL.setParent(null)
     loaded.meshes[0].dispose()
     voxelBALL.isVisible = false;
+    voxelBALL.isPickable = false;
 
     const realputterx = await BABYLON.SceneLoader.ImportMeshAsync("mesh", "https://golf3.onrender.com/assets/", "golfputter.glb", scene);
     const realputter = realputterx.meshes[1];
+    realputter.isPickable = false;
     realputter.setParent(null);
     realputterx.meshes[0].dispose();
+    shadowGenerator.addShadowCaster(realputter);
 
     realputter.rotation = new BABYLON.Vector3.Zero();
     realputter.rotationQuaternion = null;
@@ -977,6 +980,9 @@ var createScene = async function () {
                 ball.physicsBody = null;
             }
             ball.dispose()
+        }
+        else {
+            voxelBALL.isVisible = false
         }
 
         //now we create a new one
@@ -1602,6 +1608,7 @@ var createScene = async function () {
                                     childSh.push(childShape);
                                     shadowGenerator.addShadowCaster(childMesh);
                                     childMesh.receiveShadows = true;
+                                    childMesh.isPickable = false;
 
                                     BABYLON.Tags.AddTagsTo(childMesh, 'courseCHILD');
                                     taggedM.push(childMesh);
@@ -1803,7 +1810,7 @@ var createScene = async function () {
             else if (putted == 'Boxes') {
                 labelPlane.setEnabled(false);
                 position_disk.isVisible = false;
-
+                realputter.setEnabled(false);
                 for (var pn = 0; pn < 5; pn++) {
                     puttzz[pn].isVisible = true;
                 }
@@ -1851,7 +1858,7 @@ var createScene = async function () {
         const tempAngVel = new BABYLON.Vector3();
         const tempPos = new BABYLON.Vector3();
 
-        const waterbounds = water.getBoundingInfo().boundingBox.extendSizeWorld.y+water.getAbsolutePosition().y;//outermost top of the 
+        const waterbounds = water.getBoundingInfo().boundingBox.extendSizeWorld.y + water.getAbsolutePosition().y;//outermost top of the 
 
         genBoxes.check(scene, taggedMeshes);
 
@@ -2085,6 +2092,9 @@ var createScene = async function () {
                         angvel.innerHTML = 'w = 0m/s';
                     }
 
+                    let abspos = ball.getAbsolutePosition();
+                    pulling_disk.position.set(abspos.x, abspos.y - 0.1, abspos.z);
+                    spect.position.copyFrom(abspos);
 
                     if (hitANY) {
                         if (pulling_disk.isEnabled() == false) {
@@ -2111,14 +2121,12 @@ var createScene = async function () {
                             fillMat.setFloat("fill", 0.0);
                         }
                         else if (putted == "Standard") {
-                                labelPlane.setEnabled(true);
-                                updateImpulse('0');
-                                pivotNode.position.z = startbbx * 2;
+                            labelPlane.setEnabled(true);
+                            updateImpulse('0');
+                            pivotNode.position.z = startbbx * 2;
                         }
                     }
 
-                    pulling_disk.position.set(ball.position.x, ball.position.y - 0.1, ball.position.z);
-                    spect.position.copyFrom(ball.position);
                     stoppedx = true
                 }
                 else if (t_v > 0.07) {
@@ -2309,12 +2317,6 @@ var createScene = async function () {
                 scene.getPhysicsEngine().setSubTimeStep(1000 / 30)
                 //increase checking to prevent tunneling
                 if (xtrrx > 3.5) { scene.getPhysicsEngine().setSubTimeStep(1000 / 60) }
-                if (putted == 'Standard') {
-                    pivotNode.position.z = startbbx * 2;
-                    swingPutter(pivotNode, torad, 0, scene, () => {
-                        torad = 0
-                    });
-                }
 
                 //Use the xtrr to also calculate hit point, high power will hit lower on the ball for more range[3.8max]
                 hitheight = (xtrrx / 4) * (startbbx / 2);//the lowest it can hit is center-bottom of the ball;
@@ -2323,8 +2325,17 @@ var createScene = async function () {
                 let nupper = hitheight * 2; //this hits it a bit upward
                 nupperadd.set(0, nupper, 0);
 
+                if (putted == 'Standard') {
+                    pivotNode.position.z = startbbx * 2;
+                    swingPutter(pivotNode, torad, 0, scene, () => {
+                        torad = 0;
+                        //applies impulse once swing is done
+                        ball.physicsBody.applyImpulse(strr.add(nupperadd), (ball.getAbsolutePosition().subtract(new BABYLON.Vector3(0, hitheight, 0))));
+                    });
+                }else{
                 //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
-                ball.physicsBody.applyImpulse(strr.add(nupperadd), (ball.getAbsolutePosition().subtract(new BABYLON.Vector3(0, hitheight, 0))));
+                ball.physicsBody.applyImpulse(strr.add(nupperadd), (ball.getAbsolutePosition().subtract(new BABYLON.Vector3(0, hitheight, 0))))
+                }
                 //use impulse to adjust volume or hit sound
                 if (xtrrx < 2.5) { norhit.volume = Math.min(xtrrx / 4, 0.5); norhit.play() }
                 else { hardhit.volume = Math.min(xtrrx / 4, 1); hardhit.play() }
