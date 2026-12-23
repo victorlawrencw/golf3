@@ -1708,7 +1708,8 @@ var createScene = async function () {
 
 
 
-        pulling_disk.position = ball.position;
+        pulling_disk.position = ball.getAbsolutePosition();
+        labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
         realputter.parent = puttzz[4];//IT SHOULD FOLLOW THE LAST PUTT WHEN MOVING, SO PUTT IS THE PARENT
 
         var actt = false;
@@ -2266,7 +2267,8 @@ var createScene = async function () {
                 }
 
                 //Use the xtrr to also calculate hit point, high power will hit lower on the ball for more range[3.8max]
-                hitheight = (strr / 3.8) * (startbbx / 2);//the lowest it can hit is center-bottom of the ball;
+                hitheight = (xtrrx / 3.95) * (startbbx / 2);//the lowest it can hit is center-bottom of the ball;
+                console.log(startbbx, hitheight, strr);
 
                 //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
                 ball.physicsBody.applyImpulse(strr, (ball.getAbsolutePosition().subtract(new BABYLON.Vector3(0, hitheight, 0))));
