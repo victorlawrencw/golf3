@@ -1123,7 +1123,6 @@ var createScene = async function () {
     var position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 6, radius: startbbx * 5 }, scene);
     //position_disk.rotation.x = Math.PI/2;
     position_disk.enableEdgesRendering();
-    position_disk.edgesWidth = 2 / startbbx;
     position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
     position_disk.isVisible = false;
     position_disk.material = shadowmat;
@@ -1691,7 +1690,7 @@ var createScene = async function () {
 
 
         spect.position = ball.position;
-
+        position_disk.edgesWidth = 2 / startbbx;
 
         //HERE CHECKPOINT!
         if (putted == 'Fill') {
@@ -2270,7 +2269,7 @@ var createScene = async function () {
                 hitheight = (strr / 3.8) * (startbbx / 2);//the lowest it can hit is center-bottom of the ball;
 
                 //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
-                ball.physicsBody.applyImpulse(strr, (ball.getAbsolutePosition().subtract(new BABYLON.Vector3(0, -(hitheight), 0))));
+                ball.physicsBody.applyImpulse(strr, (ball.getAbsolutePosition().subtract(new BABYLON.Vector3(0, hitheight, 0))));
                 //use impulse to adjust volume or hit sound
                 if (xtrrx < 2.5) { norhit.volume = Math.min(xtrrx / 4, 0.5); norhit.play() }
                 else { hardhit.volume = Math.min(xtrrx / 4, 1); hardhit.play() }
