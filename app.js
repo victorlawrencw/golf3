@@ -403,8 +403,8 @@ var createScene = async function () {
     var water = BABYLON.MeshBuilder.CreateBox('water', { width: 500, height: 0.5, depth: 500 }, scene);
     water.position.y = 0;
     water.material = watermat;
-    wateragg = new BABYLON.PhysicsAggregate(water, BABYLON.PhysicsShapeType.BOX, { restitution: 0, friction: 15, mass: 0 }, scene);
-    wateragg.body.setPrestepType(BABYLON.PhysicsPrestepType.TELEPORT);
+    /*wateragg = new BABYLON.PhysicsAggregate(water, BABYLON.PhysicsShapeType.BOX, { restitution: 0, friction: 15, mass: 0 }, scene);
+    wateragg.body.setPrestepType(BABYLON.PhysicsPrestepType.TELEPORT);*/
     water.isPickable = false;
 
 
@@ -1066,7 +1066,8 @@ var createScene = async function () {
         }
         else if (putted == "Standard") {
             //will put something here later
-
+            let impval = (BABYLON.Vector3.Clamp(ball.position.subtract(gM('inpointer').getAbsolutePosition()).multiply(new BABYLON.Vector3(1, 0, 1)), 0.01, 9)).length();
+            updateImpulse(impval.toFixed(2), val);
         }
     }
 
@@ -1267,7 +1268,7 @@ var createScene = async function () {
 
             // 3. Parent realputter to pivotNode and zero out its local position so it hangs straight down to the ball
             realputter.setParent(pivotNode);
-            realputter.position = new BABYLON.Vector3(0, -realputterh, 0); // Adjust Y if the mesh origin is at its center vs bottom
+            realputter.position = new BABYLON.Vector3(0, realputterh - (startbbx * 2), 0); // Adjust Y if the mesh origin is at its center vs bottom
 
             realputter.position = BABYLON.Vector3.Zero();
             realputter.rotation = new BABYLON.Vector3(Math.PI, 0, 0);
@@ -1849,6 +1850,8 @@ var createScene = async function () {
         const tempAngVel = new BABYLON.Vector3();
         const tempPos = new BABYLON.Vector3();
 
+        const waterbounds = water.getBoundingInfo().boundingBox.extendSizeWorld.y+water.getAbsolutePosition().y;//outermost top of the 
+
         genBoxes.check(scene, taggedMeshes);
 
 
@@ -2017,7 +2020,7 @@ var createScene = async function () {
                     hitANY = taggedMeshes.some((target) => ball.intersectsMesh(target, true));
                 }
 
-                if (ball.position.y - ballRadius <= water.position.y && kicked != 0) {
+                if (ball.getAbsolutePosition().y - ballRadius <= waterbounds && kicked != 0) {
                     //dispose the ball first... or rather make it invisible +the trail
                     ball.isVisible = false;
                     spsMesh.isVisible = false;//replced trailmesh
@@ -2109,11 +2112,10 @@ var createScene = async function () {
                         }
                         else if (putted == "Standard") {
                             if (realputter.isEnabled() == false) {
-                                inpointer.isVisible = false;
                                 labelPlane.setEnabled(true);
                                 updateImpulse('0');
                                 realputter.setEnabled(true);
-                                pivotNode.position.z = startbbx*2;
+                                pivotNode.position.z = startbbx * 2;
                             }
                         }
                     }
@@ -2311,8 +2313,8 @@ var createScene = async function () {
                 //increase checking to prevent tunneling
                 if (xtrrx > 3.5) { scene.getPhysicsEngine().setSubTimeStep(1000 / 60) }
                 if (putted == 'Standard') {
-                    pivotNode.position.z = startbbx*2;
-                    swingPutter(pivotNode, torad, BABYLON.Tools.ToRadians(10), scene, () => {
+                    pivotNode.position.z = startbbx * 2;
+                    swingPutter(pivotNode, torad, 0, scene, () => {
                         console.log("Swingung!");
                     });
                 }
@@ -2344,12 +2346,12 @@ var createScene = async function () {
                 // Usage:
                 if (putted == "Standard") {
                     if (torad != 0) {
-                        swingPutter(pivotNode, torad, BABYLON.Tools.ToRadians(10), scene, () => {
+                        swingPutter(pivotNode, torad, 0, scene, () => {
                             console.log("Swingung!");
                             torad = 0;
                         })
                     }
-                    pivotNode.position.z = startbbx*2;
+                    pivotNode.position.z = startbbx * 2;
                 }
                 //PULL THRESHOLD IS NOT REACHED
                 if (thxc == true) {
