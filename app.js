@@ -2277,7 +2277,9 @@ var createScene = async function () {
                 kicked++;
                 state.set('kicks', (state.get('kicks') - 1));
                 //now we remove one indicator
-                ge('infoblock').childNodes[0].remove();
+                if(ge('infoblock').childNodes.length > 0) {
+                    ge('infoblock').childNodes[0].remove();
+                }
                 document.getElementById('kicked').innerHTML = 'played ' + kicked + ' times';
                 checkkicks()
             }
