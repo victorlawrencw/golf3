@@ -2246,6 +2246,8 @@ var createScene = async function () {
         }
         scene.onPointerUp = upolo;
 
+        let nupperadd = new BABYLON.Vector3();
+
         function upolo(t_v) {
             actt = false;
             var thx = scene.pick(scene.pointerX, scene.pointerY);
@@ -2272,8 +2274,11 @@ var createScene = async function () {
                 hitheight = (xtrrx / 3.95) * (startbbx / 2);//the lowest it can hit is center-bottom of the ball;
                 console.log(startbbx, hitheight, strr);
 
+                let nupper = hitheight*0.5; //this hits it a bit upward
+                nupperadd.set(0, nupper, 0);
+
                 //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
-                ball.physicsBody.applyImpulse(strr, (ball.getAbsolutePosition().subtract(new BABYLON.Vector3(0, hitheight, 0))));
+                ball.physicsBody.applyImpulse(strr.add(nupperadd), (ball.getAbsolutePosition().subtract(new BABYLON.Vector3(0, hitheight, 0))));
                 //use impulse to adjust volume or hit sound
                 if (xtrrx < 2.5) { norhit.volume = Math.min(xtrrx / 4, 0.5); norhit.play() }
                 else { hardhit.volume = Math.min(xtrrx / 4, 1); hardhit.play() }
