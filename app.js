@@ -1086,7 +1086,7 @@ var createScene = async function () {
 
         const factor = targetSize / currentSize;
         mesh.scaling.scaleInPlace(factor);
-        return mesh.getBoundingInfo().boundingBox.extendSizeWorld.y*2
+        return mesh.getBoundingInfo().boundingBox.extendSizeWorld.y * 2
     }
 
 
@@ -1692,7 +1692,7 @@ var createScene = async function () {
 
 
         spect.position = ball.position;
-        position_disk.edgesWidth = startbbx*3;
+        position_disk.edgesWidth = startbbx * 3;
 
         maxlow = startbbx / 1.3;
         rate = maxlow / 10;
@@ -2045,17 +2045,19 @@ var createScene = async function () {
                     stoppedx = true;
 
                     if (hitANY) {
-
+                        if (pulling_disk.isEnabled() == false) {
+                            pulling_disk.setEnabled(true)
+                        }
                         if (putted == "Classic") {
 
-                            if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { labelPlane.setEnabled(true); labelPlane.position.copyFrom(ball.getAbsolutePosition()).addInPlaceFromFloats(0, 1.5, 0); updateImpulse('0'); pulling_disk.setEnabled(true); position_disk.isVisible = true; }
+                            if (position_disk.isVisible == false) { labelPlane.setEnabled(true); labelPlane.position.copyFrom(ball.getAbsolutePosition()).addInPlaceFromFloats(0, 1.5, 0); updateImpulse('0'); position_disk.isVisible = true; }
                             //inpointer.isVisible = true;
                             position_disk.scaling.setAll(1);
                             inmat.alpha = 1;
 
                         }
                         else if (putted == "Boxes") {
-                            if (pulling_disk.isEnabled() == false || pulser.isVisible == false) { pulling_disk.setEnabled(true); if (playbutt.disabled == false) { pulser.isVisible = true } }
+                            if (pulser.isVisible == false) {if (playbutt.disabled == false) { pulser.isVisible = true } }
 
                             for (var pn = 0; pn < 5; pn++) {
                                 puttzz[pn].isVisible = true;
@@ -2063,7 +2065,7 @@ var createScene = async function () {
                         }
                         else if (putted == 'Fill') {
                             //all reset to base self
-                            if (pulling_disk.isEnabled() == false || position_disk.isVisible == false) { pulling_disk.setEnabled(true); position_disk.isVisible = true }
+                            if (position_disk.isVisible == false) position_disk.isVisible = true;
                             fillMat.setFloat("fill", 0.0);
                         }
                         else if (putted == "Standard") {
@@ -2071,7 +2073,7 @@ var createScene = async function () {
                                 inpointer.isVisible = false;
                                 labelPlane.setEnabled(true);
                                 updateImpulse('0');
-                                pivotNode.position.copyFrom(ball.getAbsolutePosition().addInPlaceFromFloats(0, realputterh+(startbbx/3), 0));
+                                pivotNode.position.copyFrom(ball.getAbsolutePosition().addInPlaceFromFloats(0, realputterh + (startbbx / 3), 0));
                                 realputter.setEnabled(true)
                             }
                         }
@@ -2495,7 +2497,7 @@ var createScene = async function () {
     assetsManager.onProgress = function (remaining, totalC) {
         let percentage = ((totalC - remaining) / totalC) * 100;
         loader = showToast("", 3, 100000, function () { });
-        if(percentage!=100)loader.innerHTML = loader.innerHTML + "Loading..." + percentage.toString() + "%";
+        if (percentage != 100) loader.innerHTML = loader.innerHTML + "Loading..." + percentage.toString() + "%";
         else loader.click()
     }
 
