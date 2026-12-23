@@ -1148,7 +1148,6 @@ var createScene = async function () {
     var spect = BABYLON.MeshBuilder.CreateBox("boxx", { size: 0.1 }, scene);
     spect.material = pullmat;
     spect.isPickable = false;
-    spect.position = ball.position;
 
 
     for (var x = 0; x < 5; x++) {
@@ -1690,6 +1689,7 @@ var createScene = async function () {
         }
 
 
+        spect.position = ball.position;
 
 
         //HERE CHECKPOINT!
