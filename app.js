@@ -2112,7 +2112,8 @@ var createScene = async function () {
                                 inpointer.isVisible = false;
                                 labelPlane.setEnabled(true);
                                 updateImpulse('0');
-                                realputter.setEnabled(true)
+                                realputter.setEnabled(true);
+                                pivotNode.position.z = startbbx*2;
                             }
                         }
                     }
@@ -2310,8 +2311,8 @@ var createScene = async function () {
                 //increase checking to prevent tunneling
                 if (xtrrx > 3.5) { scene.getPhysicsEngine().setSubTimeStep(1000 / 60) }
                 if (putted == 'Standard') {
-                    realputter.position.z = 0;//first distance
-                    swingPutter(pivotNode, torad, 0, scene, () => {
+                    pivotNode.position.z = startbbx*2;
+                    swingPutter(pivotNode, torad, BABYLON.Tools.ToRadians(10), scene, () => {
                         console.log("Swingung!");
                     });
                 }
@@ -2348,7 +2349,7 @@ var createScene = async function () {
                             torad = 0;
                         })
                     }
-                    pivotNode.position.z = 0;
+                    pivotNode.position.z = startbbx*2;
                 }
                 //PULL THRESHOLD IS NOT REACHED
                 if (thxc == true) {
