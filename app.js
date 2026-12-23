@@ -1691,8 +1691,7 @@ var createScene = async function () {
 
 
         spect.position = ball.position;
-        position_disk.edgesWidth = startbbx;
-        position_disk.scaling.setAll(startbbx);
+        position_disk.edgesWidth = startbbx*3;
 
         maxlow = startbbx / 1.3;
         rate = maxlow / 10;
@@ -2178,6 +2177,7 @@ var createScene = async function () {
                         //d
                         if (position_disk.isVisible == true && spect.isVisible == true) { position_disk.isVisible = true; spect.isVisible = false }
                         fillMat.setFloat("fill", (distance / 4));
+                        position_disk.scaling.setAll(distance);
                     }
                     else if (putted == "Standard") {
                         if (realputter.isEnabled() == false) realputter.setEnabled(true);
@@ -2310,6 +2310,7 @@ var createScene = async function () {
             if (putted == 'Fill') {
                 fillMat.setFloat("fill", 0.0);
                 fillMat.setColor4("fillColor", new BABYLON.Color4(0.15, 0.65, 0.95, 0.9));
+                position_disk.scaling.setAll(1)
             }
         }
 
@@ -2493,7 +2494,8 @@ var createScene = async function () {
     assetsManager.onProgress = function (remaining, totalC) {
         let percentage = ((totalC - remaining) / totalC) * 100;
         loader = showToast("", 3, 100000, function () { });
-        loader.innerHTML = loader.innerHTML + "Loading..." + percentage.toString() + "%";
+        if(percentage!=100)loader.innerHTML = loader.innerHTML + "Loading..." + percentage.toString() + "%";
+        else loader.click()
     }
 
     function finishedsetup() {
@@ -2596,7 +2598,7 @@ var createScene = async function () {
             }
         }
         else {
-            if (loader) loader.click();
+
         }
 
 
