@@ -2256,7 +2256,7 @@ var createScene = async function () {
                 hitheight = (xtrrx / 4) * (startbbx / 2);//the lowest it can hit is center-bottom of the ball;
                 console.log(startbbx, hitheight, strr);
 
-                let nupper = hitheight * 0.5; //this hits it a bit upward
+                let nupper = hitheight * 2; //this hits it a bit upward
                 nupperadd.set(0, nupper, 0);
 
                 //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
