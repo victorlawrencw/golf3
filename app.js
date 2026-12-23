@@ -371,7 +371,7 @@ var createScene = async function () {
 
     // 5. Set Color4 values (R, G, B, A)
     fillMat.setColor4("fillColor", new BABYLON.Color4(0.15, 0.65, 0.95, 0.9));  // Semi-transparent blue
-    fillMat.setColor4("bgColor", new BABYLON.Color4(0.15, 0.15, 0.18, 0.8));
+    fillMat.setColor4("bgColor", new BABYLON.Color4(0.8, 0.8, 0.8, 0.5));
     fillMat.setFloat("fill", 0.0);
     fillMat.setFloat("time", 0.0);
 
