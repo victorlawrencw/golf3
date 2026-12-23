@@ -556,6 +556,7 @@ var createScene = async function () {
     realputter.rotationQuaternion = null;
     realputter.computeWorldMatrix(true);
 
+    const pBounds = realputter.getBoundingInfo().boundingBox;
     realputter.bakeTransformIntoVertices(
         BABYLON.Matrix.Translation(-pBounds.center.x, -pBounds.maximum.y, -pBounds.center.z)
     );
