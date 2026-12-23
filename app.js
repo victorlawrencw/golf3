@@ -2285,7 +2285,8 @@ var createScene = async function () {
                     ge('infoblock').childNodes[0].remove();
                 }
                 document.getElementById('kicked').innerHTML = 'played ' + kicked + ' times';
-                checkkicks()
+                checkkicks();
+                hitheight = 0
             }
             else {
                 // Usage:
