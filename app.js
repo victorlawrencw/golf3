@@ -1268,10 +1268,9 @@ var createScene = async function () {
             // 3. Parent realputter to pivotNode and zero out its local position so it hangs straight down to the ball
             realputter.setParent(pivotNode);
             realputter.position = new BABYLON.Vector3(0, -realputterh / 2, 0); // Adjust Y if the mesh origin is at its center vs bottom
-            realputter.rotation = new BABYLON.Vector3.Zero();
 
             realputter.position = BABYLON.Vector3.Zero();
-            realputter.rotation = BABYLON.Vector3.Zero();
+            realputter.rotation = new BABYLON.Vector3(Math.PI, 0, 0);
 
             setSize(voxelBALL, 'y', startbbx);//set imported ball size
 
