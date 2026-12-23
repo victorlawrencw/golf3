@@ -632,7 +632,7 @@ var createScene = async function () {
     scene.fogMode = BABYLON.Scene.FOGMODE_EXP2;
     //BABYLON.Scene.FOGMODE_LINEAR;
 
-    scene.fogColor = new BABYLON.Color3(0.2, 0.5, 0.8);
+    scene.fogColor = new BABYLON.Color3(0.47, 0.71, 0.96);
     scene.fogDensity = 0.005;
 
     let positions = waterground.getVerticesData(BABYLON.VertexBuffer.PositionKind);
@@ -1034,7 +1034,7 @@ var createScene = async function () {
 
             // Convert HSV to Color3, then attach alpha for Color4
             const rgb = BABYLON.Color3.FromHSV(hue, saturation, value);
-            scene.getMaterialByName('fillMat').setColor4('fillColor', new BABYLON.Color4(rgb.r, rgb.g, rgb.b, alpha));
+            fillMat.setColor4('fillColor', new BABYLON.Color4(rgb.r, rgb.g, rgb.b, alpha));
             if (val > 3.9) {
                 stretched.volume = 0.9;
                 stretched.play()
@@ -1120,7 +1120,7 @@ var createScene = async function () {
     }
 
 
-    var position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 6, radius: startbbx * 5 }, scene);
+    var position_disk = BABYLON.MeshBuilder.CreateDisc('disc_putt', { tessellation: 6, radius: 1 * 5 }, scene);
     //position_disk.rotation.x = Math.PI/2;
     position_disk.enableEdgesRendering();
     position_disk.edgesColor = new BABYLON.Color4(1, 1, 1, 1);
@@ -1691,12 +1691,14 @@ var createScene = async function () {
 
         spect.position = ball.position;
         position_disk.edgesWidth = 2 / startbbx;
+        position_disk.scaling.setAll(startbbx);
 
         maxlow = startbbx / 1.3;
         rate = maxlow / 10;
 
         //HERE CHECKPOINT!
         if (putted == 'Fill') {
+            position_disk.material = null;
             position_disk.material = fillMat;
         }
         else if (putted == "Classic") {
@@ -1753,6 +1755,7 @@ var createScene = async function () {
                 //the boxes and the stuffs here
                 position_disk.isVisible = true;
                 labelPlane.setEnabled(true);
+                pulser.isVisible = false;
                 for (var pn = 0; pn < 5; pn++) {
                     puttzz[pn].isVisible = false;
                 }
@@ -1768,6 +1771,7 @@ var createScene = async function () {
                 labelPlane.setEnabled(false);
                 position_disk.material = fillMat;
                 position_disk.isVisible = true;
+                pulser.isVisible = false;
                 for (var pn = 0; pn < 5; pn++) {
                     puttzz[pn].isVisible = false;
                 }
@@ -1777,6 +1781,7 @@ var createScene = async function () {
                 labelPlane.setEnabled(true);
                 updateImpulse('0');
                 realputter.setEnabled(true);
+                pulser.isVisible = false;
                 for (var pn = 0; pn < 5; pn++) {
                     puttzz[pn].isVisible = false;
                 }
@@ -2057,15 +2062,19 @@ var createScene = async function () {
                 }
                 else if (t_v < 0.05 && actt == false && stoppedx == false) {
 
-                    if (hitANY) {
-                        //ALLOW DRAG FUNCTION... stoppedx is a switcher for knwing if ball has stopped, actt is for knowing to enable drag
-                        if (stoppedx == false) {
-                            genBoxTrail(0);
-                            readytoplay.play();
-                            scene.getPhysicsEngine().setSubTimeStep(1000 / 30);
-                        }
+                    //ALLOW DRAG FUNCTION... stoppedx is a switcher for knwing if ball has stopped, actt is for knowing to enable drag
+                    if (stoppedx == false) {
+                        genBoxTrail(0);
+                        readytoplay.play();
+                        scene.getPhysicsEngine().setSubTimeStep(1000 / 30);
+                        labelPlane.position.copyFrom(ball.getAbsolutePosition()).addInPlaceFromFloats(0, 1.5, 0);
+                        binfo.innerHTML = 'v = 0m/s';
+                        angvel.innerHTML = 'w = 0m/s';
+                    }
 
-                        stoppedx = true;
+                    stoppedx = true;
+
+                    if (hitANY) {
 
                         if (putted == "Classic") {
 
@@ -2137,6 +2146,7 @@ var createScene = async function () {
             }
 
 
+            if(frameCounter % 10 === 0) {
             if (isHolding === true) {
                 if (hitheight != maxlow) {
                     //increase the hit height... WHICH IS ALSO DEACREASING HIT HEIGHT
@@ -2150,6 +2160,7 @@ var createScene = async function () {
                 levelshower = 0;
                 lshgui.height = '0px';
             }
+        }
         });
 
         let torad = 0;
@@ -2188,14 +2199,15 @@ var createScene = async function () {
                     else if (putted == "Boxes") {
                         if (spect.isVisible == false) { position_disk.isVisible = false; spect.isVisible = true; pulser.isVisible = false; }
                         for (var pn = 0; pn < 5; pn++) {
-                            puttzz[pn].isVisible = true;
+                            if(puttzz[pn].position.z>(startbbx+0.1)) puttzz[pn].isVisible = true;
+                            else puttzz[pn].isVisible = false
                             //IF PN = 0; 0+1=1; X0.18=0.18//MAX IS 3.6(z).  EACH MUST HAVE SAME MAX AS THE FURTHEST
                         }
                     }
                     else if (putted == 'Fill') {
                         //d
-                        if (position_disk.isVisible == true && spect.isVisible == true) { position_disk.isVisible = false; spect.isVisible = false }
-                        fillMat.setFloat("fill", (distance / 4))
+                        if (position_disk.isVisible == true && spect.isVisible == true) { position_disk.isVisible = true; spect.isVisible = false }
+                        fillMat.setFloat("fill", (distance / 4));
                     }
                     else if (putted == "Standard") {
                         if (realputter.isEnabled() == false) realputter.setEnabled(true);
@@ -2271,10 +2283,10 @@ var createScene = async function () {
                 }
 
                 //Use the xtrr to also calculate hit point, high power will hit lower on the ball for more range[3.8max]
-                hitheight = (xtrrx / 3.95) * (startbbx / 2);//the lowest it can hit is center-bottom of the ball;
+                hitheight = (xtrrx / 4) * (startbbx / 2);//the lowest it can hit is center-bottom of the ball;
                 console.log(startbbx, hitheight, strr);
 
-                let nupper = hitheight*0.5; //this hits it a bit upward
+                let nupper = hitheight * 0.5; //this hits it a bit upward
                 nupperadd.set(0, nupper, 0);
 
                 //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
