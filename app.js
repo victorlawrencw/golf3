@@ -721,7 +721,12 @@ var createScene = async function () {
 
     labelPlane.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL;
 
-    const aimHelper = BABYLON.CreateGreasedLine('dsh', { points: [new BABYLON.Vector3(0, 0, 0.2), new BABYLON.Vector3(0, 0, -1)], ribbonOptions: { directions: new BABYLON.Vector3(0, 1, 0) } },
+    const aimHelper = BABYLON.CreateGreasedLine('dsh', {
+        points: [new BABYLON.Vector3(0, 0, -0.2), new BABYLON.Vector3(0, 0, -1)], ribbonOptions: {
+            directions: new BABYLON.Vector3(1, 0, 0),
+            facesMode: BABYLON.GreasedLineRibbonFacesMode.FACES_MODE_DOUBLE_SIDED
+        }
+    },
         {
             width: 0.15,
             useDash: true,
@@ -1874,6 +1879,19 @@ var createScene = async function () {
         const tempAngVel = new BABYLON.Vector3();
         const tempPos = new BABYLON.Vector3();
 
+
+        let torad = 0;
+        const flatMask = new BABYLON.Vector3(1, 0, 1);
+        const pullDelta = new BABYLON.Vector3();
+        const startlinex = new BABYLON.Vector3(0, 0, -0.2);
+        const sttdj = new BABYLON.Vector3();
+
+        let pickedval;
+        let grR = isMobile ? 1.4 : 1.0;
+        let nupperadd = new BABYLON.Vector3();
+
+
+
         const waterbounds = water.getBoundingInfo().boundingBox.extendSizeWorld.y + water.getAbsolutePosition().y;//outermost top of the 
 
         genBoxes.check(scene, taggedMeshes);
@@ -2090,6 +2108,7 @@ var createScene = async function () {
                                             };
 
                                     }, 200);
+                                    pulling_disk.setEnabled(true)
                                 }
                                 showToast("Ball Revived", 2, 2000);
                                 //PLAY minus 1 kinda sound
@@ -2116,9 +2135,6 @@ var createScene = async function () {
                         angvel.innerHTML = 'w = 0m/s';
 
                         if (hitANY) {
-                            if (!pulling_disk.isEnabled()) {
-                                pulling_disk.setEnabled(true);
-                            }
                             if (putted == "Classic") {
                                 if (!position_disk.isVisible) {
                                     labelPlane.setEnabled(true);
@@ -2143,9 +2159,12 @@ var createScene = async function () {
                                 pivotNode.position.z = startbbx * 2;
                             }
                         }
-
+                        if (!pulling_disk.isEnabled()) {
+                            pulling_disk.setEnabled(true);
+                        }
                         stoppedx = true;
                         aimHelper.isVisible = true;
+                        aimHelper.setPoints([startlinex, new BABYLON.Vector3(0, 0, -1)]);
                     }
                 }
                 else if (t_v > 0.07) {
@@ -2200,16 +2219,6 @@ var createScene = async function () {
                 }
             }
         });
-
-        let torad = 0;
-        const flatMask = new BABYLON.Vector3(1, 0, 1);
-        const pullDelta = new BABYLON.Vector3();
-        const startlinex = new BABYLON.Vector3(0, 0, 0.2);
-        const sttdj = new BABYLON.Vector3();
-
-        let pickedval;
-        let grR = isMobile ? 1.4 : 1.0;
-        let nupperadd = new BABYLON.Vector3();
 
 
 
@@ -2311,7 +2320,7 @@ var createScene = async function () {
                         if (aimHelper.isVisible == false) aimHelper.isVisible = true;
 
                         if (aimHelper.isVisible == true) {
-                            sttdj.set(0, 0, -(distance*1.5));
+                            sttdj.set(0, 0, -(distance * 1.5));
                             //calc the length
                             let newpoints = [
                                 startlinex,
@@ -2706,8 +2715,8 @@ var createScene = async function () {
         else {
 
         }
-        if(loader)loader.click()
-        if( ge('titlecard').style.display != 'none') ge('titlecard').style.display = 'none';
+        if (loader) loader.click()
+        if (ge('titlecard').style.display != 'none') ge('titlecard').style.display = 'none';
     }
 
 
