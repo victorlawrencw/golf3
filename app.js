@@ -721,13 +721,14 @@ var createScene = async function () {
 
     labelPlane.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL;
 
-    const aimHelper = BABYLON.CreateGreasedLine('dsh', { points: [new BABYLON.Vector3(0, 0, 0.2), new BABYLON.Vector3(0, 0, -1)],  ribbonOptions: { directions: new BABYLON.Vector3(0, 1, 0) }},
-    {width: 0.15,
-        useDash: true,
-        dashCount: 10,
-        dashRatio: 0.2,
-        color: BABYLON.Color3.White()
-    }, scene);
+    const aimHelper = BABYLON.CreateGreasedLine('dsh', { points: [new BABYLON.Vector3(0, 0, 0.2), new BABYLON.Vector3(0, 0, -1)], ribbonOptions: { directions: new BABYLON.Vector3(0, 1, 0) } },
+        {
+            width: 0.15,
+            useDash: true,
+            dashCount: 10,
+            dashRatio: 0.2,
+            color: BABYLON.Color3.White()
+        }, scene);
 
     aimHelper.isPickable = false;
     aimHelper.isVisible = false;
@@ -2204,7 +2205,7 @@ var createScene = async function () {
         const flatMask = new BABYLON.Vector3(1, 0, 1);
         const pullDelta = new BABYLON.Vector3();
         const startlinex = new BABYLON.Vector3(0, 0, 0.2);
-        const sttdj = new BABYLON.Vector3(); 
+        const sttdj = new BABYLON.Vector3();
 
         let pickedval;
         let grR = isMobile ? 1.4 : 1.0;
@@ -2306,16 +2307,18 @@ var createScene = async function () {
                     //sessionStorage.setItem('pull', pullpos);
                     //console.log(pickResult.pickedPoint);    
 
-                    if(aimHelper.isVisible == false) aimHelper.isVisible = true;
+                    if (aimHelper.isEnabled() == true) {
+                        if (aimHelper.isVisible == false) aimHelper.isVisible = true;
 
-                    if(aimHelper.isVisible == true){
-                        sttdj.set(0,0,-distance);
-                        //calc the length
-                        let newpoints = [
-                            startlinex,
-                            startlinex.add(sttdj)
-                        ];
-                        aimHelper.setPoints(newpoints);
+                        if (aimHelper.isVisible == true) {
+                            sttdj.set(0, 0, -distance);
+                            //calc the length
+                            let newpoints = [
+                                startlinex,
+                                startlinex.add(sttdj)
+                            ];
+                            aimHelper.setPoints(newpoints);
+                        }
                     }
                 }
 
