@@ -2597,7 +2597,7 @@ var createScene = async function () {
 
     assetsManager.onProgress = function (remaining, totalC) {
         let percentage = ((totalC - remaining) / totalC) * 100;
-        if (loader == null) { loader = showToast("Loading..." + percentage.toFixed(2) + "%", 3, 100000, function () { }); }
+        if (loader == null) { loader = showToast("Loading..." + percentage.toFixed(2) + "%", 3, 10000, function () { }); }
         else {
             if (percentage != 100) loader.innerHTML = "Loading..." + percentage.toString() + "%";
             else loader.click()
@@ -2706,8 +2706,8 @@ var createScene = async function () {
         else {
 
         }
-
-
+        if(loader)loader.click()
+        if( ge('titlecard').style.display != 'none') ge('titlecard').style.display = 'none';
     }
 
 
