@@ -721,7 +721,7 @@ var createScene = async function () {
 
     labelPlane.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL;
 
-    const aimHelper = BABYLON.MeshBuilder.CreateGreasedLine('dsh', { points: [new BABYLON.Vector3(0, 0, 0.1), new BABYLON.Vector3(0, 0, -3)]}, {width: 0.25,                      // Line thickness in world units
+    const aimHelper = BABYLON.CreateGreasedLine('dsh', { points: [new BABYLON.Vector3(0, 0, 0.1), new BABYLON.Vector3(0, 0, -3)]}, {width: 0.25,                      // Line thickness in world units
         useDash: true,
         dashCount: 10,
         dashRatio: 0.2,
@@ -729,6 +729,7 @@ var createScene = async function () {
     }, scene);
 
     aimHelper.isPickable = false;
+    aimHelper.isVisible = false;
     if (em == 'true') aimHelper.setEnabled(false);
     else aimHelper.setEnabled(true);
 
