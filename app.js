@@ -23,7 +23,7 @@ var sceneToRender = null;
 let loader = null;
 let loadtype;
 var strr = BABYLON.Vector3.Zero();
-let stoppedx;
+let stoppedx = false;
 let file;
 let ximg;
 let xyz = 0
@@ -721,10 +721,10 @@ var createScene = async function () {
 
     labelPlane.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL;
 
-    const aimHelper = BABYLON.MeshBuilder.CreateDashedLines('dsh', { points: [new BABYLON.Vector3(0, 0, 0.1), new BABYLON.Vector3(0, 0, -2)], dashNb: 10, dashSize: 0.1, gapSize: 0.1 }, scene);
+    const aimHelper = BABYLON.MeshBuilder.CreateDashedLines('dsh', { points: [new BABYLON.Vector3(0, 0, 0.1), new BABYLON.Vector3(0, 0, -3)], dashNb: 10, dashSize: 0.5, gapSize: 0.1 }, scene);
     aimHelper.isPickable = false;
     aimHelper.color = BABYLON.Color3.White();
-    if(em == 'true') aimHelper.setEnabled(false);
+    if (em == 'true') aimHelper.setEnabled(false);
     else aimHelper.setEnabled(true);
 
 
@@ -1744,8 +1744,8 @@ var createScene = async function () {
 
 
 
-        spect.position = ball.position;
-        position_disk.edgesWidth = 2+startbbx;
+        spect.position.copyFrom(ball.getAbsolutePosition());
+        position_disk.edgesWidth = 2 + startbbx;
 
         maxlow = startbbx / 1.3;
         rate = maxlow / 10;
@@ -1966,7 +1966,7 @@ var createScene = async function () {
                     const endtime = ((Date.now() - stt) / 1000).toFixed(2);
 
 
-                    ge('wintime').innerHTML = 'Time : ' + endtime + 's, Distance From hole: '+distfr+' units';
+                    ge('wintime').innerHTML = 'Time : ' + endtime + 's, Distance From hole: ' + distfr + ' units';
 
                     //Save to SERVER if user is logged in!
                     if (Parse.User.current()) {
@@ -2089,54 +2089,56 @@ var createScene = async function () {
                         )
                     }
                 }
-                else if (t_v < 0.05 && actt == false && stoppedx == false) {
+                else if (t_v < 0.05 && actt == false) {
+                    if (!stoppedx) {
+                        // Snap residual micro-movement to a clean stop
+                        ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
+                        ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
 
-                    //ALLOW DRAG FUNCTION... stoppedx is a switcher for knwing if ball has stopped, actt is for knowing to enable drag
-                    if (stoppedx == false) {
                         genBoxTrail(0);
                         readytoplay.play();
                         scene.getPhysicsEngine().setSubTimeStep(1000 / 30);
-                        labelPlane.position.copyFrom(ball.getAbsolutePosition()).addInPlaceFromFloats(0, 1.5, 0);
+
+                        const abspos = ball.getAbsolutePosition();
+                        labelPlane.position.copyFrom(abspos).addInPlaceFromFloats(0, 1.5, 0);
+                        pulling_disk.position.set(abspos.x, abspos.y - 0.1, abspos.z);
+                        spect.position.copyFrom(abspos);
+
                         binfo.innerHTML = 'v = 0m/s';
                         angvel.innerHTML = 'w = 0m/s';
-                    }
 
-                    let abspos = ball.getAbsolutePosition();
-                    pulling_disk.position.set(abspos.x, abspos.y - 0.1, abspos.z);
-                    spect.position.copyFrom(abspos);
-
-                    if (hitANY) {
-                        if (pulling_disk.isEnabled() == false) {
-                            pulling_disk.setEnabled(true)
-                        }
-                        if (putted == "Classic") {
-
-                            if (position_disk.isVisible == false) { labelPlane.setEnabled(true); labelPlane.position.copyFrom(ball.getAbsolutePosition()).addInPlaceFromFloats(0, 1.5, 0); updateImpulse('0'); position_disk.isVisible = true; }
-                            //inpointer.isVisible = true;
-                            position_disk.scaling.setAll(1);
-                            inmat.alpha = 1;
-
-                        }
-                        else if (putted == "Boxes") {
-                            if (pulser.isVisible == false) { if (playbutt.disabled == false) { pulser.isVisible = true } }
-
-                            for (var pn = 0; pn < 5; pn++) {
-                                puttzz[pn].isVisible = true;
+                        if (hitANY) {
+                            if (!pulling_disk.isEnabled()) {
+                                pulling_disk.setEnabled(true);
+                            }
+                            if (putted == "Classic") {
+                                if (!position_disk.isVisible) {
+                                    labelPlane.setEnabled(true);
+                                    updateImpulse('0');
+                                    position_disk.isVisible = true;
+                                }
+                                position_disk.scaling.setAll(1);
+                                inmat.alpha = 1;
+                            } else if (putted == "Boxes") {
+                                if (!pulser.isVisible && !playbutt.disabled) {
+                                    pulser.isVisible = true;
+                                }
+                                for (let pn = 0; pn < 5; pn++) {
+                                    puttzz[pn].isVisible = true;
+                                }
+                            } else if (putted == 'Fill') {
+                                if (!position_disk.isVisible) position_disk.isVisible = true;
+                                fillMat.setFloat("fill", 0.0);
+                            } else if (putted == "Standard") {
+                                labelPlane.setEnabled(true);
+                                updateImpulse('0');
+                                pivotNode.position.z = startbbx * 2;
                             }
                         }
-                        else if (putted == 'Fill') {
-                            //all reset to base self
-                            if (position_disk.isVisible == false) position_disk.isVisible = true;
-                            fillMat.setFloat("fill", 0.0);
-                        }
-                        else if (putted == "Standard") {
-                            labelPlane.setEnabled(true);
-                            updateImpulse('0');
-                            pivotNode.position.z = startbbx * 2;
-                        }
-                    }
 
-                    stoppedx = true
+                        stoppedx = true;
+                        aimHelper.isVisible = true;
+                    }
                 }
                 else if (t_v > 0.07) {
                     if (stoppedx == true) {
@@ -2153,6 +2155,7 @@ var createScene = async function () {
                                 puttzz[pn].isVisible = false;
                             }
                         }
+                        aimHelper.isVisible = false;
                     }//1 means enable spsmesh, just run once here
                     stoppedx = false;
                 }
