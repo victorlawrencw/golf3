@@ -721,7 +721,7 @@ var createScene = async function () {
 
     labelPlane.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL;
 
-    const aimHelper = BABYLON.MeshBuilder.CreateDashedLine('dsh', { points: [new BABYLON.Vector3(0, 0, 0.1), new BABYLON.Vector3(0, 0, -2)], dashNb: 10, dashSize: 0.1, gapSize: 0.1 }, scene);
+    const aimHelper = BABYLON.MeshBuilder.CreateDashedLines('dsh', { points: [new BABYLON.Vector3(0, 0, 0.1), new BABYLON.Vector3(0, 0, -2)], dashNb: 10, dashSize: 0.1, gapSize: 0.1 }, scene);
     aimHelper.isPickable = false;
     aimHelper.color = BABYLON.Color3.White();
     if(em == 'true') aimHelper.setEnabled(false);
