@@ -76,10 +76,8 @@ let ballCollisionObserver = null;
 const color1 = new BABYLON.Color3(0.0, 1.0, 0.1);//green
 const color2 = new BABYLON.Color3(1.0, 0.9, 0.0);//yellow
 const color3 = new BABYLON.Color3(1.0, 0.05, 0.05);//red
+const baseColors = [color1, color2, color3];
 
-const givenColor = { color1, color2, color3 };
-
-const color3array = [color1, color2, color3];
 
 
 let musicA;
