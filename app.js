@@ -721,7 +721,8 @@ var createScene = async function () {
 
     labelPlane.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL;
 
-    const aimHelper = BABYLON.CreateGreasedLine('dsh', { points: [new BABYLON.Vector3(0, 0, 0.1), new BABYLON.Vector3(0, 0, -3)]}, {width: 0.25,                      // Line thickness in world units
+    const aimHelper = BABYLON.CreateGreasedLine('dsh', { points: [new BABYLON.Vector3(0, 0, 0.1), new BABYLON.Vector3(0, 0, -3)]},
+    {width: 0.15,
         useDash: true,
         dashCount: 10,
         dashRatio: 0.2,
@@ -2334,14 +2335,14 @@ var createScene = async function () {
                 //increase checking to prevent tunneling
                 if (xtrrx > 3.5) { scene.getPhysicsEngine().setSubTimeStep(1000 / 60) }
 
-                let addup = 1;
+                let addup = 3;
 
                 if (hitheight == 0) {
                     //Use the xtrr to also calculate hit point, high power will hit lower on the ball for more range[3.8max]
                     hitheight = (xtrrx / 4) * (startbbx / 2);//the lowest it can hit is center-bottom of the ball;
                     console.log(startbbx, hitheight, strr);
                 }
-                else { addup = 2 }
+                else { addup = 4 }
                 let nupper = hitheight * 2 * addup; //this hits it a bit upward
                 nupperadd.set(0, nupper, 0);
 
