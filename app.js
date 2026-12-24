@@ -331,6 +331,31 @@ var createScene = async function () {
     matt.emissiveColor = new BABYLON.Color3(0.2, 0.2, 0.2);
     matt.disableLighting = true;
 
+    const puttMats = [color1, color2, color3].map((col, idx) => {
+        const m = new BABYLON.StandardMaterial("puttMat" + idx, scene);
+        m.diffuseColor = col;
+        m.specularColor = new BABYLON.Color3(0.15, 0.15, 0.15); // Subtle highlight, no white glare
+        m.ambientColor = col.scale(0.3); // Keeps shaded faces rich instead of muddy grey
+        m.emissiveColor = col.scale(0.18)
+        return m;
+    });
+
+
+    function updatePuttContrast(lightingMode) {
+        // Scale down diffuse reflectivity as sun intensity increases
+        let diffuseScale = 0.85;
+        if (lightingMode === 'natural') diffuseScale = 0.35;
+        else if (lightingMode === 'bright') diffuseScale = 0.25;
+        else if (lightingMode === 'Sunny Asf') diffuseScale = 0.14;
+
+        puttMats.forEach((m, idx) => {
+            m.diffuseColor = baseColors[idx].scale(diffuseScale);
+        });
+    }
+
+    // Call once on scene startup using your current lightingx
+    updatePuttContrast(lightingx);
+
     var ballmat = new BABYLON.StandardMaterial("ballmat", scene);
     ballmat.specularColor = new BABYLON.Color3(.1, .1, .1);
     ballmat.specularPower = 0.3;
@@ -471,6 +496,8 @@ var createScene = async function () {
         else if (lightingx == 'bright') elight.intensity = 7;
         else if (lightingx == 'normal') elight.intensity = 1;
         else if (lightingx == 'Sunny Asf') elight.intensity = 13;
+
+        updatePuttContrast(lightingx)
     }
 
 
@@ -739,6 +766,7 @@ var createScene = async function () {
 
     aimHelper.isPickable = false;
     aimHelper.isVisible = false;
+    aimHelper.renderingGroupId = 1;
     if (em == 'true') aimHelper.setEnabled(false);
     else aimHelper.setEnabled(true);
 
@@ -1063,8 +1091,7 @@ var createScene = async function () {
                 let echx = puttzz[nmx];
 
                 const scd = xcd[nmx]; //this will choose the specific position of the box itself, will compare states next
-                echx.overlayColor = color3array[scd]
-                outveri.push(color3array[scd]);
+                echx.material = puttMats[scd];
             }
         }
         else if (putted == "Classic") {
@@ -1202,16 +1229,17 @@ var createScene = async function () {
     spect.isPickable = false;
 
 
+
     for (var x = 0; x < 5; x++) {
         var putt = BABYLON.MeshBuilder.CreateBox("putt" + x.toString(), { size: 0.09, flat: true, updatable: false }, scene);
-        putt.material = matt;
+        putt.material = puttMats[0];
         putt.isVisible = false;
         putt.isPickable = false;
         putt.parent = spect;
         putt.scaling.x = 2.2;
         putt.scaling.z = 2.3;
         putt.scaling.y = 1.7;
-        putt.renderOverlay = true;
+        putt.renderOverlay = false;
         putt.overlayAlpha = 1;
         putt.renderingGroupId = 1;
         puttzz.push(putt);
