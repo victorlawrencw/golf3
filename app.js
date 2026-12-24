@@ -73,9 +73,9 @@ let pointerObserver = null;
 let ballCollisionObserver = null;
 
 
-const color1 = new BABYLON.Color3(0.06, 0.5, 0.06);//green
-const color2 = new BABYLON.Color3(0.5, 0.4, 0);//yellow
-const color3 = new BABYLON.Color3(0.5, 0, 0);//red
+const color1 = new BABYLON.Color3(0.0, 1.0, 0.1);//green
+const color2 = new BABYLON.Color3(1.0, 0.9, 0.0);//yellow
+const color3 = new BABYLON.Color3(1.0, 0.05, 0.05);//red
 
 const givenColor = { color1, color2, color3 };
 
@@ -328,6 +328,8 @@ var createScene = async function () {
 
     var matt = new BABYLON.StandardMaterial("matt", scene);
     matt.diffuseColor = new BABYLON.Color3(1, 1, 1);
+    matt.emissiveColor = new BABYLON.Color3(0.2, 0.2, 0.2);
+    matt.disableLighting = true;
 
     var ballmat = new BABYLON.StandardMaterial("ballmat", scene);
     ballmat.specularColor = new BABYLON.Color3(.1, .1, .1);
@@ -1210,7 +1212,7 @@ var createScene = async function () {
         putt.scaling.z = 2.3;
         putt.scaling.y = 1.7;
         putt.renderOverlay = true;
-        putt.overlayAlpha = 0.5;
+        putt.overlayAlpha = 1;
         putt.renderingGroupId = 1;
         puttzz.push(putt);
     }
