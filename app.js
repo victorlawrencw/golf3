@@ -721,16 +721,22 @@ var createScene = async function () {
 
     labelPlane.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL;
 
+    const aimHelper = BABYLON.MeshBuilder.CreateDashedLine('dsh', { points: [new BABYLON.Vector3(0, 0, 0.1), new BABYLON.Vector3(0, 0, -2)], dashNb: 10, dashSize: 0.1, gapSize: 0.1 }, scene);
+    aimHelper.isPickable = false;
+    aimHelper.color = BABYLON.Color3.White();
+    if(em == 'true') aimHelper.setEnabled(false);
+    else aimHelper.setEnabled(true);
 
 
 
     ge('expertbtn').onclick = function () {
         settingsswitch('expert_mode', 'expertbtn');
-        ls.getItem('expert_btn');
+        em = ls.getItem('expert_btn');
         if (em === 'true') {
             emm.isVisible = true;
+            aimHelper.setEnabled(false);
         }
-        else { emm.isVisible = false }
+        else { emm.isVisible = false; aimHelper.setEnabled(true) }
     }
 
 
@@ -1195,6 +1201,8 @@ var createScene = async function () {
         putt.renderingGroupId = 1;
         puttzz.push(putt);
     }
+
+    aimHelper.setParent(spect);
 
 
     assetsManager.onTaskSuccessObservable.add(async function (task) {
@@ -2221,8 +2229,6 @@ var createScene = async function () {
                     break;
             }
         });
-
-
 
 
 
