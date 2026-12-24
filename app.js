@@ -195,7 +195,7 @@ var createScene = async function () {
 
     BABYLON.SceneLoader.ShowLoadingScreen = false;
     engine.enableOfflineSupport = false;
-    engine.setHardwareScalingLevel(isMobile ? 1.0 : Math.max(0.75, 1 / window.devicePixelRatio));
+    engine.setHardwareScalingLevel(isMobile ? 2.0 : Math.max(0.75, 1 / window.devicePixelRatio));//high res test
 
     const phs = { mass: 0.3, restitution: 0.1, friction: 40 };
 
@@ -721,7 +721,7 @@ var createScene = async function () {
 
     labelPlane.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL;
 
-    const aimHelper = BABYLON.CreateGreasedLine('dsh', { points: [new BABYLON.Vector3(0, 0, 0.1), new BABYLON.Vector3(0, 0, -3)]},
+    const aimHelper = BABYLON.CreateGreasedLine('dsh', { points: [new BABYLON.Vector3(0, 0, 0.1), new BABYLON.Vector3(0, 0, -3)],  ribbonOptions: { directions: new BABYLON.Vector3(0, 1, 0) }},
     {width: 0.15,
         useDash: true,
         dashCount: 10,
