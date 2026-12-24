@@ -749,13 +749,13 @@ var createScene = async function () {
     labelPlane.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL;
 
     const aimHelper = BABYLON.CreateGreasedLine('dsh', {
-        points: [new BABYLON.Vector3(0, 0, -0.2), new BABYLON.Vector3(0, 0, -1)], ribbonOptions: {
+        points: [new BABYLON.Vector3(0, 0, -0.2), new BABYLON.Vector3(0, 0, -0.4)], ribbonOptions: {
             directions: new BABYLON.Vector3(1, 0, 0),
             facesMode: BABYLON.GreasedLineRibbonFacesMode.FACES_MODE_DOUBLE_SIDED
         }
     },
         {
-            width: 0.15,
+            width: 0.1,
             useDash: true,
             dashCount: 10,
             dashRatio: 0.2,
@@ -1234,9 +1234,9 @@ var createScene = async function () {
         putt.isVisible = false;
         putt.isPickable = false;
         putt.parent = spect;
-        putt.scaling.x = 2.2;
-        putt.scaling.z = 2.3;
-        putt.scaling.y = 1.7;
+        putt.scaling.x = 1.9;
+        putt.scaling.z = 2;
+        putt.scaling.y = 1.4;
         putt.renderOverlay = false;
         putt.overlayAlpha = 1;
         putt.renderingGroupId = 1;
@@ -2192,7 +2192,7 @@ var createScene = async function () {
                         }
                         stoppedx = true;
                         aimHelper.isVisible = true;
-                        aimHelper.setPoints([startlinex, new BABYLON.Vector3(0, 0, -1)]);
+                        aimHelper.setPoints([startlinex, new BABYLON.Vector3(0, 0, -0.4)]);
                     }
                 }
                 else if (t_v > 0.07) {
@@ -2348,7 +2348,7 @@ var createScene = async function () {
                         if (aimHelper.isVisible == false) aimHelper.isVisible = true;
 
                         if (aimHelper.isVisible == true) {
-                            sttdj.set(0, 0, -(distance * 1.5));
+                            sttdj.set(0, 0, -(distance * 1.7));
                             //calc the length
                             let newpoints = [
                                 startlinex,
