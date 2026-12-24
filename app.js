@@ -2311,7 +2311,7 @@ var createScene = async function () {
                         if (aimHelper.isVisible == false) aimHelper.isVisible = true;
 
                         if (aimHelper.isVisible == true) {
-                            sttdj.set(0, 0, -distance);
+                            sttdj.set(0, 0, -(distance*1.5));
                             //calc the length
                             let newpoints = [
                                 startlinex,
