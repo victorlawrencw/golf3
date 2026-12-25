@@ -1755,6 +1755,10 @@ var createScene = async function () {
                     finishedsetup()
                 }
             }
+
+            task.loadedAnimationGroups.forEach((animGroup) => {
+                animGroup.start(true); // true = loop continuously
+            });
         }
 
 
