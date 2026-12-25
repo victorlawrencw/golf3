@@ -268,8 +268,8 @@ var createScene = async function () {
     camera.lowerHeightOffsetLimit = 1;
     camera.upperHeightOffsetLimit = 20;
     camera.attachControl(canvas, true);
-    camera.upperRadiusLimit = 20;
-    camera.lowerRadiusLimit = 10;
+    camera.upperRadiusLimit = 15;
+    camera.lowerRadiusLimit = 7;
     camera.useAutoRotationBehavior = true;
     const arb = camera.autoRotationBehavior;
 
@@ -1347,7 +1347,7 @@ var createScene = async function () {
             horizonplaner.position.y = min.y - 2;
 
             //camera.radius = bbxz;
-            camera.lowerBetaLimit = 0.1;
+            camera.lowerBetaLimit = 0.05;
             camera.upperBetaLimit = Math.PI / 3;
 
             snapcam.radius = bbxz;
