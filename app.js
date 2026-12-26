@@ -2395,13 +2395,13 @@ var createScene = async function () {
 
                 let addup = 3;
 
-                if (hitheight == 0) {
+                if (hitheight == 0) {//if not in expert mode with already having hitheight on hoold
                     //Use the xtrr to also calculate hit point, high power will hit lower on the ball for more range[3.8max]
-                    hitheight = (xtrrx / 4) * (startbbx / 2);//the lowest it can hit is center-bottom of the ball;
-                    console.log(startbbx, hitheight, strr);
+                    hitheight = (xtrrx / 4) * (startbbx*0.75);//the lowest it can hit is center-bottom of the ball; 0.something
                 }
                 else { addup = 4 }
-                let nupper = hitheight * 2 * addup; //this hits it a bit upward
+                let scaleup = scaleAndClamp(hitheight, (startbbx*0.75))
+                let nupper = (scaleup) * 2 * addup; //this hits it a bit upward
                 nupperadd.set(0, nupper, 0);
 
                 if (putted == 'Standard') {
