@@ -195,7 +195,7 @@ var createScene = async function () {
     engine.enableOfflineSupport = false;
     engine.setHardwareScalingLevel(isMobile ? 2.0 : Math.max(0.75, 1 / window.devicePixelRatio));//high res test
 
-    const phs = { mass: 0.3, restitution: 0.1, friction: 40 };
+    const phs = { mass: 0.07, restitution: 0.1, friction: 40 }; //Almost the mass of a real golf
 
 
     let baseVOL;
@@ -2000,45 +2000,50 @@ var createScene = async function () {
                 xyz = 1;
                 let distfr = ball.getAbsolutePosition().subtract(gM('end').getAbsolutePosition()).length().toFixed(2)
                 //USER LOST
-                //ge("loseimage").style.display = "block";
 
-                setTimeout(() => {
-                    const exp = genExplosion(ball.getAbsolutePosition(), scene);
-                    exp.scaling.multiplyInPlace(new BABYLON.Vector3(2, 2, 2)); //BIGGER EXPLOSION
-                }, 500);
+                //verify loss again!
+                if (ball.intersectsMesh(endx, true) == true){
+                    //do nothing at all
+                }
+                else {
+                    setTimeout(() => {
+                        const exp = genExplosion(ball.getAbsolutePosition(), scene);
+                        exp.scaling.multiplyInPlace(new BABYLON.Vector3(1.4, 1.4, 1.4)); //BIGGER EXPLOSION
+                    }, 500);
 
-                setTimeout(() => {
+                    setTimeout(() => {
 
-                    music.setVolume(1);
-                    ge('losewinin').innerHTML = "YOU LOSE";
-                    ge('losewinin').style.color = "var(--pink)";
-                    camera.useAutoRotationBehavior = true;
-                    if (engine.isFullscreen) {
-                        engine.exitFullscreen();
-                    }
+                        music.setVolume(1);
+                        ge('losewinin').innerHTML = "YOU LOSE";
+                        ge('losewinin').style.color = "var(--pink)";
+                        camera.useAutoRotationBehavior = true;
+                        if (engine.isFullscreen) {
+                            engine.exitFullscreen();
+                        }
 
-                    showToast('YOU LOST, BRO!', 2, 5000);
-                    ge("won").style.display = "flex";
-                    //Calculate finish time
-                    const stt = parseInt(sessionStorage.getItem('start time'));
-                    const endtime = ((Date.now() - stt) / 1000).toFixed(2);
+                        showToast('YOU LOST, BRO!', 2, 5000);
+                        ge("won").style.display = "flex";
+                        //Calculate finish time
+                        const stt = parseInt(sessionStorage.getItem('start time'));
+                        const endtime = ((Date.now() - stt) / 1000).toFixed(2);
 
 
-                    ge('wintime').innerHTML = 'Time : ' + endtime + 's, Distance From hole: ' + distfr + ' units';
+                        ge('wintime').innerHTML = 'Time : ' + endtime + 's, Distance From hole: ' + distfr + ' units';
 
-                    //Save to SERVER if user is logged in!
-                    if (Parse.User.current()) {
-                        const levels = Parse.Object.extend("record");
-                        const lve = new levels();
-                        lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'lost' }).then((levels) => {
-                            console.log('saved info');
-                        },
-                            (error) => {
-                                console.log(error)
-                            }
-                        )
-                    }
-                }, 2000)
+                        //Save to SERVER if user is logged in!
+                        if (Parse.User.current()) {
+                            const levels = Parse.Object.extend("record");
+                            const lve = new levels();
+                            lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'lost' }).then((levels) => {
+                                console.log('saved info');
+                            },
+                                (error) => {
+                                    console.log(error)
+                                }
+                            )
+                        }
+                    }, 2000)
+                }
 
             }
             else if (isEND == true && xyz == 0 && kicked != 0) {
@@ -2397,11 +2402,11 @@ var createScene = async function () {
 
                 if (hitheight == 0) {//if not in expert mode with already having hitheight on hoold
                     //Use the xtrr to also calculate hit point, high power will hit lower on the ball for more range[3.8max]
-                    hitheight = (xtrrx / 4) * (startbbx*0.75);//the lowest it can hit is center-bottom of the ball; 0.something
+                    hitheight = (xtrrx / 4) * (startbbx * 0.75);//the lowest it can hit is center-bottom of the ball; 0.something
                 }
                 else { addup = 4 }
-                let scaleup = scaleAndClamp(hitheight, (startbbx*0.75))
-                let nupper = (scaleup) * 2 * addup; //this hits it a bit upward
+                let scaleup = strr * 0.5;
+                let nupper = scaleup * addup; //this hits it a bit upward
                 nupperadd.set(0, nupper, 0);
 
                 if (putted == 'Standard') {
