@@ -93,6 +93,12 @@ if (Parse.User.current()) {
 function biasedRandom(min, max, power = 2) {
     return min + Math.pow(Math.random(), power) * (max - min);
 }
+function curveAroundMid(val, curve = 1.6) {
+    const normalized = (val - 2) / 2;
+    const curved = Math.sign(normalized) * Math.pow(Math.abs(normalized), curve);
+
+    return (curved * 2) + 2;
+}
 function sch(key, val, exec) {
     const prev = state.get(key);
 
@@ -110,6 +116,7 @@ function sch(key, val, exec) {
 }
 var createDefaultEngine = function () { return new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true, disableWebGL2Support: false }); };
 var createScene = async function () {
+            const tempPos = new BABYLON.Vector3();
     //await audioEngine = new BABYLON.AudioEngine();
     const audioEngine = await BABYLON.CreateAudioEngineAsync();
     await document.fonts.load('bold 80px "ddt"');
@@ -189,7 +196,7 @@ var createScene = async function () {
     engine.enableOfflineSupport = false;
     engine.setHardwareScalingLevel(isMobile ? 2.0 : Math.max(0.75, 1 / window.devicePixelRatio));//high res test
 
-    const phs = { mass: 0.07, restitution: 0.1, friction: 40 }; //Almost the mass of a real golf
+    const phs = { mass: golfballmass, restitution: 0.1, friction: 40 }; //Almost the mass of a real golf
 
 
     let baseVOL;
@@ -1284,6 +1291,7 @@ var createScene = async function () {
             let stmesh = gM("start");
             stmesh.computeWorldMatrix(true);
             startloc = stmesh.getAbsolutePosition().clone();
+            tempPos.set(startloc.x, startloc.y, startloc.z);
 
             ge("play").disabled = false;
             ge("pauseb").disabled = false;
@@ -1912,10 +1920,9 @@ var createScene = async function () {
         const rayStart = new BABYLON.Vector3();
         const rayEnd = new BABYLON.Vector3();
         let prevBallPos = new BABYLON.Vector3();
-        let tempvec = new BABYLON.Vector3();
         const tempVel = new BABYLON.Vector3();
         const tempAngVel = new BABYLON.Vector3();
-        const tempPos = new BABYLON.Vector3();
+
 
 
         let torad = 0;
@@ -2176,6 +2183,7 @@ var createScene = async function () {
 
                         binfo.innerHTML = 'v = 0m/s';
                         angvel.innerHTML = 'w = 0m/s';
+                        tempPos.set(ball.getAbsolutePosition());
 
                         if (hitANY) {
                             if (putted == "Classic") {
@@ -2332,23 +2340,28 @@ var createScene = async function () {
 
         const aimingLine = BABYLON.CreateGreasedLine(
             "aimingArc",
-            { points: initialPoints },
+            { points: initialPoints, 
+                ribbonOptions: {
+            directions: new BABYLON.Vector3(1, 0, 0),
+            facesMode: BABYLON.GreasedLineRibbonFacesMode.FACES_MODE_DOUBLE_SIDED
+        }
+             },
             {
-                width: 0.08,
-                color: new BABYLON.Color3(1, 0.8, 0),
+                width: 0.1,
+                color: BABYLON.Color3.White(),
                 useDash: true,
                 dashCount: 15,
-                dashRatio: 0.5
+                dashRatio: 0.3
             },
             scene
         );
-
+        aimingLine.renderingGroupId = 1;
         aimingLine.isVisible = false;
 
 
         function updateAimingArc(impulseVector) {
             const rawPoints = calculateTrajectoryPoints(
-                ball.position,
+                tempPos,
                 impulseVector,
                 0.0459,
                 gravity,
@@ -2441,8 +2454,7 @@ var createScene = async function () {
 
                     if (aimHelper.isEnabled() == true) {
 
-                        scaleup = strr.length() * 0.5;
-                        nupper = scaleup * 3; //this hits it a bit upward
+                        nupper = curveAroundMid(strr.length());
                         nupperadd.set(0, nupper, 0);
 
                         const strrf = strr.add(nupperadd);
@@ -2495,8 +2507,7 @@ var createScene = async function () {
                     hitheight = (xtrrx / 4) * (startbbx * 0.75);//the lowest it can hit is center-bottom of the ball; 0.something
                 }
                 else { addup = 4 }
-                scaleup = xtrrx * 0.5;
-                nupper = scaleup * addup; //this hits it a bit upward
+                nupper = curveAroundMid(strr.length());
                 nupperadd.set(0, nupper, 0);
 
                 const strrf = strr.add(nupperadd);
@@ -2506,7 +2517,7 @@ var createScene = async function () {
                     swingPutter(pivotNode, torad, 0, scene, () => {
                         torad = 0;
                         //applies impulse once swing is done
-                        ball.physicsBody.applyImpulse(strrf.add(nupperadd), (ball.getAbsolutePosition().subtract(new BABYLON.Vector3(0, hitheight, 0))));
+                        ball.physicsBody.applyImpulse(strrf, (ball.getAbsolutePosition().subtract(new BABYLON.Vector3(0, hitheight, 0))));
                     });
                 } else {
                     //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
