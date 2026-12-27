@@ -2446,7 +2446,7 @@ var createScene = async function () {
                     if (aimHelper.isEnabled() == true) {
 
                         scaleup = strr * 0.5;
-                        nupper = scaleup * addup; //this hits it a bit upward
+                        nupper = scaleup * 3; //this hits it a bit upward
                         nupperadd.set(0, nupper, 0);
 
                         const strrf = strr.add(nupperadd);
@@ -2502,7 +2502,6 @@ var createScene = async function () {
                 nupperadd.set(0, nupper, 0);
 
                 const strrf = strr.add(nupperadd);
-                const initialVelocity = strr.scale(1 / golfBallMass);
 
                 if (putted == 'Standard') {
                     pivotNode.position.z = startbbx * 2;
@@ -2874,7 +2873,7 @@ var createScene = async function () {
             //a back button of some sort... but mainly for in-pause.
             if (ge("menu").style.display == 'none' && ge("gameMenu").style.display == "none") pauseGame();
         }
-        else if (keyc == 'Space') {
+        else if (keyc == 'Space' && ls.getItem('exprtmode') == 'true') {
             isHolding = true
         }
     });
