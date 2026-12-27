@@ -78,6 +78,7 @@ const color1 = new BABYLON.Color3(0.0, 1.0, 0.1);//green
 const color2 = new BABYLON.Color3(1.0, 0.9, 0.0);//yellow
 const color3 = new BABYLON.Color3(1.0, 0.05, 0.05);//red
 const baseColors = [color1, color2, color3];
+const golfballmass = 0.07;
 
 
 
@@ -521,7 +522,7 @@ var createScene = async function () {
     shadowGenerator.lambda = 0.7;                 // more resolution near the camera
     shadowGenerator.stabilizeCascades = true;     // reduces shimmering
     shadowGenerator.autoCalcDepthBounds = true;
-    shadowGenerator.shadowMaxZ = 80;              // only shadow what's within ~80 units of the camera
+    shadowGenerator.shadowMaxZ = 150;
     shadowGenerator.filter = BABYLON.ShadowGenerator.FILTER_PCF;
     shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_MEDIUM;
     shadowGenerator.bias = 0.0005;
@@ -919,6 +920,7 @@ var createScene = async function () {
             }
 
             waterground.updateVerticesData(BABYLON.VertexBuffer.PositionKind, positions);
+            waterground.refreshBoundingInfo();
 
             const indices = waterground.getIndices();
             let normals = waterground.getVerticesData(BABYLON.VertexBuffer.NormalKind);
@@ -2271,10 +2273,10 @@ var createScene = async function () {
 
 
 
+        let nupper = 0;
+        let scaleup = 0;
 
-
-
-
+        const gravity = scene.getPhysicsEngine().gravity;
 
 
         pointerObserver = scene.onPointerObservable.add((pointerInfo) => {
@@ -2304,6 +2306,77 @@ var createScene = async function () {
 
 
 
+        const TOTAL_POINTS = 50; // Fixed vertex count for the aiming line
+
+        function calculateTrajectoryPoints(startPos, impulse, mass, gravity, timeStep = 0.04) {
+            const v0 = impulse.scale(1 / mass);
+            const points = [];
+            let hitGround = false;
+            let landingPoint = startPos.clone();
+
+            for (let i = 0; i < TOTAL_POINTS; i++) {
+                if (!hitGround) {
+                    const t = i * timeStep;
+                    const displacement = v0.scale(t).add(gravity.scale(0.5 * t * t));
+                    const pt = startPos.add(displacement);
+
+                    if (pt.y <= 0 && i > 0) {
+                        hitGround = true;
+                        pt.y = 0;
+                        landingPoint = pt.clone();
+                    }
+                    points.push(pt);
+                } else {
+                    // Stack remaining points at the landing spot to keep array length constant
+                    points.push(landingPoint.clone());
+                }
+            }
+
+            return points;
+        }
+
+
+        const initialPoints = Array.from({ length: TOTAL_POINTS }, () => BABYLON.Vector3.Zero());
+
+        const aimingLine = BABYLON.CreateGreasedLine(
+            "aimingArc",
+            { points: initialPoints },
+            {
+                width: 0.08,
+                color: new BABYLON.Color3(1, 0.8, 0),
+                useDash: true,
+                dashCount: 15,
+                dashRatio: 0.5
+            },
+            scene
+        );
+
+        aimingLine.isVisible = false;
+
+
+        function updateAimingArc(impulseVector) {
+            const rawPoints = calculateTrajectoryPoints(
+                ball.position,
+                impulseVector,
+                golfballmass, // Golf ball mass (kg)
+                gravity
+            );
+
+            // Smooth the curve while keeping a fixed output count
+            // (e.g., 50 raw points / 5 = 10 control points, subdivided by 5 = 50 points)
+            const offsets = [];
+            for (let i = 0; i < rawPoints.length; i++) {
+                const p = rawPoints[i];
+                // Push twice: GreasedLine stores 2 vertices per point for line thickness
+                offsets.push(p.x, p.y, p.z, p.x, p.y, p.z);
+            }
+
+            aimingLine.offsets = offsets;
+        }
+
+
+
+
 
         //NORMALIZE PICKER POSITION.
         function mousemovef(pickResult) {
@@ -2322,6 +2395,14 @@ var createScene = async function () {
 
             pickResult.pickedPoint.subtract(ball.position);
             inpointer.setAbsolutePosition(pickResult.pickedPoint);
+
+            //all i have to do is set a limit
+            let xtrr = inpointer.getAbsolutePosition();
+            //let pull = pickResult.pickedPoint.subtract(ball.position);
+
+            ball.position.subtractToRef(xtrr, pullDelta);
+            pullDelta.multiplyInPlace(flatMask);
+            BABYLON.Vector3.ClampToRef(pullDelta, 0.01, 9, strr);
 
             if (pickResult.hit) {
                 if (distance <= 4) {
@@ -2366,6 +2447,15 @@ var createScene = async function () {
                     //console.log(pickResult.pickedPoint);    
 
                     if (aimHelper.isEnabled() == true) {
+
+                        scaleup = strr * 0.5;
+                        nupper = scaleup * addup; //this hits it a bit upward
+                        nupperadd.set(0, nupper, 0);
+
+                        const strrf = strr.add(nupperadd);
+
+                        updateAimingArc(strrf);
+
                         if (aimHelper.isVisible == false) aimHelper.isVisible = true;
 
                         if (aimHelper.isVisible == true) {
@@ -2380,14 +2470,6 @@ var createScene = async function () {
                     }
                 }
 
-                //inpointer.position.y=distance;
-                //all i have to do is set a limit
-                let xtrr = inpointer.getAbsolutePosition();
-                //let pull = pickResult.pickedPoint.subtract(ball.position);
-
-                ball.position.subtractToRef(xtrr, pullDelta);
-                pullDelta.multiplyInPlace(flatMask);
-                BABYLON.Vector3.ClampToRef(pullDelta, 0.01, 9, strr);
 
                 inmat.alpha = 1;
             }
@@ -2406,9 +2488,10 @@ var createScene = async function () {
                 //set as new checkpoint as well :)
                 let newpos = rvec(ball.position);
                 state.set('checkpoint', newpos);
-                scene.getPhysicsEngine().setSubTimeStep(1000 / 30)
+
                 //increase checking to prevent tunneling
-                if (xtrrx > 3.5) { scene.getPhysicsEngine().setSubTimeStep(1000 / 60) }
+                if (xtrrx > 3.5) scene.getPhysicsEngine().setSubTimeStep(1000 / 60);
+                else scene.getPhysicsEngine().setSubTimeStep(1000 / 30);
 
                 let addup = 3;
 
@@ -2417,9 +2500,12 @@ var createScene = async function () {
                     hitheight = (xtrrx / 4) * (startbbx * 0.75);//the lowest it can hit is center-bottom of the ball; 0.something
                 }
                 else { addup = 4 }
-                let scaleup = strr * 0.5;
-                let nupper = scaleup * addup; //this hits it a bit upward
+                scaleup = strr * 0.5;
+                nupper = scaleup * addup; //this hits it a bit upward
                 nupperadd.set(0, nupper, 0);
+
+                const strrf = strr.add(nupperadd);
+                const initialVelocity = strr.scale(1 / golfBallMass);
 
                 if (putted == 'Standard') {
                     pivotNode.position.z = startbbx * 2;
@@ -2430,7 +2516,7 @@ var createScene = async function () {
                     });
                 } else {
                     //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
-                    ball.physicsBody.applyImpulse(strr.add(nupperadd), (ball.getAbsolutePosition().subtract(new BABYLON.Vector3(0, hitheight, 0))))
+                    ball.physicsBody.applyImpulse(strrf, (ball.getAbsolutePosition().subtract(new BABYLON.Vector3(0, hitheight, 0))))
                 }
                 //use impulse to adjust volume or hit sound
                 if (xtrrx < 2.5) { norhit.volume = Math.min(xtrrx / 4, 0.5); norhit.play() }
