@@ -1443,6 +1443,20 @@ scene.onBeforeRenderObservable.add(() => {
 
 
 
+function scalePower(x, multiplier = 2.5, exponent = 0.5) {
+    return Math.round(Math.pow(x, exponent) * multiplier);
+}
+function scaleAndClamp(x, max = 4) {
+    const scaled = Math.sqrt(x) * 2;
+    return Math.min(scaled, max);
+}
+
+function scaleCeilingDecimal(x, max = 3.6, steepness = 0.04) {
+    const result = max * (x / (x + steepness));
+    return Number(result.toFixed(2));
+}
+
+
 
 
 
