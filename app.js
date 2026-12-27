@@ -2410,7 +2410,7 @@ var createScene = async function () {
         }
 
 
-
+        let xtrr=0;
 
 
         //NORMALIZE PICKER POSITION.
@@ -2433,8 +2433,7 @@ var createScene = async function () {
 
             //all i have to do is set a limit
             let xtrr = inpointer.getAbsolutePosition();
-            //let pull = pickResult.pickedPoint.subtract(ball.position);
-
+    
             ball.position.subtractToRef(xtrr, pullDelta);
             pullDelta.multiplyInPlace(flatMask);
             //BABYLON.Vector3.ClampToRef(pullDelta, 0.01, 9, strr);
@@ -2446,6 +2445,8 @@ var createScene = async function () {
             } else {
                 strr.set(0, 0, 0);
             }
+
+            xtrrx = strr.length();
 
             if (pickResult.hit) {
                 if (distance <= 4) {
@@ -2495,13 +2496,12 @@ var createScene = async function () {
                         hitheight = (xtrrx / 4) * (startbbx * 0.75);//the lowest it can hit is center-bottom of the ball; 0.something
 
                         nupper = curveAroundMid(xtrrx) * 0.1;
-                        nupperadd.set(0, nupper, 0);
                     }
                     else {
                         addup = 4;
-                        nupper = curveAroundMid(xtrrx) * hitheight;
-                        nupperadd.set(0, nupper, 0);
+                        nupper = curveAroundMid(xtrrx) * (xtrrx/4);
                     }
+                    nupperadd.set(0, nupper, 0);
 
                     const strrf = strr.add(nupperadd);
 
@@ -2536,7 +2536,6 @@ var createScene = async function () {
             actt = false;
             var thx = scene.pick(scene.pointerX, scene.pointerY);
             var thxc = thx.hit;
-            let xtrrx = strr.length();
 
             scene.activeCamera.attachControl(canvas, true);
             aimHelper.isVisible = false;
