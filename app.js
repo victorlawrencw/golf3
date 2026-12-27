@@ -2198,9 +2198,6 @@ var createScene = async function () {
                                 if (!pulser.isVisible && !playbutt.disabled) {
                                     pulser.isVisible = true;
                                 }
-                                for (let pn = 0; pn < 5; pn++) {
-                                    puttzz[pn].isVisible = true;
-                                }
                             } else if (putted == 'Fill') {
                                 if (!position_disk.isVisible) position_disk.isVisible = true;
                                 fillMat.setFloat("fill", 0.0);
