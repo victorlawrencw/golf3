@@ -2347,8 +2347,8 @@ var createScene = async function () {
                 width: 0.1,
                 color: BABYLON.Color3.White(),
                 useDash: true,
-                dashCount: 15,
-                dashRatio: 0.3,
+                dashCount: 10,
+                dashRatio: 0.2,
             },
             scene
         );
@@ -2356,7 +2356,7 @@ var createScene = async function () {
         else aimingLine.setEnabled(true);
         aimingLine.isPickable = false;
         aimingLine.alwaysSelectAsActiveMesh = true;
-        aimingLine.renderingGroupId = 1;
+        //aimingLine.renderingGroupId = 1;
         aimingLine.isVisible = false;
 
 
