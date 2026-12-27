@@ -2306,6 +2306,7 @@ var createScene = async function () {
 
 
         const TOTAL_POINTS = 50; // Fixed vertex count for the aiming line
+        const DASH_SPACING = 0.2;
 
         function calculateTrajectoryPoints(startPos, impulse, mass, gravity, percentage = 0.5) {
             const v0 = impulse.scale(1 / mass);
@@ -2372,13 +2373,19 @@ var createScene = async function () {
             // Smooth the curve while keeping a fixed output count
             // (e.g., 50 raw points / 5 = 10 control points, subdivided by 5 = 50 points)
             const offsets = [];
+            let arcLength = 0;
             for (let i = 0; i < halfPoints.length; i++) {
                 const p = halfPoints[i];
                 const zOffset = p.z - (i * 0.001); // Subtract initial dummy point
                 offsets.push(p.x, p.y, zOffset, p.x, p.y, zOffset);
+
+                if (i > 0) {
+                    arcLength += BABYLON.Vector3.Distance(halfPoints[i - 1], p);
+                }
             }
 
             aimingLine.offsets = offsets;
+            aimingLine.greasedLineMaterial.dashCount = Math.max(1, arcLength / DASH_SPACING);
         }
 
 
@@ -2461,7 +2468,7 @@ var createScene = async function () {
                     //sessionStorage.setItem('pull', pullpos);
                     //console.log(pickResult.pickedPoint);    
 
-                    if (aimHelper.isEnabled() == true) {
+                    if (aimingLine.isEnabled() == true) {
 
                         nupper = curveAroundMid(strr.length()) * 0.2;
                         nupperadd.set(0, nupper, 0);
@@ -2470,9 +2477,12 @@ var createScene = async function () {
 
                         updateAimingArc(strrf);
 
-                        if (!aimHelper.isVisible || !aimingLine.isVisible) { aimHelper.isVisible = true; aimingLine.isVisible = true; }
+                        if (/*!aimHelper.isVisible || */!aimingLine.isVisible) {
+                            //aimHelper.isVisible = true; 
+                            aimingLine.isVisible = true;
+                        }
 
-                        if (aimHelper.isVisible == true) {
+                        /*if (aimHelper.isVisible == true) {
                             sttdj.set(0, 0, -(distance * 1.7));
                             //calc the length
                             let newpoints = [
@@ -2480,7 +2490,7 @@ var createScene = async function () {
                                 startlinex.add(sttdj)
                             ];
                             aimHelper.setPoints(newpoints);
-                        }
+                        }*/
                     }
                 }
 
