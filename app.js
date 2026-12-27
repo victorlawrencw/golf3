@@ -2341,7 +2341,7 @@ var createScene = async function () {
                 points: initialPoints,
                 updatable: true,
                 ribbonOptions: {
-                    directions: new BABYLON.Vector3(1,0,0),
+                    directions: BABYLON.Vector3.Up(),
                     facesMode: BABYLON.GreasedLineRibbonFacesMode.FACES_MODE_DOUBLE_SIDED,
                 }
             },
@@ -2363,26 +2363,39 @@ var createScene = async function () {
 
 
         function updateAimingArc(impulseVector) {
-            const halfPoints = calculateTrajectoryPoints(
-                tempPos,
-                impulseVector,
-                golfballmass,
-                gravity,
-                0.5
-            );
+            aimingLine.position.copyFrom(tempPos);
+            aimingLine.rotation.y = Math.atan2(impulseVector.x, impulseVector.z);
 
-            // Smooth the curve while keeping a fixed output count
-            // (e.g., 50 raw points / 5 = 10 control points, subdivided by 5 = 50 points)
+            // 2. Calculate horizontal speed and vertical velocity
+            const horizontalImpulse = Math.hypot(impulseVector.x, impulseVector.z);
+            const v0Forward = horizontalImpulse / golfballmass;
+            const v0Up = impulseVector.y / golfballmass;
+
+            // 3. Calculate flight time (halfway = 0.5)
+            const a = 0.5 * gravity.y;
+            const totalFlightTime = Math.max(0.2, -v0Up / a);
+            const previewDuration = totalFlightTime * 0.5;
+            const timeStep = previewDuration / (TOTAL_POINTS - 1);
+
+            // 4. Build offsets strictly in the local (0, y, z) plane so the ribbon never twists
             const offsets = [];
             let arcLength = 0;
-            for (let i = 0; i < halfPoints.length; i++) {
-                const p = halfPoints[i];
-                const zOffset = p.z - (i * 0.001); // Subtract initial dummy point
-                offsets.push(p.x, p.y, zOffset, p.x, p.y, zOffset);
+            let prevY = 0;
+            let prevZ = 0;
+
+            for (let i = 0; i < TOTAL_POINTS; i++) {
+                const t = i * timeStep;
+                const y = v0Up * t + 0.5 * gravity.y * t * t;
+                const z = v0Forward * t;
+                const zOffset = z - (i * 0.001); // Subtract initial dummy Z
+
+                offsets.push(0, y, zOffset, 0, y, zOffset);
 
                 if (i > 0) {
-                    arcLength += BABYLON.Vector3.Distance(halfPoints[i - 1], p);
+                    arcLength += Math.hypot(y - prevY, z - prevZ);
                 }
+                prevY = y;
+                prevZ = z;
             }
 
             aimingLine.offsets = offsets;
