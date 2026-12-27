@@ -116,7 +116,7 @@ function sch(key, val, exec) {
 }
 var createDefaultEngine = function () { return new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true, disableWebGL2Support: false }); };
 var createScene = async function () {
-            const tempPos = new BABYLON.Vector3();
+    const tempPos = new BABYLON.Vector3();
     //await audioEngine = new BABYLON.AudioEngine();
     const audioEngine = await BABYLON.CreateAudioEngineAsync();
     await document.fonts.load('bold 80px "ddt"');
@@ -2309,23 +2309,19 @@ var createScene = async function () {
             const v0 = impulse.scale(1 / mass);
             const points = [];
 
-            // 1. Solve quadratic equation (0.5 * g.y * t^2 + v0.y * t + startPos.y = 0) for total flight time
             const a = 0.5 * gravity.y;
             const b = v0.y;
             const c = startPos.y; // Height above ground (y = 0)
 
             const discriminant = (b * b) - (4 * a * c);
 
-            // Total time until ball hits ground (fallback to 1.5s if shot downward/flat)
             const totalFlightTime = discriminant >= 0
                 ? (-b - Math.sqrt(discriminant)) / (2 * a)
                 : 1.5;
 
-            // 2. Limit the preview duration to the desired percentage (0.5 = halfway)
             const previewDuration = totalFlightTime * percentage;
             const timeStep = previewDuration / (TOTAL_POINTS - 1);
 
-            // 3. Generate all 50 points evenly across just that first half
             for (let i = 0; i < TOTAL_POINTS; i++) {
                 const t = i * timeStep;
                 const displacement = v0.scale(t).add(gravity.scale(0.5 * t * t));
@@ -2336,16 +2332,21 @@ var createScene = async function () {
         }
 
 
-        const initialPoints = Array.from({ length: TOTAL_POINTS }, () => BABYLON.Vector3.Zero());
+        const initialPoints = Array.from(
+            { length: TOTAL_POINTS },
+            (_, i) => new BABYLON.Vector3(0, 0, i * 0.001)
+        );
 
         const aimingLine = BABYLON.CreateGreasedLine(
             "aimingArc",
-            { points: initialPoints, 
+            {
+                points: initialPoints,
                 ribbonOptions: {
-            directions: new BABYLON.Vector3(1, 0, 0),
-            facesMode: BABYLON.GreasedLineRibbonFacesMode.FACES_MODE_DOUBLE_SIDED
-        }
-             },
+                    directions: new BABYLON.Vector3(1, 0, 0),
+                    facesMode: BABYLON.GreasedLineRibbonFacesMode.FACES_MODE_DOUBLE_SIDED,
+                    updatable: true
+                }
+            },
             {
                 width: 0.1,
                 color: BABYLON.Color3.White(),
@@ -2355,12 +2356,13 @@ var createScene = async function () {
             },
             scene
         );
+        aimingLine.alwaysSelectAsActiveMesh = true;
         aimingLine.renderingGroupId = 1;
         aimingLine.isVisible = false;
 
 
         function updateAimingArc(impulseVector) {
-            const rawPoints = calculateTrajectoryPoints(
+            const halfPoints = calculateTrajectoryPoints(
                 tempPos,
                 impulseVector,
                 0.0459,
@@ -2371,10 +2373,10 @@ var createScene = async function () {
             // Smooth the curve while keeping a fixed output count
             // (e.g., 50 raw points / 5 = 10 control points, subdivided by 5 = 50 points)
             const offsets = [];
-            for (let i = 0; i < rawPoints.length; i++) {
-                const p = rawPoints[i];
-                // Push twice: GreasedLine stores 2 vertices per point for line thickness
-                offsets.push(p.x, p.y, p.z, p.x, p.y, p.z);
+            for (let i = 0; i < halfPoints.length; i++) {
+                const p = halfPoints[i];
+                const zOffset = p.z - (i * 0.001); // Subtract initial dummy point
+                offsets.push(p.x, p.y, zOffset, p.x, p.y, zOffset);
             }
 
             aimingLine.offsets = offsets;
@@ -2491,7 +2493,7 @@ var createScene = async function () {
             aimHelper.isVisible = false;
             aimingLine.isVisible = false;
 
-            if (puttzz[4].position.z > 0.5) {
+            if (puttzz[4].position.z > 0.2) {
                 //set as new checkpoint as well :)
                 let newpos = rvec(ball.position);
                 state.set('checkpoint', newpos);
@@ -2507,7 +2509,7 @@ var createScene = async function () {
                     hitheight = (xtrrx / 4) * (startbbx * 0.75);//the lowest it can hit is center-bottom of the ball; 0.something
                 }
                 else { addup = 4 }
-                nupper = curveAroundMid(strr.length());
+                nupper = curveAroundMid(xtrrx) * 0.2;
                 nupperadd.set(0, nupper, 0);
 
                 const strrf = strr.add(nupperadd);
