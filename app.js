@@ -334,8 +334,7 @@ var createScene = async function () {
     const puttMats = [color1, color2, color3].map((col, idx) => {
         const m = new BABYLON.StandardMaterial("puttMat" + idx, scene);
         m.diffuseColor = col;
-        m.specularColor = new BABYLON.Color3(0.1, 0.1, 0.1); // Subtle highlight, no white glare
-        m.specularPower = 0.2;
+        m.specularColor = new BABYLON.Color3(0.12, 0.12, 0.12); // Subtle highlight, no white glare
         m.ambientColor = col.scale(0.3); // Keeps shaded faces rich instead of muddy grey
         m.emissiveColor = col.scale(0.18)
         return m;
@@ -2341,7 +2340,7 @@ var createScene = async function () {
                 points: initialPoints,
                 updatable: true,
                 ribbonOptions: {
-                    directions: BABYLON.Vector3.Up(),
+                    directions: new BABYLON.Vector3(1,0,0),
                     facesMode: BABYLON.GreasedLineRibbonFacesMode.FACES_MODE_DOUBLE_SIDED,
                 }
             },
