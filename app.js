@@ -2305,28 +2305,31 @@ var createScene = async function () {
 
         const TOTAL_POINTS = 50; // Fixed vertex count for the aiming line
 
-        function calculateTrajectoryPoints(startPos, impulse, mass, gravity, timeStep = 0.04) {
+        function calculateTrajectoryPoints(startPos, impulse, mass, gravity, percentage = 0.5) {
             const v0 = impulse.scale(1 / mass);
             const points = [];
-            let hitGround = false;
-            let landingPoint = startPos.clone();
 
+            // 1. Solve quadratic equation (0.5 * g.y * t^2 + v0.y * t + startPos.y = 0) for total flight time
+            const a = 0.5 * gravity.y;
+            const b = v0.y;
+            const c = startPos.y; // Height above ground (y = 0)
+
+            const discriminant = (b * b) - (4 * a * c);
+
+            // Total time until ball hits ground (fallback to 1.5s if shot downward/flat)
+            const totalFlightTime = discriminant >= 0
+                ? (-b - Math.sqrt(discriminant)) / (2 * a)
+                : 1.5;
+
+            // 2. Limit the preview duration to the desired percentage (0.5 = halfway)
+            const previewDuration = totalFlightTime * percentage;
+            const timeStep = previewDuration / (TOTAL_POINTS - 1);
+
+            // 3. Generate all 50 points evenly across just that first half
             for (let i = 0; i < TOTAL_POINTS; i++) {
-                if (!hitGround) {
-                    const t = i * timeStep;
-                    const displacement = v0.scale(t).add(gravity.scale(0.5 * t * t));
-                    const pt = startPos.add(displacement);
-
-                    if (pt.y <= 0 && i > 0) {
-                        hitGround = true;
-                        pt.y = 0;
-                        landingPoint = pt.clone();
-                    }
-                    points.push(pt);
-                } else {
-                    // Stack remaining points at the landing spot to keep array length constant
-                    points.push(landingPoint.clone());
-                }
+                const t = i * timeStep;
+                const displacement = v0.scale(t).add(gravity.scale(0.5 * t * t));
+                points.push(startPos.add(displacement));
             }
 
             return points;
@@ -2355,8 +2358,9 @@ var createScene = async function () {
             const rawPoints = calculateTrajectoryPoints(
                 ball.position,
                 impulseVector,
-                golfballmass, // Golf ball mass (kg)
-                gravity
+                0.0459,
+                gravity,
+                0.5
             );
 
             // Smooth the curve while keeping a fixed output count
@@ -2445,7 +2449,7 @@ var createScene = async function () {
 
                     if (aimHelper.isEnabled() == true) {
 
-                        scaleup = strr * 0.5;
+                        scaleup = strr.length() * 0.5;
                         nupper = scaleup * 3; //this hits it a bit upward
                         nupperadd.set(0, nupper, 0);
 
@@ -2453,7 +2457,7 @@ var createScene = async function () {
 
                         updateAimingArc(strrf);
 
-                        if (!aimHelper.isVisible || !aimingLine.isVisible){aimHelper.isVisible = true; aimingLine.isVisible = true;}
+                        if (!aimHelper.isVisible || !aimingLine.isVisible) { aimHelper.isVisible = true; aimingLine.isVisible = true; }
 
                         if (aimHelper.isVisible == true) {
                             sttdj.set(0, 0, -(distance * 1.7));
@@ -2499,7 +2503,7 @@ var createScene = async function () {
                     hitheight = (xtrrx / 4) * (startbbx * 0.75);//the lowest it can hit is center-bottom of the ball; 0.something
                 }
                 else { addup = 4 }
-                scaleup = strr * 0.5;
+                scaleup = xtrrx * 0.5;
                 nupper = scaleup * addup; //this hits it a bit upward
                 nupperadd.set(0, nupper, 0);
 
@@ -2510,7 +2514,7 @@ var createScene = async function () {
                     swingPutter(pivotNode, torad, 0, scene, () => {
                         torad = 0;
                         //applies impulse once swing is done
-                        ball.physicsBody.applyImpulse(strr.add(nupperadd), (ball.getAbsolutePosition().subtract(new BABYLON.Vector3(0, hitheight, 0))));
+                        ball.physicsBody.applyImpulse(strrf.add(nupperadd), (ball.getAbsolutePosition().subtract(new BABYLON.Vector3(0, hitheight, 0))));
                     });
                 } else {
                     //APPLY IMPULSE ON THE BALL WHEN THE ePUTT IS BEING RELEASED WITH MORE OR EQUAL TO THE MINIMUM THRESHOLD!
