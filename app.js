@@ -72,6 +72,7 @@ let levelshower = 0;
 let realputterh;
 let pointerObserver = null;
 let ballCollisionObserver = null;
+let gravity = new BABYLON.Vector3(0, -10, 0);
 
 
 const color1 = new BABYLON.Color3(0.0, 1.0, 0.1);//green
@@ -520,7 +521,7 @@ var createScene = async function () {
     shadowGenerator.numCascades = isMobile ? 2 : 3;
     shadowGenerator.lambda = 0.7;                 // more resolution near the camera
     shadowGenerator.stabilizeCascades = true;     // reduces shimmering
-    shadowGenerator.autoCalcDepthBounds = true;
+    shadowGenerator.autoCalcDepthBounds = false;
     shadowGenerator.shadowMaxZ = 150;
     shadowGenerator.filter = BABYLON.ShadowGenerator.FILTER_PCF;
     shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_MEDIUM;
@@ -1765,6 +1766,7 @@ var createScene = async function () {
                     });
 
                     scene.physicsEnabled = true;
+                    gravity = scene.getPhysicsEngine().gravity;
 
                     finishedsetup()
                 }
@@ -2141,12 +2143,10 @@ var createScene = async function () {
                                 ball.position.z = lastpos.z;
                                 ball.isVisible = true;
                                 resetalready = true;
-                                console.log('ball reset ' + Date.now())
 
 
                                 if (animswitch == 0) {
                                     animswitch = 1;
-                                    console.log('anim starts ' + Date.now());
                                     setTimeout(() => {
                                         BABYLON.Animation.CreateAndStartAnimation('camerapan', camera, 'target', 60, 30, camera.target.clone(), ball.position,
                                             BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT, ease).onAnimationEnd = () => {
@@ -2154,7 +2154,6 @@ var createScene = async function () {
                                                 spsMesh.isVisible = true;
                                                 animswitch = 0;
                                                 resetalready = false;
-                                                console.log(resetalready + ' animation done ' + Date.now())
                                             };
 
                                     }, 200);
@@ -2195,8 +2194,9 @@ var createScene = async function () {
                                 position_disk.scaling.setAll(1);
                                 inmat.alpha = 1;
                             } else if (putted == "Boxes") {
-                                if (!pulser.isVisible && !playbutt.disabled) {
-                                    pulser.isVisible = true;
+                                if (!pulser.isVisible) {
+                                    if(playbutt.disabled == true) pulser.isVisible = false;
+                                    else pulser.isVisible = true;
                                 }
                             } else if (putted == 'Fill') {
                                 if (!position_disk.isVisible) position_disk.isVisible = true;
@@ -2272,8 +2272,6 @@ var createScene = async function () {
 
         let nupper = 0;
         let scaleup = 0;
-
-        const gravity = scene.getPhysicsEngine().gravity;
 
 
         pointerObserver = scene.onPointerObservable.add((pointerInfo) => {
@@ -2356,6 +2354,7 @@ var createScene = async function () {
             },
             scene
         );
+        aimingLine.isPickable = false;
         aimingLine.alwaysSelectAsActiveMesh = true;
         aimingLine.renderingGroupId = 1;
         aimingLine.isVisible = false;
