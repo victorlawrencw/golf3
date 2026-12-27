@@ -1459,6 +1459,30 @@ function scaleCeilingDecimal(x, max = 3.6, steepness = 0.04) {
 
 
 
+            const v0 = impulse.scale(1 / mass);
+            const points = [];
+
+            const a = 0.5 * gravity.y;
+            const b = v0.y;
+            const c = startPos.y; // Height above ground (y = 0)
+
+            const discriminant = (b * b) - (4 * a * c);
+
+            const totalFlightTime = discriminant >= 0
+                ? (-b - Math.sqrt(discriminant)) / (2 * a)
+                : 1.5;
+
+            const previewDuration = totalFlightTime * percentage;
+            const timeStep = previewDuration / (TOTAL_POINTS - 1);
+
+            for (let i = 0; i < TOTAL_POINTS; i++) {
+                const t = i * timeStep;
+                const displacement = v0.scale(t).add(gravity.scale(0.5 * t * t));
+                points.push(startPos.add(displacement));
+            }
+
+            return points;
+
 
 
 

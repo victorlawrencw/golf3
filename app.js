@@ -2311,13 +2311,7 @@ var createScene = async function () {
 
             const a = 0.5 * gravity.y;
             const b = v0.y;
-            const c = startPos.y; // Height above ground (y = 0)
-
-            const discriminant = (b * b) - (4 * a * c);
-
-            const totalFlightTime = discriminant >= 0
-                ? (-b - Math.sqrt(discriminant)) / (2 * a)
-                : 1.5;
+            const totalFlightTime = Math.max(0.2, -b / a); // Exact time to return to launch elevation
 
             const previewDuration = totalFlightTime * percentage;
             const timeStep = previewDuration / (TOTAL_POINTS - 1);
@@ -2366,7 +2360,7 @@ var createScene = async function () {
             const halfPoints = calculateTrajectoryPoints(
                 tempPos,
                 impulseVector,
-                0.0459,
+                golfballmass,
                 gravity,
                 0.5
             );
