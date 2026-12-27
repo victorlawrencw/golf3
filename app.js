@@ -73,6 +73,7 @@ let realputterh;
 let pointerObserver = null;
 let ballCollisionObserver = null;
 let gravity = new BABYLON.Vector3(0, -10, 0);
+const tempPos = new BABYLON.Vector3();
 
 
 const color1 = new BABYLON.Color3(0.0, 1.0, 0.1);//green
@@ -117,7 +118,6 @@ function sch(key, val, exec) {
 }
 var createDefaultEngine = function () { return new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true, disableWebGL2Support: false }); };
 var createScene = async function () {
-    const tempPos = new BABYLON.Vector3();
     //await audioEngine = new BABYLON.AudioEngine();
     const audioEngine = await BABYLON.CreateAudioEngineAsync();
     await document.fonts.load('bold 80px "ddt"');
@@ -1292,7 +1292,7 @@ var createScene = async function () {
             let stmesh = gM("start");
             stmesh.computeWorldMatrix(true);
             startloc = stmesh.getAbsolutePosition().clone();
-            tempPos.set(startloc.x, startloc.y, startloc.z);
+            tempPos.copyFrom(startloc);
 
             ge("play").disabled = false;
             ge("pauseb").disabled = false;
@@ -2182,7 +2182,7 @@ var createScene = async function () {
 
                         binfo.innerHTML = 'v = 0m/s';
                         angvel.innerHTML = 'w = 0m/s';
-                        tempPos.set(ball.getAbsolutePosition());
+                        tempPos.copyFrom(ball.getAbsolutePosition());
 
                         if (hitANY) {
                             if (putted == "Classic") {
