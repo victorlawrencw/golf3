@@ -2453,7 +2453,7 @@ var createScene = async function () {
 
                         updateAimingArc(strrf);
 
-                        if (aimHelper.isVisible == false) aimHelper.isVisible = true;
+                        if (!aimHelper.isVisible || !aimingLine.isVisible){aimHelper.isVisible = true; aimingLine.isVisible = true;}
 
                         if (aimHelper.isVisible == true) {
                             sttdj.set(0, 0, -(distance * 1.7));
@@ -2481,6 +2481,7 @@ var createScene = async function () {
 
             scene.activeCamera.attachControl(canvas, true);
             aimHelper.isVisible = false;
+            aimingLine.isVisible = false;
 
             if (puttzz[4].position.z > 0.5) {
                 //set as new checkpoint as well :)
