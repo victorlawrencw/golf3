@@ -52,6 +52,7 @@ let taggedM = [];
 let strtloc2;
 let state = new Map();
 state.set('kicks', 3);
+let initialkicks = 3;
 let isRELOAD = false;
 let isOfficial = false;
 let courseAggregates = [];
@@ -544,7 +545,6 @@ var createScene = async function () {
     genClouds(scene, shadowGenerator);
 
 
-    state.set('kicks', 3)
     //ADDS ALL THE KICKS INDICATORS
     {
         ge('infoblock').innerHTML = '';
@@ -1686,6 +1686,7 @@ var createScene = async function () {
                 else if (mname.indexOf("kicks") > -1) {
                     state.set('kicks', mname.slice(5));
                     ge('infoblock').innerHTML = '';
+                    initialkicks = parseInt(mname.slice(5));
 
                     //ADDS ALL THE KICKS INDICATORS
                     const knum = parseInt(mname.slice(5));
@@ -1744,12 +1745,23 @@ var createScene = async function () {
                     failsafe = 0;
                 }
                 if (ms == (task.loadedMeshes.length - 1)) {
+                    ball.disablePreStep = true;
+                    ball.position.copyFrom(startloc);
                     ball.position.y += 0.2;
                     ball.computeWorldMatrix(true);
 
                     ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
                     ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
-                    ball.physicsBody.disablePreStep = false;
+                    camera.lockedTarget = ball;
+
+
+                    // Re-enable physics sync on the next frame
+                    scene.onBeforeRenderObservable.addOnce(() => {
+                        if (ball && ball.physicsBody) {
+                            ball.physicsBody.disablePreStep = false;
+                        }
+                    });
+
                     scene.physicsEnabled = true;
 
                     finishedsetup()
@@ -2002,7 +2014,7 @@ var createScene = async function () {
                 //USER LOST
 
                 //verify loss again!
-                if (ball.intersectsMesh(endx, true) == true){
+                if (ball.intersectsMesh(endx, true) == true) {
                     //do nothing at all
                 }
                 else {
@@ -2514,9 +2526,16 @@ var createScene = async function () {
             }
         }
 
-        file = (evt.target.files)[0];
+        if (evt.isTrusted && evt.target.files && evt.target.files[0]) {
+            file = evt.target.files[0];
+        }
+        if (!file) {
+            showToast('No file found to load', 2, 3000);
+            return;
+        }
+
+
         //let fileI = new BABYLON.FilesInput(engine, null, scene);
-        //const newGame = true;
         assetsManager.reset();
         loadtype = 'file';
 
@@ -2547,11 +2566,12 @@ var createScene = async function () {
 
     document.getElementById("urlinput").onsubmit = async function (e) {
         e.preventDefault();
+        initialkicks = 3;
+        resetGameState();
         await urlOpener();
     }
 
     async function urlOpener(urlx) {
-        resetGameState();
         let urldata;
 
         if (urlx == undefined) urldata = document.getElementById("inputz").value;
@@ -2613,7 +2633,7 @@ var createScene = async function () {
             if (scene.getMeshByUniqueId(im) != null) {
 
                 const tmesh = scene.getMeshByUniqueId(im);
-                if (tmesh.physicsBod && !tmesh.physicsBody.isDisposedy) {
+                if (tmesh.physicsBody && !tmesh.physicsBody.isDisposed) {
                     if (tmesh.physicsBody.shape) {
                         tmesh.physicsBody.shape.dispose();
                     }
@@ -2781,7 +2801,6 @@ var createScene = async function () {
 
     function resetGameState() {
         isRELOAD = true;
-        kicktimes = kicked;
         //Reset win/loss and movement flags
         xyz = 0;
         kicked = 0;
@@ -2789,8 +2808,8 @@ var createScene = async function () {
         resetalready = false;
         animswitch = 0;
 
-        state.set('kicks', kicktimes)
-        for (let i = 0; i < kicktimes; i++) {
+        state.set('kicks', initialkicks);
+        for (let i = 0; i < initialkicks; i++) {
             let dud = document.createElement('button');
             dud.className = 'buttons duds';
             ge('infoblock').appendChild(dud);
@@ -2801,8 +2820,19 @@ var createScene = async function () {
         sessionStorage.setItem('start time', Date.now());
         ge('kicked').innerHTML = 'played 0 times';
 
+
+        if (ball && ball.physicsBody && startloc) {
+            ball.physicsBody.disablePreStep = true;
+            ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
+            ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
+            ball.position.copyFrom(startloc);
+            ball.isVisible = true;
+            camera.lockedTarget = ball;
+        }
+
         // 4. Clear stale tagged course meshes array
         taggedM.length = 0;
+        //ball.position = startloc
     }
 
     ///////PLAY BUTTON HERE
