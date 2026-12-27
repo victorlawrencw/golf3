@@ -775,7 +775,7 @@ var createScene = async function () {
 
     ge('expertbtn').onclick = function () {
         settingsswitch('expert_mode', 'expertbtn');
-        em = ls.getItem('expert_btn');
+        em = ls.getItem('expert_mode');
         if (em === 'true') {
             emm.isVisible = true;
             aimHelper.setEnabled(false);
@@ -2340,7 +2340,7 @@ var createScene = async function () {
                 points: initialPoints,
                 updatable: true,
                 ribbonOptions: {
-                    directions: BABYLON.Vector3.Up(),
+                    directions: new BABYLON.Vector3(0,0,1),
                     facesMode: BABYLON.GreasedLineRibbonFacesMode.FACES_MODE_DOUBLE_SIDED,
                 }
             },
@@ -2901,7 +2901,7 @@ var createScene = async function () {
             //a back button of some sort... but mainly for in-pause.
             if (ge("menu").style.display == 'none' && ge("gameMenu").style.display == "none") pauseGame();
         }
-        else if (keyc == 'Space' && ls.getItem('exprtmode') == 'true') {
+        else if (keyc == 'Space' && ls.getItem('expert_mode') == 'true') {
             isHolding = true
         }
     });
