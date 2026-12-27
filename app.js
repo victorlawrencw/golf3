@@ -2211,8 +2211,8 @@ var createScene = async function () {
                             pulling_disk.setEnabled(true);
                         }
                         stoppedx = true;
-                        aimHelper.isVisible = true;
-                        aimHelper.setPoints([startlinex, new BABYLON.Vector3(0, 0, -0.4)]);
+                        //aimHelper.isVisible = true;
+                        //aimHelper.setPoints([startlinex, new BABYLON.Vector3(0, 0, -0.4)]);
                     }
                 }
                 else if (t_v > 0.07) {
@@ -2480,6 +2480,7 @@ var createScene = async function () {
             let xtrrx = strr.length();
 
             scene.activeCamera.attachControl(canvas, true);
+            aimHelper.isVisible = false;
 
             if (puttzz[4].position.z > 0.5) {
                 //set as new checkpoint as well :)
