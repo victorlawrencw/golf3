@@ -107,12 +107,17 @@ function biasedRandom(min, max, power = 2) {
     return min + Math.pow(Math.random(), power) * (max - min);
 }
 function sch(key, val, exec) {
-    if (state.get(key) == val) {
-        //if the state remains the same
-        return true
+    const prev = state.get(key);
+
+    if (Array.isArray(prev) && Array.isArray(val)) {
+        const isSame = prev.length === val.length && prev.every((v, i) => v === val[i]);
+        if (isSame) return true;
+    } else if (prev === val) {
+        return true;
     }
+
     //if the state has change, execute the value
-    state.set(key, val);
+    state.set(key, Array.isArray(val) ? [...val] : val);
     if (exec) exec();
     return false;
 }
