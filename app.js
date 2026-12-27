@@ -1010,8 +1010,12 @@ var createScene = async function () {
         ball.position.y = resetpos.y;
         ball.position.z = resetpos.z;
 
-        labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
-        showToast('Ball reset', 1, 3000)
+        stoppedx = false
+
+        //labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
+        showToast('Ball reset', 1, 3000);
+        /*tempPos.set(resetpos.x, resetpos.y, resetpos.z);
+        spect.position.copyFrom(ball.getAbsolutePosition())*/
     }
 
     function changedball() {
