@@ -791,9 +791,11 @@ var createScene = async function () {
             freecam.attachControl(canvas, true);
             freecam.target = gM('ball').getAbsolutePosition();
             showToast('Wander your eyes', 1, 2000);
+            if (putted == 'Boxes') { pulser.isVisible = false }
         }
         else {
             showToast('Gaze upon thy ball!', 1, 2000);
+            if (putted == 'Boxes') { pulser.isVisible = true }
             scene.activeCamera = camera;
             freecam.detachControl(canvas)
             camera.attachControl(canvas, true);
@@ -2194,8 +2196,8 @@ var createScene = async function () {
                                 position_disk.scaling.setAll(1);
                                 inmat.alpha = 1;
                             } else if (putted == "Boxes") {
-                                if (!pulser.isVisible) {
-                                    if(playbutt.disabled == true) pulser.isVisible = false;
+                                if (!pulser.isVisible && scene.activeCamera == camera) {
+                                    if (playbutt.disabled == true) pulser.isVisible = false;
                                     else pulser.isVisible = true;
                                 }
                             } else if (putted == 'Fill') {
@@ -2339,10 +2341,10 @@ var createScene = async function () {
             "aimingArc",
             {
                 points: initialPoints,
+                updatable: true,
                 ribbonOptions: {
                     directions: new BABYLON.Vector3(1, 0, 0),
                     facesMode: BABYLON.GreasedLineRibbonFacesMode.FACES_MODE_DOUBLE_SIDED,
-                    updatable: true
                 }
             },
             {
@@ -2350,7 +2352,7 @@ var createScene = async function () {
                 color: BABYLON.Color3.White(),
                 useDash: true,
                 dashCount: 15,
-                dashRatio: 0.3
+                dashRatio: 0.3,
             },
             scene
         );
@@ -2409,7 +2411,15 @@ var createScene = async function () {
 
             ball.position.subtractToRef(xtrr, pullDelta);
             pullDelta.multiplyInPlace(flatMask);
-            BABYLON.Vector3.ClampToRef(pullDelta, 0.01, 9, strr);
+            //BABYLON.Vector3.ClampToRef(pullDelta, 0.01, 9, strr);
+
+            const pullLen = pullDelta.length();
+            if (pullLen > 0.0001) {
+                const clampedLen = BABYLON.Scalar.Clamp(pullLen, 0.01, 9);
+                pullDelta.scaleToRef(clampedLen / pullLen, strr);
+            } else {
+                strr.set(0, 0, 0);
+            }
 
             if (pickResult.hit) {
                 if (distance <= 4) {
@@ -2455,7 +2465,7 @@ var createScene = async function () {
 
                     if (aimHelper.isEnabled() == true) {
 
-                        nupper = curveAroundMid(strr.length());
+                        nupper = curveAroundMid(strr.length()) * 0.2;
                         nupperadd.set(0, nupper, 0);
 
                         const strrf = strr.add(nupperadd);
