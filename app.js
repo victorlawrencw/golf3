@@ -1923,6 +1923,7 @@ var createScene = async function () {
         const playbutt = ge("play");
         const wonEl = ge('won');
         let frameCounter = 0;
+        let fctemp = 0;
         let isEND = false;
 
 
@@ -2259,8 +2260,9 @@ var createScene = async function () {
             }
 
 
-            if (frameCounter % 10 === 0) {
+            
                 if (isHolding === true) {
+                    if (++fctemp % 10 === 0) {
                     if (hitheight != maxlow) {
                         //increase the hit height... WHICH IS ALSO DEACREASING HIT HEIGHT
                         hitheight += rate;
@@ -2269,11 +2271,13 @@ var createScene = async function () {
                         lshgui.height = (levelshower * 10).toString() + 'px';
                     }
                 }
+                }
                 else {
+                    fctemp = 0;
                     levelshower = 0;
                     lshgui.height = '0px';
                 }
-            }
+            
         });
 
 
@@ -2344,7 +2348,7 @@ var createScene = async function () {
                 points: initialPoints,
                 updatable: true,
                 ribbonOptions: {
-                    directions: new BABYLON.Vector3(1,0,0),
+                    directions: new BABYLON.Vector3(1, 0, 0),
                     facesMode: BABYLON.GreasedLineRibbonFacesMode.FACES_MODE_DOUBLE_SIDED,
                 }
             },
@@ -2485,12 +2489,23 @@ var createScene = async function () {
                     //sessionStorage.setItem('pull', pullpos);
                     //console.log(pickResult.pickedPoint);    
 
-                    if (aimingLine.isEnabled() == true) {
 
-                        nupper = curveAroundMid(strr.length()) * 0.2;
+                    if (levelshower == 0) {//if not in expert mode with already having hitheight on hoold
+                        //Use the xtrr to also calculate hit point, high power will hit lower on the ball for more range[3.8max]
+                        hitheight = (xtrrx / 4) * (startbbx * 0.75);//the lowest it can hit is center-bottom of the ball; 0.something
+
+                        nupper = curveAroundMid(xtrrx) * 0.1;
                         nupperadd.set(0, nupper, 0);
+                    }
+                    else {
+                        addup = 4;
+                        nupper = curveAroundMid(xtrrx) * hitheight;
+                        nupperadd.set(0, nupper, 0);
+                    }
 
-                        const strrf = strr.add(nupperadd);
+                    const strrf = strr.add(nupperadd);
+
+                    if (aimingLine.isEnabled() == true) {
 
                         updateAimingArc(strrf);
 
@@ -2536,15 +2551,6 @@ var createScene = async function () {
                 if (xtrrx > 3.5) scene.getPhysicsEngine().setSubTimeStep(1000 / 60);
                 else scene.getPhysicsEngine().setSubTimeStep(1000 / 30);
 
-                let addup = 3;
-
-                if (hitheight == 0) {//if not in expert mode with already having hitheight on hoold
-                    //Use the xtrr to also calculate hit point, high power will hit lower on the ball for more range[3.8max]
-                    hitheight = (xtrrx / 4) * (startbbx * 0.75);//the lowest it can hit is center-bottom of the ball; 0.something
-                }
-                else { addup = 4 }
-                nupper = curveAroundMid(xtrrx) * 0.2;
-                nupperadd.set(0, nupper, 0);
 
                 const strrf = strr.add(nupperadd);
 
