@@ -766,8 +766,10 @@ var createScene = async function () {
     aimHelper.isPickable = false;
     aimHelper.isVisible = false;
     aimHelper.renderingGroupId = 1;
-    if (em == 'true') aimHelper.setEnabled(false);
-    else aimHelper.setEnabled(true);
+
+    /*if (em == 'true') aimHelper.setEnabled(false);
+    else aimHelper.setEnabled(true);*/
+    aimHelper.setEnabled(false);
 
 
 
@@ -2337,7 +2339,7 @@ var createScene = async function () {
                 points: initialPoints,
                 updatable: true,
                 ribbonOptions: {
-                    directions: new BABYLON.Vector3(1, 0, 0),
+                    directions: BABYLON.Vector3.Up(),
                     facesMode: BABYLON.GreasedLineRibbonFacesMode.FACES_MODE_DOUBLE_SIDED,
                 }
             },
@@ -2350,6 +2352,8 @@ var createScene = async function () {
             },
             scene
         );
+        if (em == 'true') aimingLine.setEnabled(false);
+        else aimingLine.setEnabled(true);
         aimingLine.isPickable = false;
         aimingLine.alwaysSelectAsActiveMesh = true;
         aimingLine.renderingGroupId = 1;
