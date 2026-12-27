@@ -1040,8 +1040,21 @@ flex-wrap: nowrap;
     filter: drop-shadow(0px 5px 0px #000000);
 }
 .xy:active img{
-    filter: drop-shadow(0px 1px 0px #000000);
+    filter: drop-shadow(0px 5px 0px #000000)
+    drop-shadow(0px 6px 0px #000000);
     margin-top: 6px;
+}
+#fullscreen:hover img{
+    filter: drop-shadow(0px 5px 0px #000000)
+    drop-shadow(0px 6px 0px #1ed236);
+}
+#resetball:hover img{
+    filter: drop-shadow(0px 5px 0px #000000)
+    drop-shadow(0px 6px 0px #e80909);
+}
+#showinfo:hover img{
+    filter: drop-shadow(0px 5px 0px #000000)
+    drop-shadow(0px 6px 0px #e8bf09);
 }
 .ingame svg, .ingame img{
     pointer-events: all;
