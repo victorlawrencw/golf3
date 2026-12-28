@@ -1189,6 +1189,7 @@ flex-wrap: nowrap;
     bottom: 60px;
     right:10px;
     font-size: 20px;
+    text-align: end;
 }
 .tabs, .floaters{
     padding-top: 0;

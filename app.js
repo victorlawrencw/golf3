@@ -2042,7 +2042,7 @@ var createScene = async function () {
                         ge('losewinin').innerHTML = "YOU LOSE";
                         ge('losewinin').style.color = "var(--pink)";
                         camera.useAutoRotationBehavior = true;
-                        
+
                         if (engine.isFullscreen){
                             engine.exitFullscreen();
                         }
@@ -2228,7 +2228,7 @@ var createScene = async function () {
                     }
                 }
                 else if (t_v > 0.07) {
-                    disball.innerHTML = distfr+' units';
+                    disball.innerHTML = distfr+' units<br><sup> from hole</sup>';
                     if (stoppedx == true) {
                         genBoxTrail(1, ball.getAbsolutePosition());
                         inpointer.isVisible = false;
