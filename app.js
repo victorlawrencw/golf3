@@ -663,6 +663,7 @@ engine.setHardwareScalingLevel(1 / dpr);
 
     //load default course :)
     if (courseloc == undefined) { courseloc = 'https://golf3.onrender.com/boredApes.glb/' }
+  
     if (courseloc.indexOf('/') > -1) {
         var rooturl = courseloc.slice(0, courseloc.lastIndexOf('/'));
         var filename = courseloc.slice(courseloc.lastIndexOf('/') + 1);
@@ -2970,14 +2971,13 @@ engine.setHardwareScalingLevel(1 / dpr);
             ball.physicsBody.disablePreStep = true;
             ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
             ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
-            ball.position.copyFrom(startloc);
+            ball.position = startloc;
             ball.isVisible = true;
             camera.lockedTarget = ball;
         }
 
         // 4. Clear stale tagged course meshes array
-        taggedM.length = 0;
-        //ball.position = startloc
+        taggedM.length = 0
     }
 
     ///////PLAY BUTTON HERE
