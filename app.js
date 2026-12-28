@@ -2151,6 +2151,7 @@ engine.setHardwareScalingLevel(1 / dpr);
                     if (resetalready == false) {
                         setTimeout(
                             function () {
+                              ball.physicsBody.disablePreStep = true;
                                 ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
                                 ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
 
@@ -2169,6 +2170,7 @@ engine.setHardwareScalingLevel(1 / dpr);
                                                 camera.lockedTarget = ball;
                                                 spsMesh.isVisible = true;
                                                 animswitch = 0;
+                                          ball.physicsBody.disablePreStep = false;
                                                 stoppedx = false;
                                                 resetalready = false;
                                                 if (putted == "Boxes") {
@@ -2962,21 +2964,20 @@ engine.setHardwareScalingLevel(1 / dpr);
         }
         checkkicks();
 
-        //Reset timer and HUD counters
         sessionStorage.setItem('start time', Date.now());
         ge('kicked').innerHTML = 'played 0 times';
 
 
-        if (ball && ball.physicsBody && startloc) {
+        //if (ball && ball.physicsBody && startloc) {
             ball.physicsBody.disablePreStep = true;
             ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
             ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
             ball.position = startloc;
             ball.isVisible = true;
             camera.lockedTarget = ball;
-        }
+            ball.physicsBody.disablePreStep = false;
+        //}
 
-        // 4. Clear stale tagged course meshes array
         taggedM.length = 0
     }
 
