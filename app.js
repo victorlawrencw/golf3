@@ -1014,6 +1014,7 @@ var createScene = async function () {
 
         //labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
         showToast('Ball reset', 1, 3000);
+        spect.position.copyFrom(ball.getAbsolutePosition());
         /*tempPos.set(resetpos.x, resetpos.y, resetpos.z);
         spect.position.copyFrom(ball.getAbsolutePosition())*/
     }
@@ -2043,7 +2044,7 @@ var createScene = async function () {
                         ge('losewinin').style.color = "var(--pink)";
                         camera.useAutoRotationBehavior = true;
 
-                        if (engine.isFullscreen){
+                        if (engine.isFullscreen) {
                             engine.exitFullscreen();
                         }
 
@@ -2164,7 +2165,11 @@ var createScene = async function () {
                                                 camera.lockedTarget = ball;
                                                 spsMesh.isVisible = true;
                                                 animswitch = 0;
+                                                stoppedx = false;
                                                 resetalready = false;
+                                                if (putted == "Boxes") {
+                                                    if (spect.isVisible == false) { position_disk.isVisible = false; spect.isVisible = true; pulser.isVisible = false; }
+                                                }
                                             };
 
                                     }, 200);
@@ -2193,7 +2198,7 @@ var createScene = async function () {
 
                         binfo.innerHTML = 'v = 0m/s';
                         angvel.innerHTML = 'w = 0m/s';
-                        
+
                         tempPos.copyFrom(ball.getAbsolutePosition());
 
                         if (hitANY) {
@@ -2228,7 +2233,7 @@ var createScene = async function () {
                     }
                 }
                 else if (t_v > 0.07) {
-                    disball.innerHTML = distfr+' units<br><sup> from hole</sup>';
+                    disball.innerHTML = distfr + ' units<br><sup> from hole</sup>';
                     if (stoppedx == true) {
                         genBoxTrail(1, ball.getAbsolutePosition());
                         inpointer.isVisible = false;
@@ -2264,9 +2269,9 @@ var createScene = async function () {
             }
 
 
-            
-                if (isHolding === true) {
-                    if (++fctemp % 10 === 0) {
+
+            if (isHolding === true) {
+                if (++fctemp % 10 === 0) {
                     if (hitheight != maxlow) {
                         //increase the hit height... WHICH IS ALSO DEACREASING HIT HEIGHT
                         hitheight += rate;
@@ -2275,13 +2280,13 @@ var createScene = async function () {
                         lshgui.height = (levelshower * 10).toString() + 'px';
                     }
                 }
-                }
-                else {
-                    fctemp = 0;
-                    levelshower = 0;
-                    lshgui.height = '0px';
-                }
-            
+            }
+            else {
+                fctemp = 0;
+                levelshower = 0;
+                lshgui.height = '0px';
+            }
+
         });
 
 
@@ -2414,7 +2419,7 @@ var createScene = async function () {
         }
 
 
-        let xtrr=0;
+        let xtrr = 0;
 
 
         //NORMALIZE PICKER POSITION.
@@ -2437,7 +2442,7 @@ var createScene = async function () {
 
             //all i have to do is set a limit
             let xtrr = inpointer.getAbsolutePosition();
-    
+
             ball.position.subtractToRef(xtrr, pullDelta);
             pullDelta.multiplyInPlace(flatMask);
             //BABYLON.Vector3.ClampToRef(pullDelta, 0.01, 9, strr);
@@ -2502,8 +2507,9 @@ var createScene = async function () {
                         nupper = curveAroundMid(xtrrx) * 0.1;
                     }
                     else {
-                        addup = 4;
-                        nupper = curveAroundMid(xtrrx) * (xtrrx/4);
+                        if (xtrrx > 2) addup = 2;
+                        else addup = 1;
+                        nupper = curveAroundMid(xtrrx) * (xtrrx / 4) * addup;
                     }
                     nupperadd.set(0, nupper, 0);
 

@@ -1047,15 +1047,15 @@ flex-wrap: nowrap;
 }
 #fullscreen:hover img{
     filter: drop-shadow(0px 5px 0px #000000)
-    drop-shadow(0px 6px 0px #1ed236);
+    drop-shadow(0px 2px 0px #1ed236);
 }
 #resetball:hover img{
     filter: drop-shadow(0px 5px 0px #000000)
-    drop-shadow(0px 6px 0px #e80909);
+    drop-shadow(0px 2px 0px #e80909);
 }
 #showinfo:hover img{
     filter: drop-shadow(0px 5px 0px #000000)
-    drop-shadow(0px 6px 0px #e8bf09);
+    drop-shadow(0px 2px 0px #e8bf09);
 }
 .ingame svg, .ingame img{
     pointer-events: all;
@@ -1187,7 +1187,7 @@ flex-wrap: nowrap;
 }
 #disball{
     bottom: 70px;
-    right:100px;
+    right:10px;
     font-size: 20px;
     text-align: end;
 }
