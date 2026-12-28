@@ -521,13 +521,13 @@ engine.setHardwareScalingLevel(1 / dpr);
 
 
     const shadowGenerator = new BABYLON.CascadedShadowGenerator(isMobile ? 1024 : 2048, elight);
-    shadowGenerator.numCascades = isMobile ? 2 : 3;
+    shadowGenerator.numCascades = isMobile ? 3 : 4;
     shadowGenerator.lambda = 0.7;                 // more resolution near the camera
     shadowGenerator.stabilizeCascades = true;     // reduces shimmering
     shadowGenerator.autoCalcDepthBounds = false;
     shadowGenerator.shadowMaxZ = 150;
     shadowGenerator.filter = BABYLON.ShadowGenerator.FILTER_PCF;
-    shadowGenerator.filteringQuality = BABYLON.ShadowGenerator.QUALITY_MEDIUM;
+    shadowGenerator.filteringQuality = isMobile ? BABYLON.ShadowGenerator.QUALITY_MEDIUM : BABYLON.ShadowGenerator.QUALITY_HIGH;
     shadowGenerator.bias = 0.0005;
     shadowGenerator.normalBias = 0.02;
     shadowGenerator.transparencyShadow = true;
