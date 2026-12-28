@@ -1925,6 +1925,7 @@ var createScene = async function () {
         let frameCounter = 0;
         let fctemp = 0;
         let isEND = false;
+        let distfr = 0;
 
 
         const havokRayResult = new BABYLON.PhysicsRaycastResult();
@@ -1970,6 +1971,7 @@ var createScene = async function () {
             if (++frameCounter % 4 === 0) {
                 binfo.innerHTML = newVEL;
                 angvel.innerHTML = newANG;
+                distfr = ball.getAbsolutePosition().subtract(endx.getAbsolutePosition()).length().toFixed(2)
                 isEND = ball.intersectsMesh(endx, false);
             }
 
@@ -2022,7 +2024,6 @@ var createScene = async function () {
 
             if (kicked != 0 && getkicks == 0 && isEND == false && t_v < 0.05 && xyz == 0) {
                 xyz = 1;
-                let distfr = ball.getAbsolutePosition().subtract(gM('end').getAbsolutePosition()).length().toFixed(2)
                 //USER LOST
 
                 //verify loss again!
@@ -2041,7 +2042,8 @@ var createScene = async function () {
                         ge('losewinin').innerHTML = "YOU LOSE";
                         ge('losewinin').style.color = "var(--pink)";
                         camera.useAutoRotationBehavior = true;
-                        if (engine.isFullscreen) {
+                        
+                        if (engine.isFullscreen){
                             engine.exitFullscreen();
                         }
 
@@ -2191,6 +2193,7 @@ var createScene = async function () {
 
                         binfo.innerHTML = 'v = 0m/s';
                         angvel.innerHTML = 'w = 0m/s';
+                        
                         tempPos.copyFrom(ball.getAbsolutePosition());
 
                         if (hitANY) {
@@ -2225,6 +2228,7 @@ var createScene = async function () {
                     }
                 }
                 else if (t_v > 0.07) {
+                    disball.innerHTML = distfr+' units';
                     if (stoppedx == true) {
                         genBoxTrail(1, ball.getAbsolutePosition());
                         inpointer.isVisible = false;

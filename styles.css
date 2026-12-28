@@ -1141,7 +1141,7 @@ flex-wrap: nowrap;
         width:200px;
         height:200px;
     }
-        #Binfo, #angvel{
+        #Binfo, #angvel, #disball{
         width:200px
     }
 }
@@ -1169,7 +1169,7 @@ flex-wrap: nowrap;
     justify-self: end;
     flex-flow: row-reverse;
 }
-#Binfo, #angvel{
+#Binfo, #angvel, #disball{
     width: 200px;
     height: 100px;
     position: fixed;
@@ -1183,6 +1183,11 @@ flex-wrap: nowrap;
 #angvel{
     bottom: 60px;
     left: 10px;
+    font-size: 20px;
+}
+#disball{
+    bottom: 60px;
+    right:10px;
     font-size: 20px;
 }
 .tabs, .floaters{
