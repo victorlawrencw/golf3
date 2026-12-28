@@ -2233,7 +2233,7 @@ var createScene = async function () {
                     }
                 }
                 else if (t_v > 0.07) {
-                    disball.innerHTML = distfr + ' units<br><sup> from hole</sup>';
+                    disball.innerHTML = distfr + ' units<br><sup> to hole</sup>';
                     if (stoppedx == true) {
                         genBoxTrail(1, ball.getAbsolutePosition());
                         inpointer.isVisible = false;
