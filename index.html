@@ -154,7 +154,7 @@
 		function switchtabs(tab) {
 			for (let yu = 0; yu < document.getElementsByClassName("tabs").length; yu++) {
 				if (document.getElementsByClassName("tabs")[yu].id == tab) {
-					if (ge(tab).style.display !== 'block') { ge(tab).style.display = 'block'; ge(tab).focus() } else { ge(tab).style.display = 'none'; ge(tab).blur() }
+					if (ge(tab).style.display !== 'block') { ge(tab).style.display = 'block';} else { ge(tab).style.display = 'none'; ge(tab).blur() }
 				}
 				else {
 					document.getElementsByClassName("tabs")[yu].style.display = "none";
@@ -396,7 +396,7 @@
 					<div style="padding-top: 10px; padding-left: 10px;">
 						<div id="emaillogin" style="height: 188px; margin-bottom: 18px;">
 							<!--FORM LOGIN, USERNAME AND PASSWORD NEEDED-->
-							<form id="userlogin" autofocus="false">
+							<form id="userlogin">
 								<input id="usernameee" placeholder="username" spellcheck="false" class="loginfields"
 									type="username" required />
 								<input id="passworddd" placeholder="password" type="password" class="loginfields"
