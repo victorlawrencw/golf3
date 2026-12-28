@@ -195,7 +195,10 @@ var createScene = async function () {
 
     BABYLON.SceneLoader.ShowLoadingScreen = false;
     engine.enableOfflineSupport = false;
-    engine.setHardwareScalingLevel(isMobile ? 2.0 : Math.max(0.75, 1 / window.devicePixelRatio));//high res test
+    //engine.setHardwareScalingLevel(isMobile ? 2.0 : Math.max(0.75, 1 / window.devicePixelRatio));//high res test
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+engine.setHardwareScalingLevel(1 / dpr);
 
     const phs = { mass: golfballmass, restitution: 0.1, friction: 40 }; //Almost the mass of a real golf
 
