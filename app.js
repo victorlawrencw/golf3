@@ -2499,16 +2499,16 @@ var createScene = async function () {
                     //sessionStorage.setItem('pull', pullpos);
                     //console.log(pickResult.pickedPoint);    
 
+                    if (xtrrx > 2) addup = 2;
+                    else addup = 1;
 
                     if (levelshower == 0) {//if not in expert mode with already having hitheight on hoold
                         //Use the xtrr to also calculate hit point, high power will hit lower on the ball for more range[3.8max]
                         hitheight = (xtrrx / 4) * (startbbx * 0.75);//the lowest it can hit is center-bottom of the ball; 0.something
 
-                        nupper = curveAroundMid(xtrrx) * 0.1;
+                        nupper = curveAroundMid(xtrrx) * 0.1*addup;
                     }
                     else {
-                        if (xtrrx > 2) addup = 2;
-                        else addup = 1;
                         nupper = curveAroundMid(xtrrx) * (xtrrx / 4) * addup;
                     }
                     nupperadd.set(0, nupper, 0);
