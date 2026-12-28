@@ -1333,17 +1333,7 @@ engine.setHardwareScalingLevel(1 / dpr);
             startsize = startbbx;
 
             //realputter.scaling.setAll(startbbx * 20);//set imported putter size
-            realputterh = setSize(realputter, 'y', startbbx * 18);
-            pivotNode.setParent(spect);
-            pivotNode.position = new BABYLON.Vector3(0, realputterh, 0);
-
-            realputter.setParent(pivotNode);
-            realputter.position = new BABYLON.Vector3(0, 0, 0); // Adjust Y if the mesh origin is at its center vs bottom
-
-            realputter.rotation = new BABYLON.Vector3(Math.PI, 0, 0);
-
-            setSize(voxelBALL, 'y', startbbx);//set imported ball size
-
+            
             xyz = 0;
             let bbxz;
             if (bbx > bbz) {
@@ -1371,6 +1361,19 @@ engine.setHardwareScalingLevel(1 / dpr);
             snapcam.upperRadiusLimit = bbxz + (bbxz * 0.25);
 
             if (gM('ball') == null) {
+
+            //set the size and height once!!!!
+            realputterh = setSize(realputter, 'y', startbbx * 18);
+            pivotNode.setParent(spect);
+            pivotNode.position = new BABYLON.Vector3(0, realputterh, 0);
+
+            realputter.setParent(pivotNode);
+            realputter.position = new BABYLON.Vector3(0, realputterh - (startbbx * 2), 0); // Adjust Y if the mesh origin is at its center vs bottom
+
+            realputter.rotation = new BABYLON.Vector3(Math.PI, 0, 0);
+
+            setSize(voxelBALL, 'y', startbbx);//set imported ball size
+
                 switch (gshape) {
                     case null:
                         ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: (startbbx / 2), subdivisions: 4, flat: true }, scene);
@@ -1893,9 +1896,6 @@ engine.setHardwareScalingLevel(1 / dpr);
                 labelPlane.setEnabled(false);
                 position_disk.isVisible = false;
                 realputter.setEnabled(false);
-                for (var pn = 0; pn < 5; pn++) {
-                    puttzz[pn].isVisible = true;
-                }
             }
             else if (putted == 'Fill') {
                 labelPlane.setEnabled(false);
