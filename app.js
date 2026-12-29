@@ -287,13 +287,48 @@ engine.setHardwareScalingLevel(1 / dpr);
 
     const freecam = new BABYLON.FreeCamera('free cam', BABYLON.Vector3.Zero(), scene);
 
-
-    /*const pipeline = new BABYLON.DefaultRenderingPipeline("miniaturePipeline", true, scene, [camera, freecam]);
+    
+    const pipeline = new BABYLON.DefaultRenderingPipeline("miniaturePipeline", true, scene, [freecam]);
 
     pipeline.depthOfFieldEnabled = true;
     pipeline.depthOfFieldBlurLevel = BABYLON.DepthOfFieldEffectBlurLevel.Medium;
-    pipeline.depthOfField.fStop = 1.4; // lower fStop = narrower sharp band
-    pipeline.depthOfField.focalLength = 85; // longer lens strengthens blur falloff*/
+    pipeline.depthOfField.fStop = 1.4;
+    pipeline.depthOfField.focalLength = 85;
+
+    pipeline.samples = 4;
+    pipeline.fxaaEnabled = true;
+
+    pipeline.imageProcessingEnabled = true;
+    const imgProc = pipeline.imageProcessing;
+    imgProc.toneMappingEnabled = true;
+    imgProc.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
+    imgProc.contrast = 1.25;
+    imgProc.exposure = 1.05;
+
+    imgProc.colorCurvesEnabled = true;
+    if (imgProc.colorCurves) {
+        imgProc.colorCurves.globalSaturation = 35;
+    }
+
+    imgProc.vignetteEnabled = true;
+    imgProc.vignetteWeight = 1.8;
+    imgProc.vignetteStretch = 0.5;
+    imgProc.vignetteColor = new Color4(0.05, 0.02, 0.1, 0);
+
+    pipeline.bloomEnabled = true;
+    pipeline.bloomThreshold = 0.65;
+    pipeline.bloomWeight = 0.35;
+    pipeline.bloomKernel = 64;
+    pipeline.bloomScale = 0.5;
+
+    /*pipeline.depthOfFieldEnabled = true;
+    pipeline.depthOfFieldBlurLevel = DepthOfFieldEffectBlurLevel.Low;
+    pipeline.depthOfField.focusDistance = 2000;
+    pipeline.depthOfField.fStop = 2.8;*/
+
+    pipeline.grainEnabled = true;
+    pipeline.grain.intensity = 8;
+    pipeline.grain.animated = true;
 
 
     const snapcam = new BABYLON.ArcRotateCamera('snapcam', 0, 0.8, 10, new BABYLON.Vector3(0, 0, 0), scene);
