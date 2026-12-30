@@ -75,6 +75,7 @@ let ballCollisionObserver = null;
 let gravity = new BABYLON.Vector3(0, -10, 0);
 const tempPos = new BABYLON.Vector3();
 let distfr = 0;
+let disball = ge('disball');
 
 
 const color1 = new BABYLON.Color3(0.0, 1.0, 0.1);//green
