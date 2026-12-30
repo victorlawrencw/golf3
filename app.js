@@ -803,43 +803,6 @@ var createScene = async function () {
 
 
 
-    ge('expertbtn').onclick = function () {
-        settingsswitch('expert_mode', 'expertbtn');
-        em = ls.getItem('expert_mode');
-        if (em === 'true') {
-            emm.isVisible = true;
-            aimHelper.setEnabled(false);
-        }
-        else { emm.isVisible = false; aimHelper.setEnabled(true) }
-    }
-
-
-    ge('showinfo').onclick = function () {
-        //toggle camera if user wants to look around, also disables picking, no ball playing on freecam
-        if (scene.activeCamera == camera) {
-            freecam.position = camera.position;
-            scene.activeCamera = freecam;
-            camera.detachControl(canvas)
-            freecam.attachControl(canvas, true);
-            freecam.target = gM('ball').getAbsolutePosition();
-
-            pipeline.addCamera(freecam);
-            showToast('Wander your eyes', 1, 2000);
-            if (putted == 'Boxes') { pulser.isVisible = false }
-        }
-        else {
-            showToast('Gaze upon thy ball!', 1, 2000);
-            if (putted == 'Boxes') { pulser.isVisible = true }
-            pipeline.removeCamera(freecam);
-            scene.activeCamera = camera;
-            freecam.detachControl(canvas)
-            camera.attachControl(canvas, true);
-        }
-    }
-
-
-
-
 
 
     let taggedMeshes = gT('courseCHILD');
@@ -1290,6 +1253,46 @@ var createScene = async function () {
     aimHelper.setParent(spect);
 
 
+
+    
+    ge('expertbtn').onclick = function () {
+        settingsswitch('expert_mode', 'expertbtn');
+        em = ls.getItem('expert_mode');
+        if (em === 'true') {
+            emm.isVisible = true;
+            aimHelper.setEnabled(false);
+        }
+        else { emm.isVisible = false; aimHelper.setEnabled(true) }
+    }
+
+
+    ge('showinfo').onclick = function () {
+        //toggle camera if user wants to look around, also disables picking, no ball playing on freecam
+        if (scene.activeCamera == camera) {
+            freecam.position = camera.position;
+            scene.activeCamera = freecam;
+            camera.detachControl(canvas)
+            freecam.attachControl(canvas, true);
+            freecam.target = gM('ball').getAbsolutePosition();
+
+            pipeline.addCamera(freecam);
+            showToast('Wander your eyes', 1, 2000);
+            if (putted == 'Boxes') { pulser.isVisible = false }
+            pulling_disk.setEnabled(false)
+        }
+        else {
+            showToast('Gaze upon thy ball!', 1, 2000);
+            if (putted == 'Boxes') { pulser.isVisible = true }
+            pipeline.removeCamera(freecam);
+            scene.activeCamera = camera;
+            freecam.detachControl(canvas)
+            camera.attachControl(canvas, true);
+            pulling_disk.setEnabled(true)
+        }
+    }
+
+
+    
     assetsManager.onTaskSuccessObservable.add(async function (task) {
         realputter.setParent(null);
         //disable ball physics for a while
