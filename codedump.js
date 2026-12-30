@@ -763,7 +763,25 @@ scene.onBeforeRenderObservable.add(() => {
 
 
 
+           if (graphicz == 'Mid-Ware') {
+                p2.removeCamera(camera);
+                p2.removeCamera(snapcam);
+                dyCamera = true;
+            }
+            else if (graphicz == 'High Fidelity') {
+                p2.addCamera(camera);
+                p2.addCamera(snapcam);
+                dyCamera = true;
+            }
+            else if (graphicz == 'Low End') {
+                p2.removeCamera(camera);
+                p2.removeCamera(snapcam);
+                dyCamera = false;
+            }
 
+
+
+            
 
 
 

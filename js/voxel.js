@@ -662,8 +662,8 @@ function genClouds(scene, shadowGenerator) {
     box.material = mat;
 
     // Cloud settings
-    const numPatches = 100;
-    const boxesPerPatch = 5;
+    const numPatches = 50;
+    const boxesPerPatch = 3;
     const count = numPatches * boxesPerPatch;
     const fieldSize = 500;
     const patchRadius = 4;
@@ -880,6 +880,9 @@ function genBoxes(scene, shadowGenerator) {
     box.thinInstanceAdd(matrices);
     box.isPickable = false;
     shadowGenerator.addShadowCaster(box);
+
+    genBoxes.box = box;
+    genBoxes.matrices = matrices;
 }
 
 genBoxes.check = function (scene, ccoust) {
@@ -1279,47 +1282,42 @@ async function createShards(mesh, options, callback) {
 }
 
 
+
 class WaterWavePlugin extends BABYLON.MaterialPluginBase {
-    constructor(material) {
-        super(material, "WaterWave", 200, { "WATERWAVE": false });
+    constructor(material, spacing) {
+        super(material, "WaterWave", 200, { WATERWAVE: false });
+        this.spacing = spacing;
         this._enable(true);
-        this.time = 0;
     }
-
-    getClassName() {
-        return "WaterWavePlugin";
-    }
-
-    prepareDefines(defines) {
-        defines["WATERWAVE"] = true;
-    }
-
+    getClassName() { return "WaterWavePlugin"; }
+    prepareDefines(defines) { defines.WATERWAVE = true; }
     getUniforms() {
         return {
-            ubo: [{ name: "waveTime", size: 1, type: "float" }],
-            vertex: `
-                #ifdef WATERWAVE
-                    uniform float waveTime;
-                #endif
-            `
+            ubo: [{ name: "waveTime", size: 1, type: "float" },
+                  { name: "waveStep", size: 1, type: "float" }],
+            vertex: "uniform float waveTime; uniform float waveStep;"
         };
     }
-
-    bindForSubMesh(uniformBuffer) {
-        uniformBuffer.updateFloat("waveTime", this.time);
+    bindForSubMesh(ubo) {
+        ubo.updateFloat("waveTime", performance.now() * 0.0015);
+        ubo.updateFloat("waveStep", this.spacing);
     }
-
-    getCustomCode(shaderType) {
-        if (shaderType === "vertex") {
-            return {
-                "CUSTOM_VERTEX_UPDATE": `
-                    #ifdef WATERWAVE
-                        positionUpdated.y += sin(positionUpdated.x * 0.5 + waveTime) * 0.4 + cos(positionUpdated.z * 0.4 + waveTime * 0.8) * 0.4;
-                    #endif
-                `
-            };
-        }
-        return null;
+    getCustomCode(type) {
+        if (type !== "vertex") return null;
+        return {
+            CUSTOM_VERTEX_DEFINITIONS: `
+                float waveH(float x, float z) {
+                    return 0.3 * (sin(x * 0.5 + waveTime) + cos(z * 0.4 + waveTime * 0.8));
+                }`,
+            CUSTOM_VERTEX_UPDATE_POSITION: `
+                positionUpdated.y = waveH(position.x, position.z);`,
+            CUSTOM_VERTEX_UPDATE_NORMAL: `
+                float s = waveStep;
+                normalUpdated = normalize(vec3(
+                    (waveH(position.x - s, position.z) - waveH(position.x + s, position.z)) / (2.0 * s),
+                    1.0,
+                    (waveH(position.x, position.z - s) - waveH(position.x, position.z + s)) / (2.0 * s)));`
+        };
     }
 }
 

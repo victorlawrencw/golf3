@@ -318,7 +318,7 @@ var createScene = async function () {
 
 
 
-    const p2 = new BABYLON.DefaultRenderingPipeline("miniaturePipeline", true, scene, []);
+   /* const p2 = new BABYLON.DefaultRenderingPipeline("p2", true, scene, []);
 
     {
         //for the main camera and snapcam at high fidelity graphics
@@ -361,26 +361,24 @@ var createScene = async function () {
         p2.chromaticAberrationEnabled = true;
         p2.chromaticAberration.aberrationAmount = 5
     }
+    */
+
 
 
     scene.activeCamera = camera;
 
-    if (graphicz == 'Mid-Ware') {
-        p2.removeCamera(camera);
-        p2.removeCamera(snapcam);
+    if (graphicz === 'High Fidelity') {
+        pipeline.bloomScale = 0.1; // Your p2 setting
+        pipeline.addCamera(camera);
+        pipeline.addCamera(snapcam);
         dyCamera = true;
-    }
-    else if (graphicz == 'High Fidelity') {
-        p2.addCamera(camera);
-        p2.addCamera(snapcam);
+    } 
+    else if (graphicz === 'Mid-Ware') {
         dyCamera = true;
-    }
-    else if (graphicz == 'Low End') {
-        p2.removeCamera(camera);
-        p2.removeCamera(snapcam);
+    } 
+    else { // 'Low End'
         dyCamera = false;
     }
-
 
 
 
@@ -632,6 +630,8 @@ var createScene = async function () {
         checkkicks()
     }
 
+
+    horizonplaner.position.y = -1;
 
     // Freeze static environment meshes
     horizonplaner.freezeWorldMatrix();
@@ -946,14 +946,15 @@ var createScene = async function () {
 
     let counterwater = 0;
     scene.registerBeforeRender(() => {
-        tpulse += pspeed;
+        const dt = engine.getDeltaTime() / (1000 / 60);
+        tpulse += pspeed * dt;
         const scale = 1 + Math.sin(tpulse) * pamp;
 
         pulser.scaleX = scale;
         pulser.scaleY = scale;
 
         if (++counterwater % 2 === 0) {
-            timerr += 0.05;
+            timerr += 0.025 * dt;
             for (let i = 0; i < numberOfVertices; i++) {
                 const x = positions[i * 3];
                 const z = positions[i * 3 + 2];
@@ -986,6 +987,8 @@ var createScene = async function () {
                 else camera.radius = 10
             }
         }
+
+        gll.isEnabled = camera.isInFrustum(sun) || scene.activeCamera !== camera;
     });
 
 
@@ -1323,6 +1326,7 @@ var createScene = async function () {
             camera.detachControl(canvas)
             freecam.attachControl(canvas, true);
             freecam.target = gM('ball').getAbsolutePosition();
+            pipeline.bloomScale = 0.2;
 
             pipeline.addCamera(freecam);
             showToast('Wander your eyes', 1, 2000);
@@ -1333,6 +1337,7 @@ var createScene = async function () {
             showToast('Gaze upon thy ball!', 1, 2000);
             if (putted == 'Boxes') { pulser.isVisible = true }
             pipeline.removeCamera(freecam);
+            pipeline.bloomScale = 0.1;
             scene.activeCamera = camera;
             freecam.detachControl(canvas)
             camera.attachControl(canvas, true);
@@ -1742,7 +1747,7 @@ var createScene = async function () {
 
                             const parentBody = new BABYLON.PhysicsBody(
                                 parentNode,
-                                BABYLON.PhysicsMotionType.DYNAMIC,
+                                BABYLON.PhysicsMotionType.STATIC,
                                 false,
                                 scene
                             );
@@ -1775,7 +1780,7 @@ var createScene = async function () {
 
                             courseExtras.push({
                                 dispose: () => {
-                                    childShapes.forEach(shape => shape.dispose());
+                                    childSh.forEach(shape => shape.dispose());
                                     containerShape.dispose();
                                     parentBody.dispose();
                                 }
@@ -1865,6 +1870,10 @@ var createScene = async function () {
                             ge("play").disabled = false;
                             ge("pauseb").disabled = false;
                             ge("captureb").disabled = false;
+
+
+                            taggedMeshes = gT('courseCHILD');
+                            gT('courseCHILD').forEach(m => genBoxes.check(scene, m));
                         }
                     });
 
@@ -1911,7 +1920,7 @@ var createScene = async function () {
         spect.position.copyFrom(ball.getAbsolutePosition());
         position_disk.edgesWidth = 2 + startbbx;
 
-        maxlow = startbbx*0.5;
+        maxlow = startbbx * 0.5;
         rate = maxlow / 10;
 
         //HERE CHECKPOINT!
@@ -2009,30 +2018,36 @@ var createScene = async function () {
             let newgra = toggler(ls.getItem('graphics'), extras);
 
             ge('xyzz5').innerHTML = newgra;
-            ls.setItem('graphics', newPutt);
+            ls.setItem('graphics', newgra);
             graphicz = ls.getItem('graphics');
 
 
             //now we change graphics
-            if (graphicz == 'Mid-Ware') {
-                p2.removeCamera(camera);
-                p2.removeCamera(snapcam);
+            pipeline.removeCamera(camera);
+            pipeline.removeCamera(snapcam);
+            pipeline.removeCamera(freecam);
+
+            if (graphicz === 'High Fidelity') {
+                pipeline.bloomScale = 0.1; // Your p2 setting
+                pipeline.addCamera(camera);
+                pipeline.addCamera(snapcam);
                 dyCamera = true;
             }
-            else if (graphicz == 'High Fidelity') {
-                p2.addCamera(camera);
-                p2.addCamera(snapcam);
+            else if (graphicz === 'Mid-Ware') {
                 dyCamera = true;
             }
-            else if (graphicz == 'Low End') {
-                p2.removeCamera(camera);
-                p2.removeCamera(snapcam);
+            else { // 'Low End'
                 dyCamera = false;
+            }
+
+            // Re-attach freecam if the user is currently in free-look mode
+            if (scene.activeCamera === freecam) {
+                pipeline.bloomScale = 0.2; // Your original pipeline setting
+                pipeline.addCamera(freecam);
             }
         }
 
 
-        taggedMeshes = gT('courseCHILD');
         const binfo = ge('Binfo');
         const angvel = ge('angvel');
         const endx = gM("end");
@@ -2065,8 +2080,6 @@ var createScene = async function () {
 
 
         const waterbounds = water.getBoundingInfo().boundingBox.extendSizeWorld.y + water.getAbsolutePosition().y;//outermost top of the 
-
-        genBoxes.check(scene, taggedMeshes);
 
 
 
@@ -2101,7 +2114,7 @@ var createScene = async function () {
                 prevBallPos.copyFrom(ballPos);
             }
 
-            if (t_v > 0.5) {
+            if (t_v > 3 && hitANY) {
                 // Cast from slightly above the previous position down to the bottom of the current position
                 rayStart.set(prevBallPos.x, prevBallPos.y + ballRadius, prevBallPos.z);
                 rayEnd.set(ballPos.x, ballPos.y - ballRadius, ballPos.z);
@@ -2147,8 +2160,8 @@ var createScene = async function () {
                 }
                 else {
                     xyz = 1;
-                    let score = (t_score-(distfr*10)).toFixed(0);
-                    
+                    let score = (t_score - (distfr * 10)).toFixed(0);
+
                     setTimeout(() => {
                         genExplosion(ball.getAbsolutePosition(), scene);
                     }, 500);
@@ -2177,7 +2190,7 @@ var createScene = async function () {
                         if (Parse.User.current()) {
                             const levels = Parse.Object.extend("record");
                             const lve = new levels();
-                            lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'lost', score:score}).then((levels) => {
+                            lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'lost', score: score }).then((levels) => {
                                 console.log('saved info');
                             },
                                 (error) => {
@@ -2226,7 +2239,7 @@ var createScene = async function () {
                         if (Parse.User.current()) {
                             const levels = Parse.Object.extend("record");
                             const lve = new levels();
-                            lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'won', score:500}).then((levels) => {
+                            lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'won', score: 500 }).then((levels) => {
                                 console.log('saved info');
                             },
                                 (error) => {
@@ -2362,8 +2375,8 @@ var createScene = async function () {
                     }
                 }
                 else if (t_v > 0.07) {
-                    disball.innerHTML = distfr.toFixed(2) + ' units<br><sup> to hole</sup>';
                     if (stoppedx == true) {
+                        disball.innerHTML = distfr.toFixed(2) + ' units<br><sup> to hole</sup>';
                         genBoxTrail(1, ball.getAbsolutePosition());
                         inpointer.isVisible = false;
 
@@ -2410,12 +2423,12 @@ var createScene = async function () {
                     }
                 }
             }
-            else if(levelshower!=0 && isHolding === false){
+            else if (levelshower != 0 && isHolding === false) {
                 fctemp = 0;
                 levelshower = 0;
                 lshgui.height = '0px';
                 //keep holding for a few milliseconds more
-                if(putted == 'Standard') setTimeout(()=>{hitheight = 0}, 500)
+                if (putted == 'Standard') setTimeout(() => { hitheight = 0 }, 500)
             }
 
         });
@@ -2613,7 +2626,7 @@ var createScene = async function () {
                         nupper = curveAroundMid(xtrrx) * 0.1 * addup;
                     }
                     else {
-                        nupper = curveAroundMid(xtrrx) * (hitheight*10) * addup;
+                        nupper = curveAroundMid(xtrrx) * (hitheight * 10) * addup;
                     }
                     nupperadd.set(0, nupper, 0);
 
