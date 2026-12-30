@@ -313,7 +313,7 @@ engine.setHardwareScalingLevel(1 / dpr);
     imgProc.vignetteEnabled = true;
     imgProc.vignetteWeight = 1.8;
     imgProc.vignetteStretch = 0.5;
-    imgProc.vignetteColor = new Color4(0.05, 0.02, 0.1, 0);
+    imgProc.vignetteColor = new BABYLON.Color4(0.05, 0.02, 0.1, 0);
 
     pipeline.bloomEnabled = true;
     pipeline.bloomThreshold = 0.65;
