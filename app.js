@@ -2360,7 +2360,7 @@ var createScene = async function () {
                         if (!pulling_disk.isEnabled()) {
                             pulling_disk.setEnabled(true);
                         }
-                        if (disfr < 5) {
+                        if (distfr < 5) {
                             camera.lowerRadiusLimit = 2;
                         }
                         else { camera.lowerRadiusLimit = 7 }
@@ -2566,7 +2566,7 @@ var createScene = async function () {
             const pullLen = pullDelta.length();
             if (pullLen > 0.0001) {
                 const clampedLen = BABYLON.Scalar.Clamp(pullLen, 0.01, 9);
-                pullDelta.scaleToRef(clampedLen / pullLen, strr);
+                pullDelta.scaleToRef((clampedLen / pullLen)*0.5, strr);
             } else {
                 strr.set(0, 0, 0);
             }
