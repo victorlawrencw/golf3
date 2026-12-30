@@ -41,6 +41,7 @@
 		const lightrange = ['bright', 'natural', 'normal', 'Sunny Asf']
 		const bools = ["true", "false"];
 		const col_array = ['5px 0 0px 1px var(--blue)', '0 -5px 0 1px var(--pink)', '-5px 0 0 1px var(--orange)', '0 5px 0 1px var(--yellow)'];
+		const extras = ['High Fidelity', 'Low End', 'Mid-Ware'];
 
 		//
 		let unloadedcs = true;
@@ -115,7 +116,8 @@
 			putted = ls.getItem("puttz"),
 			dB = ls.getItem("dB"),
 			sskit = ls.getItem("shader_skit"),
-			lightingx = ls.getItem('lighting');
+			lightingx = ls.getItem('lighting'),
+			graphicz = ls.getItem('graphics')
 
 		{
 			//SOUND
@@ -136,6 +138,8 @@
 			if (sskit == null) { ls.setItem("shader_skit", "/&ast;&ast;SHADER STARTS HERE&ast;&ast;/") }
 			//LIGHTING
 			if (lightingx == null) { ls.setItem('lighting', 'bright') }
+			//GRAPHICS
+			if (graphicz == null) { ls.setItem('graphics', 'Mid-Ware') }
 		}
 
 		//re-read the data
@@ -149,6 +153,8 @@
 		dB = ls.getItem("dB");
 		sskit = ls.getItem("shader_skit");
 		lightingx = ls.getItem('lighting');
+		graphicz = ls.getItem('graphics');
+
 		let morgan;
 
 		function switchtabs(tab) {
@@ -453,6 +459,8 @@
 							id="xyzz"></span></button>
 					<button title="design of the digital putt" id="putt" class="blended">Putt<span>: </span><span
 							id="xyzz2"></span></button>
+					<button title="Mid or High Class graphics, your choice. high adds dynamic camera motion" id="graphicsbtn" class="blended">Graphics<span>: </span><span
+							id="xyzz5"></span></button>
 					<button title="glsl shader post process... for fun: coming soon" id="postProcess"
 						onclick="showToast('You Sure?', 2, 10000, function(){ge('pp?').style.display='block'; sdrtt()})"
 						class="blended">Post Processes</button>
@@ -744,6 +752,7 @@
 
 		ge("xyzz2").innerHTML = putted;
 		ge('xyzz3').innerHTML = putted;
+		ge('xyzz5').innerHTML = graphicz;
 
 		async function exormin() {
 			//this is the load more button(+10 courses)

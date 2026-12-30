@@ -70,6 +70,7 @@ const tempPos = new BABYLON.Vector3();
 let distfr = 'Loading?';
 let disball = ge('disball');
 let actt = false;
+let dyCamera = false
 
 
 const color1 = new BABYLON.Color3(0.0, 1.0, 0.1);//green
@@ -238,38 +239,19 @@ var createScene = async function () {
     }
 
     const pH = new BABYLON.PhysicsHelper(scene);
-    //arcCam();
 
     // Camera
-    function arcCam() {
-        const camera = new BABYLON.ArcRotateCamera("camera", 0, 1, 10, new BABYLON.Vector3(0, 0, 0), scene);
-        camera.minZ = 0.03;
-        camera.lowerBetaLimit = 0.4;
-        camera.upperBetaLimit = 1.2;
-        camera.wheelDeltaPercentage = 0.01;
-        camera.checkCollisions = true;
-        camera.collisionRadius = 1;
-        camera.allowUpsideDown = false;
-        camera.useAutoRotationBehavior = true;
-        camera.idleRotationSpeed = 1;
-        camera.idleRotationSpinupTime = 100;
-        camera.idleRotationWaitTime = 10000;
-        camera.ellipsoid = new BABYLON.Vector3(1, 1, 1);
-        //camera.attachControl(canvas, true);
-    }
-
-    //function followCam(){
     //const camera = new BABYLON.FollowCamera("mainCam", new BABYLON.Vector3(0,0,0), scene, null);
     const camera = new BABYLON.ArcRotateCamera("mainCam", 0, 1, 10, new BABYLON.Vector3(0, 0, 0), scene, null);
 
-    camera.radius = 15;
+    camera.radius = 11;
     camera.maxCameraSpeed = 20;
     camera.noRotationConstraint = false;
     camera.cameraAcceleration = 0.007;
     camera.lowerHeightOffsetLimit = 1;
     camera.upperHeightOffsetLimit = 20;
     camera.attachControl(canvas, true);
-    camera.upperRadiusLimit = 15;
+    camera.upperRadiusLimit = 13;
     camera.lowerRadiusLimit = 7;
     camera.useAutoRotationBehavior = true;
     const arb = camera.autoRotationBehavior;
@@ -318,11 +300,6 @@ var createScene = async function () {
     pipeline.bloomKernel = 64;
     pipeline.bloomScale = 0.2;
 
-    /*pipeline.depthOfFieldEnabled = true;
-    pipeline.depthOfFieldBlurLevel = DepthOfFieldEffectBlurLevel.Low;
-    pipeline.depthOfField.focusDistance = 2000;
-    pipeline.depthOfField.fStop = 2.8;*/
-
     pipeline.grainEnabled = true;
     pipeline.grain.intensity = 2;
     pipeline.grain.animated = false;
@@ -337,7 +314,74 @@ var createScene = async function () {
     arbsc.idleRotationSpinupTime = 700;
     arbsc.idleRotationWaitTime = 0;
 
+
+
+
+    const p2 = new BABYLON.DefaultRenderingPipeline("miniaturePipeline", true, scene, []);
+
+    {
+        //for the main camera and snapcam at high fidelity graphics
+        p2.depthOfFieldEnabled = true;
+        p2.depthOfFieldBlurLevel = BABYLON.DepthOfFieldEffectBlurLevel.Medium;
+        p2.depthOfField.fStop = 1.9;
+        p2.depthOfField.focalLength = 10;
+
+        p2.samples = 3;
+        p2.fxaaEnabled = true;
+
+        p2.imageProcessing.imageProcessingConfiguration = new BABYLON.ImageProcessingConfiguration();
+        p2.imageProcessingEnabled = true;
+        const iP2 = p2.imageProcessing;
+        iP2.toneMappingEnabled = true;
+        iP2.toneMappingType = BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;
+        iP2.contrast = 1.25;
+        iP2.exposure = 1.05;
+
+        iP2.colorCurvesEnabled = true;
+        if (iP2.colorCurves) {
+            iP2.colorCurves.globalSaturation = 35;
+        }
+
+        iP2.vignetteEnabled = true;
+        iP2.vignetteWeight = 1.8;
+        iP2.vignetteStretch = 0.5;
+        iP2.vignetteColor = new BABYLON.Color4(0.05, 0.02, 0.1, 0);
+
+        p2.bloomEnabled = true;
+        p2.bloomThreshold = 0.9;
+        p2.bloomWeight = 0.35;
+        p2.bloomKernel = 64;
+        p2.bloomScale = 0.1;
+
+        p2.grainEnabled = true;
+        p2.grain.intensity = 2;
+        p2.grain.animated = false;
+
+        p2.chromaticAberrationEnabled = true;
+        p2.chromaticAberration.aberrationAmount = 5
+    }
+
+
     scene.activeCamera = camera;
+
+    if (graphicz == 'Mid-Ware') {
+        p2.removeCamera(camera);
+        p2.removeCamera(snapcam);
+        dyCamera = true;
+    }
+    else if (graphicz == 'High Fidelity') {
+        p2.addCamera(camera);
+        p2.addCamera(snapcam);
+        dyCamera = true;
+    }
+    else if (graphicz == 'Low End') {
+        p2.removeCamera(camera);
+        p2.removeCamera(snapcam);
+        dyCamera = false;
+    }
+
+
+
 
 
     var elight = new BABYLON.DirectionalLight("Light1", new BABYLON.Vector3(1, -2, 1), scene);
@@ -928,12 +972,19 @@ var createScene = async function () {
             waterground.updateVerticesData(BABYLON.VertexBuffer.NormalKind, normals);
         }
 
-        // GPU updates all wave vertices in one uniform call
         //waterWavePlugin.time = timerr;
 
 
         //SPS PARTICLES EFFECT ANIMATION HERE
         if (spsMesh.isEnabled() == true) { SPS.setParticles() }
+        if (dyCamera) {
+            //dynamic motion to camera -- should also work simply, when te ball moves
+            if(ball && (camera.radius != distfr*2 && camera.radius != 10) && stoppedx == false){
+                //capture ball motion
+                if(distfr<5) camera.radius = distfr*2;
+                else camera.radius = 10
+            }
+        }
     });
 
 
@@ -954,15 +1005,12 @@ var createScene = async function () {
         const stagger = 0.25
 
         for (let i = 0; i < boxCount; i++) {
-            // Farthest box is index 4; nearest box (index 0) is 4 units behind it
             const distanceBehindFarthest = (boxCount - 1 - i) * spacing;
             const boxPos = farthestBoxPos - distanceBehindFarthest * stagger;
 
-            // Normalize position to a 0.0 - 1.0 progress value
             const rawProgress = (boxPos - minThreshold) / (maxThreshold - minThreshold);
             const progress = Math.max(0, Math.min(1, rawProgress));
 
-            // Divide 0.0 - 1.0 into 3 states (0, 1, 2)
             let state = 0;//STATE 1(0) is GREEN
             if (progress >= 0.66) {
                 state = 2; // State 3(2) (e.g., Red / Max)
@@ -1254,7 +1302,7 @@ var createScene = async function () {
 
 
 
-    
+
     ge('expertbtn').onclick = function () {
         settingsswitch('expert_mode', 'expertbtn');
         em = ls.getItem('expert_mode');
@@ -1292,7 +1340,7 @@ var createScene = async function () {
     }
 
 
-    
+
     assetsManager.onTaskSuccessObservable.add(async function (task) {
         realputter.setParent(null);
         //disable ball physics for a while
@@ -1956,6 +2004,28 @@ var createScene = async function () {
             }
         }
 
+        ge('graphicsbtn').onclick = function () {
+            let newgra = toggler(ls.getItem('graphics'), extras);
+
+            ge('xyzz5').innerHTML = newgra;
+            ls.setItem('graphics', newPutt);
+            graphicz = ls.getItem('graphics');
+
+
+            //now we change graphics
+            if (graphicz == 'Mid-Ware') {
+                p2.removeCamera(camera);
+                dyCamera = true;
+            }
+            else if (graphicz == 'High Fidelity') {
+                p2.addCamera(camera);
+                dyCamera = true;
+            }
+            else if (graphicz == 'Low End') {
+                p2.removeCamera(camera);
+                dyCamera = false;
+            }
+        }
 
 
         taggedMeshes = gT('courseCHILD');
@@ -2276,7 +2346,12 @@ var createScene = async function () {
                         if (!pulling_disk.isEnabled()) {
                             pulling_disk.setEnabled(true);
                         }
+                        if (disfr < 2) {
+                            camera.lowerRadiusLimit = 2;
+                        }
+                        else { camera.lowerRadiusLimit = 7 }
                         stoppedx = true;
+
                         //aimHelper.isVisible = true;
                         //aimHelper.setPoints([startlinex, new BABYLON.Vector3(0, 0, -0.4)]);
                     }
@@ -2423,7 +2498,6 @@ var createScene = async function () {
         else aimingLine.setEnabled(true);
         aimingLine.isPickable = false;
         aimingLine.alwaysSelectAsActiveMesh = true;
-        //aimingLine.renderingGroupId = 1;
         aimingLine.isVisible = false;
 
 
@@ -2431,18 +2505,15 @@ var createScene = async function () {
             aimingLine.position.copyFrom(tempPos);
             aimingLine.rotation.y = Math.atan2(impulseVector.x, impulseVector.z);
 
-            // 2. Calculate horizontal speed and vertical velocity
             const horizontalImpulse = Math.hypot(impulseVector.x, impulseVector.z);
             const v0Forward = horizontalImpulse / golfballmass;
             const v0Up = impulseVector.y / golfballmass;
 
-            // 3. Calculate flight time (halfway = 0.5)
             const a = 0.5 * gravity.y;
             const totalFlightTime = Math.max(0.2, -v0Up / a);
             const previewDuration = totalFlightTime * 0.5;
             const timeStep = previewDuration / (TOTAL_POINTS - 1);
 
-            // 4. Build offsets strictly in the local (0, y, z) plane so the ribbon never twists
             const offsets = [];
             let arcLength = 0;
             let prevY = 0;
@@ -2452,7 +2523,7 @@ var createScene = async function () {
                 const t = i * timeStep;
                 const y = v0Up * t + 0.5 * gravity.y * t * t;
                 const z = v0Forward * t;
-                const zOffset = z - (i * 0.001); // Subtract initial dummy Z
+                const zOffset = z - (i * 0.001);
 
                 offsets.push(0, y, zOffset, 0, y, zOffset);
 

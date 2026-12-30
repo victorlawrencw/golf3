@@ -1486,6 +1486,23 @@ function scaleCeilingDecimal(x, max = 3.6, steepness = 0.04) {
 
 
 
+                function arcCam() {
+        const camera = new BABYLON.ArcRotateCamera("camera", 0, 1, 10, new BABYLON.Vector3(0, 0, 0), scene);
+        camera.minZ = 0.03;
+        camera.lowerBetaLimit = 0.4;
+        camera.upperBetaLimit = 1.2;
+        camera.wheelDeltaPercentage = 0.01;
+        camera.checkCollisions = true;
+        camera.collisionRadius = 1;
+        camera.allowUpsideDown = false;
+        camera.useAutoRotationBehavior = true;
+        camera.idleRotationSpeed = 1;
+        camera.idleRotationSpinupTime = 100;
+        camera.idleRotationWaitTime = 15000;
+        camera.ellipsoid = new BABYLON.Vector3(1, 1, 1);
+    }
+
+
 
 
 
