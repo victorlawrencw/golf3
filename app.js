@@ -58,7 +58,7 @@ let idle2 = 1000 / 30;
 let currentrate;
 let isHolding = false;
 let isMobile = isMobileDevice();
-let maxlow = startbbx / 1.3;
+let maxlow = startbbx / 0.5;
 let rate = maxlow / 10;//ten levels of reaching lowest level of hitting, this one allows for more angular shots
 let hitheight = 0;
 let levelshower = 0;
@@ -67,10 +67,11 @@ let pointerObserver = null;
 let ballCollisionObserver = null;
 let gravity = new BABYLON.Vector3(0, -10, 0);
 const tempPos = new BABYLON.Vector3();
-let distfr = 'Loading?';
+let distfr = 0;
 let disball = ge('disball');
 let actt = false;
-let dyCamera = false
+let dyCamera = false;
+const t_score = 500;
 
 
 const color1 = new BABYLON.Color3(0.0, 1.0, 0.1);//green
@@ -979,9 +980,9 @@ var createScene = async function () {
         if (spsMesh.isEnabled() == true) { SPS.setParticles() }
         if (dyCamera) {
             //dynamic motion to camera -- should also work simply, when te ball moves
-            if(ball && (camera.radius != distfr*2 && camera.radius != 10) && stoppedx == false){
+            if (ball && (camera.radius != distfr * 2 && camera.radius != 10) && stoppedx == false) {
                 //capture ball motion
-                if(distfr<5) camera.radius = distfr*2;
+                if (distfr < 5) camera.radius = distfr * 2;
                 else camera.radius = 10
             }
         }
@@ -1858,8 +1859,8 @@ var createScene = async function () {
                     scene.onBeforeRenderObservable.addOnce(() => {
                         if (ball && ball.physicsBody) {
                             ball.physicsBody.disablePreStep = false;
-                            distfr = ball.getAbsolutePosition().subtract(gM('end').getAbsolutePosition()).length().toFixed(2);
-                            disball.innerHTML = distfr + ' units<br><sup> to hole</sup>';
+                            distfr = ball.getAbsolutePosition().subtract(gM('end').getAbsolutePosition()).length();
+                            disball.innerHTML = distfr.toFixed(2) + ' units<br><sup> to hole</sup>';
 
                             ge("play").disabled = false;
                             ge("pauseb").disabled = false;
@@ -1910,7 +1911,7 @@ var createScene = async function () {
         spect.position.copyFrom(ball.getAbsolutePosition());
         position_disk.edgesWidth = 2 + startbbx;
 
-        maxlow = startbbx / 1.3;
+        maxlow = startbbx*0.5;
         rate = maxlow / 10;
 
         //HERE CHECKPOINT!
@@ -2015,14 +2016,17 @@ var createScene = async function () {
             //now we change graphics
             if (graphicz == 'Mid-Ware') {
                 p2.removeCamera(camera);
+                p2.removeCamera(snapcam);
                 dyCamera = true;
             }
             else if (graphicz == 'High Fidelity') {
                 p2.addCamera(camera);
+                p2.addCamera(snapcam);
                 dyCamera = true;
             }
             else if (graphicz == 'Low End') {
                 p2.removeCamera(camera);
+                p2.removeCamera(snapcam);
                 dyCamera = false;
             }
         }
@@ -2082,7 +2086,7 @@ var createScene = async function () {
             if (++frameCounter % 4 === 0) {
                 binfo.innerHTML = newVEL;
                 angvel.innerHTML = newANG;
-                distfr = ball.getAbsolutePosition().subtract(endx.getAbsolutePosition()).length().toFixed(2)
+                distfr = ball.getAbsolutePosition().subtract(endx.getAbsolutePosition()).length();
                 isEND = ball.intersectsMesh(endx, false);
             }
 
@@ -2143,9 +2147,10 @@ var createScene = async function () {
                 }
                 else {
                     xyz = 1;
+                    let score = (t_score-(distfr*10)).toFixed(0);
+                    
                     setTimeout(() => {
-                        const exp = genExplosion(ball.getAbsolutePosition(), scene);
-                        exp.scaling.multiplyInPlace(new BABYLON.Vector3(1.4, 1.4, 1.4)); //BIGGER EXPLOSION
+                        genExplosion(ball.getAbsolutePosition(), scene);
                     }, 500);
 
                     setTimeout(() => {
@@ -2166,13 +2171,13 @@ var createScene = async function () {
                         const endtime = ((Date.now() - stt) / 1000).toFixed(2);
 
 
-                        ge('wintime').innerHTML = 'Time : ' + endtime + 's, Distance From hole: ' + distfr + ' units';
+                        ge('wintime').innerHTML = 'Time : ' + endtime + 's, Distance From hole: ' + distfr.toFixed(2) + ' units';
 
                         //Save to SERVER if user is logged in!
                         if (Parse.User.current()) {
                             const levels = Parse.Object.extend("record");
                             const lve = new levels();
-                            lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'lost' }).then((levels) => {
+                            lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'lost', score:score}).then((levels) => {
                                 console.log('saved info');
                             },
                                 (error) => {
@@ -2195,7 +2200,7 @@ var createScene = async function () {
                     setTimeout(() => {
                         let chp = state.get('checkpoint');
                         const exp = genExplosion(new BABYLON.Vector3(chp.x, chp.y, chp.z), scene);
-                        exp.scaling.multiplyInPlace(new BABYLON.Vector3(3, 3, 3)); //BIGGER EXPLOSION
+                        exp.scaling.multiplyInPlace(new BABYLON.Vector3(2, 2, 2)); //BIGGER EXPLOSION
                     }, 500);
 
                     //USER WIN
@@ -2221,7 +2226,7 @@ var createScene = async function () {
                         if (Parse.User.current()) {
                             const levels = Parse.Object.extend("record");
                             const lve = new levels();
-                            lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'won' }).then((levels) => {
+                            lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'won', score:500}).then((levels) => {
                                 console.log('saved info');
                             },
                                 (error) => {
@@ -2346,7 +2351,7 @@ var createScene = async function () {
                         if (!pulling_disk.isEnabled()) {
                             pulling_disk.setEnabled(true);
                         }
-                        if (disfr < 2) {
+                        if (disfr < 5) {
                             camera.lowerRadiusLimit = 2;
                         }
                         else { camera.lowerRadiusLimit = 7 }
@@ -2357,7 +2362,7 @@ var createScene = async function () {
                     }
                 }
                 else if (t_v > 0.07) {
-                    disball.innerHTML = distfr + ' units<br><sup> to hole</sup>';
+                    disball.innerHTML = distfr.toFixed(2) + ' units<br><sup> to hole</sup>';
                     if (stoppedx == true) {
                         genBoxTrail(1, ball.getAbsolutePosition());
                         inpointer.isVisible = false;
@@ -2405,10 +2410,12 @@ var createScene = async function () {
                     }
                 }
             }
-            else {
+            else if(levelshower!=0 && isHolding === false){
                 fctemp = 0;
                 levelshower = 0;
                 lshgui.height = '0px';
+                //keep holding for a few milliseconds more
+                if(putted == 'Standard') setTimeout(()=>{hitheight = 0}, 500)
             }
 
         });
@@ -2446,28 +2453,8 @@ var createScene = async function () {
 
 
 
-        const TOTAL_POINTS = 50; // Fixed vertex count for the aiming line
+        const TOTAL_POINTS = 25; // Fixed vertex count for the aiming line
         const DASH_SPACING = 0.2;
-
-        function calculateTrajectoryPoints(startPos, impulse, mass, gravity, percentage = 0.5) {
-            const v0 = impulse.scale(1 / mass);
-            const points = [];
-
-            const a = 0.5 * gravity.y;
-            const b = v0.y;
-            const totalFlightTime = Math.max(0.2, -b / a); // Exact time to return to launch elevation
-
-            const previewDuration = totalFlightTime * percentage;
-            const timeStep = previewDuration / (TOTAL_POINTS - 1);
-
-            for (let i = 0; i < TOTAL_POINTS; i++) {
-                const t = i * timeStep;
-                const displacement = v0.scale(t).add(gravity.scale(0.5 * t * t));
-                points.push(startPos.add(displacement));
-            }
-
-            return points;
-        }
 
 
         const initialPoints = Array.from(
@@ -2607,7 +2594,7 @@ var createScene = async function () {
 
                         //here we give it movement
                         pivotNode.position.z = startbbx + (distance * 0.1);//first distance
-                        torad = -BABYLON.Tools.ToRadians((distance / 4) * 45);;
+                        torad = -BABYLON.Tools.ToRadians((distance / 4) * 60);;
                         pivotNode.rotation.x = torad;
                     }
 
@@ -2615,9 +2602,6 @@ var createScene = async function () {
                         puttzz[pn].position.z = distance * (0.18 * (pn + 1));
                     }
                     tension(distance, puttzz[4].position.z)
-
-                    //sessionStorage.setItem('pull', pullpos);
-                    //console.log(pickResult.pickedPoint);    
 
                     if (xtrrx > 2) addup = 2;
                     else addup = 1;
@@ -2629,7 +2613,7 @@ var createScene = async function () {
                         nupper = curveAroundMid(xtrrx) * 0.1 * addup;
                     }
                     else {
-                        nupper = curveAroundMid(xtrrx) * (xtrrx / 4) * addup;
+                        nupper = curveAroundMid(xtrrx) * (hitheight*10) * addup;
                     }
                     nupperadd.set(0, nupper, 0);
 
@@ -2671,7 +2655,7 @@ var createScene = async function () {
             aimHelper.isVisible = false;
             aimingLine.isVisible = false;
 
-            if (puttzz[4].position.z > 0.2) {
+            if (puttzz[4].position.z > 0.15) {
                 //set as new checkpoint as well :)
                 let newpos = rvec(ball.position);
                 state.set('checkpoint', newpos);

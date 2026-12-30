@@ -537,9 +537,28 @@ function altyy(runx) {
     }
     randco.randx();
 
+        function calculateTrajectoryPoints(startPos, impulse, mass, gravity, percentage = 0.5) {
+            const v0 = impulse.scale(1 / mass);
+            const points = [];
 
+            const a = 0.5 * gravity.y;
+            const b = v0.y;
+            const totalFlightTime = Math.max(0.2, -b / a); // Exact time to return to launch elevation
+
+            const previewDuration = totalFlightTime * percentage;
+            const timeStep = previewDuration / (TOTAL_POINTS - 1);
+
+            for (let i = 0; i < TOTAL_POINTS; i++) {
+                const t = i * timeStep;
+                const displacement = v0.scale(t).add(gravity.scale(0.5 * t * t));
+                points.push(startPos.add(displacement));
+            }
+
+            return points;
+        }
 
             function tension(val, lastbox) {
+                
             //4 is the limit... the value is a float
             //0-4 both the boxes and the distance
             //let me write it mathematically and plainly first... this is still hard to understand
