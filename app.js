@@ -294,10 +294,10 @@ var createScene = async function () {
 
     pipeline.depthOfFieldEnabled = true;
     pipeline.depthOfFieldBlurLevel = BABYLON.DepthOfFieldEffectBlurLevel.Medium;
-    pipeline.depthOfField.fStop = 1.4;
-    pipeline.depthOfField.focalLength = 85;
+    pipeline.depthOfField.fStop = 1.9;
+    pipeline.depthOfField.focalLength = 10;
 
-    pipeline.samples = 4;
+    pipeline.samples = 3;
     pipeline.fxaaEnabled = true;
 
     pipeline.imageProcessing.imageProcessingConfiguration = new BABYLON.ImageProcessingConfiguration();
@@ -319,10 +319,10 @@ var createScene = async function () {
     imgProc.vignetteColor = new BABYLON.Color4(0.05, 0.02, 0.1, 0);
 
     pipeline.bloomEnabled = true;
-    pipeline.bloomThreshold = 0.65;
+    pipeline.bloomThreshold = 0.9;
     pipeline.bloomWeight = 0.35;
     pipeline.bloomKernel = 64;
-    pipeline.bloomScale = 0.5;
+    pipeline.bloomScale = 0.2;
 
     /*pipeline.depthOfFieldEnabled = true;
     pipeline.depthOfFieldBlurLevel = DepthOfFieldEffectBlurLevel.Low;
@@ -330,9 +330,11 @@ var createScene = async function () {
     pipeline.depthOfField.fStop = 2.8;*/
 
     pipeline.grainEnabled = true;
-    pipeline.grain.intensity = 8;
-    pipeline.grain.animated = true;
+    pipeline.grain.intensity = 2;
+    pipeline.grain.animated = false;
 
+    pipeline.chromaticAberrationEnabled = true;
+    pipeline.chromaticAberration.aberrationAmount = 5;
 
     const snapcam = new BABYLON.ArcRotateCamera('snapcam', 0, 0.8, 10, new BABYLON.Vector3(0, 0, 0), scene);
     snapcam.useAutoRotationBehavior = true;
@@ -485,7 +487,7 @@ var createScene = async function () {
     horizonplaner.isPickable = false;
 
     const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
-    pureColorMat.diffuseColor = new BABYLON.Color3(0.01, 0.05, 0.32);//BEST COLOR POSSIBLE
+    pureColorMat.diffuseColor = new BABYLON.Color3(0.0075, 0.0388, 0.25);//BEST COLOR POSSIBLE
     pureColorMat.specularColor = new BABYLON.Color3(0, 0, 0);
     pureColorMat.ambientColor = new BABYLON.Color3(0.031, 0.05, 0.26);
     pureColorMat.emissiveColor = new BABYLON.Color3(0.3375, 0.3375, 0.75);
