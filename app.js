@@ -74,7 +74,7 @@ let pointerObserver = null;
 let ballCollisionObserver = null;
 let gravity = new BABYLON.Vector3(0, -10, 0);
 const tempPos = new BABYLON.Vector3();
-let distfr = 0;
+let distfr = 'Loading?';
 let disball = ge('disball');
 
 
@@ -1306,6 +1306,9 @@ var createScene = async function () {
         const bwhite = BABYLON.Color3.White();
         task.loadedMeshes[0].computeWorldMatrix(true);
         task.loadedMeshes.forEach(xf => xf.computeWorldMatrix(true));
+        ge("play").disabled = true;
+        ge("pauseb").disabled = true;
+        ge("captureb").disabled = true;
 
         //still dont understand why I did this, removed their parent, and set positions to their own positions???
         /*if (courseloc == 'https://golf3.onrender.com/boredApes.glb/') {
@@ -1345,9 +1348,6 @@ var createScene = async function () {
             startloc = stmesh.getAbsolutePosition().clone();
             tempPos.copyFrom(startloc);
 
-            ge("play").disabled = false;
-            ge("pauseb").disabled = false;
-            ge("captureb").disabled = false;
             if (putted == 'Boxes') pulser.isVisible = true;
 
             let bbx;
@@ -1816,8 +1816,12 @@ var createScene = async function () {
                     scene.onBeforeRenderObservable.addOnce(() => {
                         if (ball && ball.physicsBody) {
                             ball.physicsBody.disablePreStep = false;
-                            ball.getAbsolutePosition().subtract(gM('end').getAbsolutePosition()).length().toFixed(2);
-                            disball.innerHTML = distfr + ' units<br><sup> to hole</sup>'
+                            distfr = ball.getAbsolutePosition().subtract(gM('end').getAbsolutePosition()).length().toFixed(2);
+                            disball.innerHTML = distfr + ' units<br><sup> to hole</sup>';
+
+                            ge("play").disabled = false;
+                            ge("pauseb").disabled = false;
+                            ge("captureb").disabled = false;
                         }
                     });
 
