@@ -114,7 +114,7 @@ function sch(key, val, exec) {
     if (exec) exec();
     return false;
 }
-var createDefaultEngine = function () { return new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true, disableWebGL2Support: false }); };
+var createDefaultEngine = function () { return new BABYLON.Engine(canvas, graphicz !== 'High Fidelity', { preserveDrawingBuffer: true, stencil: true, disableWebGL2Support: false }); };
 var createScene = async function () {
     //await audioEngine = new BABYLON.AudioEngine();
     const audioEngine = await BABYLON.CreateAudioEngineAsync();
@@ -274,8 +274,8 @@ var createScene = async function () {
     pipeline.depthOfField.fStop = 1.9;
     pipeline.depthOfField.focalLength = 10;
 
-    pipeline.samples = 3;
-    pipeline.fxaaEnabled = true;
+    pipeline.samples = 2;
+    //pipeline.fxaaEnabled = true;
 
     pipeline.imageProcessing.imageProcessingConfiguration = new BABYLON.ImageProcessingConfiguration();
     pipeline.imageProcessingEnabled = true;
@@ -318,64 +318,66 @@ var createScene = async function () {
 
 
 
-   /* const p2 = new BABYLON.DefaultRenderingPipeline("p2", true, scene, []);
-
-    {
-        //for the main camera and snapcam at high fidelity graphics
-        p2.depthOfFieldEnabled = true;
-        p2.depthOfFieldBlurLevel = BABYLON.DepthOfFieldEffectBlurLevel.Medium;
-        p2.depthOfField.fStop = 1.9;
-        p2.depthOfField.focalLength = 10;
-
-        p2.samples = 3;
-        p2.fxaaEnabled = true;
-
-        p2.imageProcessing.imageProcessingConfiguration = new BABYLON.ImageProcessingConfiguration();
-        p2.imageProcessingEnabled = true;
-        const iP2 = p2.imageProcessing;
-        iP2.toneMappingEnabled = true;
-        iP2.toneMappingType = BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;
-        iP2.contrast = 1.25;
-        iP2.exposure = 1.05;
-
-        iP2.colorCurvesEnabled = true;
-        if (iP2.colorCurves) {
-            iP2.colorCurves.globalSaturation = 35;
-        }
-
-        iP2.vignetteEnabled = true;
-        iP2.vignetteWeight = 1.8;
-        iP2.vignetteStretch = 0.5;
-        iP2.vignetteColor = new BABYLON.Color4(0.05, 0.02, 0.1, 0);
-
-        p2.bloomEnabled = true;
-        p2.bloomThreshold = 0.9;
-        p2.bloomWeight = 0.35;
-        p2.bloomKernel = 64;
-        p2.bloomScale = 0.1;
-
-        p2.grainEnabled = true;
-        p2.grain.intensity = 2;
-        p2.grain.animated = false;
-
-        p2.chromaticAberrationEnabled = true;
-        p2.chromaticAberration.aberrationAmount = 5
-    }
-    */
+    /* const p2 = new BABYLON.DefaultRenderingPipeline("p2", true, scene, []);
+ 
+     {
+         //for the main camera and snapcam at high fidelity graphics
+         p2.depthOfFieldEnabled = true;
+         p2.depthOfFieldBlurLevel = BABYLON.DepthOfFieldEffectBlurLevel.Medium;
+         p2.depthOfField.fStop = 1.9;
+         p2.depthOfField.focalLength = 10;
+ 
+         p2.samples = 3;
+         p2.fxaaEnabled = true;
+ 
+         p2.imageProcessing.imageProcessingConfiguration = new BABYLON.ImageProcessingConfiguration();
+         p2.imageProcessingEnabled = true;
+         const iP2 = p2.imageProcessing;
+         iP2.toneMappingEnabled = true;
+         iP2.toneMappingType = BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;
+         iP2.contrast = 1.25;
+         iP2.exposure = 1.05;
+ 
+         iP2.colorCurvesEnabled = true;
+         if (iP2.colorCurves) {
+             iP2.colorCurves.globalSaturation = 35;
+         }
+ 
+         iP2.vignetteEnabled = true;
+         iP2.vignetteWeight = 1.8;
+         iP2.vignetteStretch = 0.5;
+         iP2.vignetteColor = new BABYLON.Color4(0.05, 0.02, 0.1, 0);
+ 
+         p2.bloomEnabled = true;
+         p2.bloomThreshold = 0.9;
+         p2.bloomWeight = 0.35;
+         p2.bloomKernel = 64;
+         p2.bloomScale = 0.1;
+ 
+         p2.grainEnabled = true;
+         p2.grain.intensity = 2;
+         p2.grain.animated = false;
+ 
+         p2.chromaticAberrationEnabled = true;
+         p2.chromaticAberration.aberrationAmount = 5
+     }
+     */
 
 
 
     scene.activeCamera = camera;
 
     if (graphicz === 'High Fidelity') {
-        pipeline.bloomScale = 0.1; // Your p2 setting
+        pipeline.bloomScale = 0.1;
+        pipeline.samples = 3;
         pipeline.addCamera(camera);
         pipeline.addCamera(snapcam);
         dyCamera = true;
-    } 
+    }
     else if (graphicz === 'Mid-Ware') {
+        pipeline.samples = 1;
         dyCamera = true;
-    } 
+    }
     else { // 'Low End'
         dyCamera = false;
     }
@@ -515,39 +517,29 @@ var createScene = async function () {
     horizonplaner.rotation.x = Math.PI / 2;
     horizonplaner.isPickable = false;
 
+    /*const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
+    pureColorMat.diffuseColor = new BABYLON.Color3(0.0075, 0.0388, 0.25);//BEST COLOR POSSIBLE
+    pureColorMat.specularColor = new BABYLON.Color3(0, 0, 0);
+    pureColorMat.ambientColor = new BABYLON.Color3(0.031, 0.05, 0.26);
+    pureColorMat.emissiveColor = new BABYLON.Color3(0.3375, 0.3375, 0.75);
+    pureColorMat.specularPower = 0;
+    waterground.material = pureColorMat*/
+
+    const waterWavePlugin = new WaterWavePlugin(waterWaveMat, 300 / (isMobile ? 12 : 25));
+    waterground.material = waterWaveMat;
+
+
     const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
     pureColorMat.diffuseColor = new BABYLON.Color3(0.0075, 0.0388, 0.25);//BEST COLOR POSSIBLE
     pureColorMat.specularColor = new BABYLON.Color3(0, 0, 0);
     pureColorMat.ambientColor = new BABYLON.Color3(0.031, 0.05, 0.26);
     pureColorMat.emissiveColor = new BABYLON.Color3(0.3375, 0.3375, 0.75);
     pureColorMat.specularPower = 0;
-    waterground.material = pureColorMat;
     horizonplaner.material = pureColorMat
 
-    /*
-        const waterShaderMat = new BABYLON.ShaderMaterial("waterWaveMat", scene, "waterWave", {
-        attributes: ["position"],
-        uniforms: ["worldViewProjection", "time", "baseColor", "crestColor"]
-    });
-    
-    // Matches your original pureColorMat emissive/ambient blue tones
-    waterShaderMat.setColor3("baseColor", new BABYLON.Color3(0.3526, 0.4795, 0.86));
-    waterShaderMat.setColor3("crestColor", new BABYLON.Color3(0.55, 0.70, 0.98));
-    waterShaderMat.setFloat("time", 0.0);
-    
-    waterground.material = waterShaderMat;
-
-
-    const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
-    pureColorMat.diffuseColor = new BABYLON.Color3(0.0, 0.013, 0.1);
-    pureColorMat.specularColor = new BABYLON.Color3(0, 0, 0);
-    pureColorMat.ambientColor = new BABYLON.Color3(0.031, 0.05, 0.26);
-    pureColorMat.emissiveColor = new BABYLON.Color3(0.3526, 0.4795, 0.86);
-    pureColorMat.specularPower = 0;
-
     // Clone pureColorMat for the animated water so horizonplaner stays flat
-    const waterWaveMat = pureColorMat.clone("waterWaveMat");
-    const waterWavePlugin = new WaterWavePlugin(waterWaveMat);*/
+    //const waterWaveMat = pureColorMat.clone("waterWaveMat");
+    //const waterWavePlugin = new WaterWavePlugin(waterWaveMat);
 
     ge('lighth').onclick = changelight;
     ge('lightbtn').onclick = changelight;
@@ -953,7 +945,7 @@ var createScene = async function () {
         pulser.scaleX = scale;
         pulser.scaleY = scale;
 
-        if (++counterwater % 2 === 0) {
+        /*if (++counterwater % 2 === 0) {
             timerr += 0.025 * dt;
             for (let i = 0; i < numberOfVertices; i++) {
                 const x = positions[i * 3];
@@ -972,9 +964,9 @@ var createScene = async function () {
             let normals = waterground.getVerticesData(BABYLON.VertexBuffer.NormalKind);
             BABYLON.VertexData.ComputeNormals(positions, indices, normals);
             waterground.updateVerticesData(BABYLON.VertexBuffer.NormalKind, normals);
-        }
+        }*/
 
-        //waterWavePlugin.time = timerr;
+        waterWavePlugin.time = timerr;
 
 
         //SPS PARTICLES EFFECT ANIMATION HERE
@@ -1436,7 +1428,9 @@ var createScene = async function () {
             water.position.y = (min.y);//the most lowest meshes' end, this ensures the ball hits the limit fast enough
             gM('grassHolder').position.y = min.y;
             waterground.position.y = (min.y + (startbbx));
+            horizonplaner.unfreezeWorldMatrix();
             horizonplaner.position.y = min.y - 2;
+            horizonplaner.freezeWorldMatrix();
 
             //camera.radius = bbxz;
             camera.lowerBetaLimit = 0.05;
@@ -2028,12 +2022,14 @@ var createScene = async function () {
             pipeline.removeCamera(freecam);
 
             if (graphicz === 'High Fidelity') {
-                pipeline.bloomScale = 0.1; // Your p2 setting
+                pipeline.bloomScale = 0.1;
+                pipeline.samples = 3;
                 pipeline.addCamera(camera);
                 pipeline.addCamera(snapcam);
                 dyCamera = true;
             }
             else if (graphicz === 'Mid-Ware') {
+                pipeline.samples = 1;
                 dyCamera = true;
             }
             else { // 'Low End'
@@ -2042,7 +2038,8 @@ var createScene = async function () {
 
             // Re-attach freecam if the user is currently in free-look mode
             if (scene.activeCamera === freecam) {
-                pipeline.bloomScale = 0.2; // Your original pipeline setting
+                pipeline.bloomScale = 0.2;
+                pipeline.samples = 4;
                 pipeline.addCamera(freecam);
             }
         }
@@ -2114,7 +2111,7 @@ var createScene = async function () {
                 prevBallPos.copyFrom(ballPos);
             }
 
-            if (t_v > 3 && hitANY) {
+            if (t_v > 2) {
                 // Cast from slightly above the previous position down to the bottom of the current position
                 rayStart.set(prevBallPos.x, prevBallPos.y + ballRadius, prevBallPos.z);
                 rayEnd.set(ballPos.x, ballPos.y - ballRadius, ballPos.z);

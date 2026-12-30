@@ -677,6 +677,10 @@ function genClouds(scene, shadowGenerator) {
     // Wind direction and speed
     const wind = new BABYLON.Vector3(0.07, 0, 0.04);
 
+
+    const pos = new BABYLON.Vector3(), scl = new BABYLON.Vector3();
+    const rot = new BABYLON.Quaternion(), mtx = new BABYLON.Matrix();
+
     // Create moving cloud patches
     for (let p = 0; p < numPatches; p++) {
         const patch = {
@@ -774,55 +778,18 @@ function genClouds(scene, shadowGenerator) {
         }
 
         for (let i = 0; i < instances.length; i++) {
-            const cloud = instances[i];
-            const patch = cloud.patch;
-
-            // Individual puff turbulence
-            const swayX =
-                Math.sin(cloudTime * 0.7 + cloud.phase) *
-                cloud.sway;
-
-            const swayY =
-                Math.sin(cloudTime * 0.45 + cloud.phase * 2) *
-                0.45;
-
-            const swayZ =
-                Math.cos(cloudTime * 0.6 + cloud.phase) *
-                cloud.sway;
-
-            const position = patch.position.add(
-                new BABYLON.Vector3(
-                    cloud.localPosition.x + swayX,
-                    cloud.localPosition.y + swayY,
-                    cloud.localPosition.z + swayZ
-                )
-            );
-
-            // Slight rolling motion, like soft floating cloud fragments
-            const rotation = BABYLON.Quaternion.FromEulerAngles(
-                Math.sin(cloudTime * 0.35 + cloud.phase) * 0.08,
-                cloud.rotation.y +
-                Math.sin(cloudTime * 0.2 + cloud.phase) * 0.15,
-                Math.cos(cloudTime * 0.3 + cloud.phase) * 0.08
-            );
-
-            const scale = cloud.scale.clone();
-
-            // Subtle breathing or volume change
-            const breathing =
-                1 + Math.sin(cloudTime * 0.5 + cloud.phase) * 0.04;
-
-            scale.x *= breathing;
-            scale.y *= breathing;
-            scale.z *= breathing;
-
-            const matrix = BABYLON.Matrix.Compose(
-                scale,
-                rotation,
-                position
-            );
-
-            matrix.copyToArray(matricesData, i * 16);
+            const c = instances[i], p = c.patch.position, l = c.localPosition, t = cloudTime;
+            pos.set(
+                p.x + l.x + Math.sin(t * 0.7 + c.phase) * c.sway,
+                p.y + l.y + Math.sin(t * 0.45 + c.phase * 2) * 0.45,
+                p.z + l.z + Math.cos(t * 0.6 + c.phase) * c.sway);
+            BABYLON.Quaternion.FromEulerAnglesToRef(
+                Math.sin(t * 0.35 + c.phase) * 0.08,
+                c.rotation.y + Math.sin(t * 0.2 + c.phase) * 0.15,
+                Math.cos(t * 0.3 + c.phase) * 0.08, rot);
+            c.scale.scaleToRef(1 + Math.sin(t * 0.5 + c.phase) * 0.04, scl);
+            BABYLON.Matrix.ComposeToRef(scl, rot, pos, mtx);
+            mtx.copyToArray(matricesData, i * 16);
         }
 
         // Tell Babylon.js that the dynamic instance buffer changed
@@ -1294,7 +1261,7 @@ class WaterWavePlugin extends BABYLON.MaterialPluginBase {
     getUniforms() {
         return {
             ubo: [{ name: "waveTime", size: 1, type: "float" },
-                  { name: "waveStep", size: 1, type: "float" }],
+            { name: "waveStep", size: 1, type: "float" }],
             vertex: "uniform float waveTime; uniform float waveStep;"
         };
     }
