@@ -415,13 +415,6 @@ var createScene = async function () {
     altBallMat.reflectivityColor = new BABYLON.Color3(1, 1, 1);
     altBallMat.baseColor = new BABYLON.Color3(.98, .98, .98);
 
-    var watermat = new BABYLON.StandardMaterial('water', scene);
-    watermat.diffuseColor = new BABYLON.Color3(0.1, 0.61, 0.9);
-    watermat.specularColor = new BABYLON.Color3(0, 0, 0);
-    watermat.specularPower = 0.2;
-    watermat.backfaceCulling = false;
-    watermat.alpha = 0;
-
     var pullmat = new BABYLON.StandardMaterial("null", scene);
     pullmat.alpha = 0;
 
@@ -472,10 +465,9 @@ var createScene = async function () {
 
     var water = BABYLON.MeshBuilder.CreateBox('water', { width: 500, height: 0.5, depth: 500 }, scene);
     water.position.y = 0;
-    water.material = watermat;
-    /*wateragg = new BABYLON.PhysicsAggregate(water, BABYLON.PhysicsShapeType.BOX, { restitution: 0, friction: 15, mass: 0 }, scene);
-    wateragg.body.setPrestepType(BABYLON.PhysicsPrestepType.TELEPORT);*/
     water.isPickable = false;
+    water.isVisible = false;
+    water.visibility = 0;
 
 
     let waterground = BABYLON.MeshBuilder.CreateGround('wave', { width: 300, height: 300, subdivisions: isMobile ? 12 : 25, updatable: true }, scene);
