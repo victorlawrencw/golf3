@@ -290,7 +290,7 @@ var createScene = async function () {
     const freecam = new BABYLON.FreeCamera('free cam', BABYLON.Vector3.Zero(), scene);
 
 
-    const pipeline = new BABYLON.DefaultRenderingPipeline("miniaturePipeline", true, scene, [freecam]);
+    const pipeline = new BABYLON.DefaultRenderingPipeline("miniaturePipeline", true, scene, []);
 
     pipeline.depthOfFieldEnabled = true;
     pipeline.depthOfFieldBlurLevel = BABYLON.DepthOfFieldEffectBlurLevel.Medium;
@@ -834,12 +834,15 @@ var createScene = async function () {
             camera.detachControl(canvas)
             freecam.attachControl(canvas, true);
             freecam.target = gM('ball').getAbsolutePosition();
+
+            pipeline.addCamera(freecam);
             showToast('Wander your eyes', 1, 2000);
             if (putted == 'Boxes') { pulser.isVisible = false }
         }
         else {
             showToast('Gaze upon thy ball!', 1, 2000);
             if (putted == 'Boxes') { pulser.isVisible = true }
+            pipeline.removeCamera(freecam);
             scene.activeCamera = camera;
             freecam.detachControl(canvas)
             camera.attachControl(canvas, true);
