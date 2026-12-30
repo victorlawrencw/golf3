@@ -301,7 +301,7 @@ engine.setHardwareScalingLevel(1 / dpr);
     pipeline.imageProcessingEnabled = true;
     const imgProc = pipeline.imageProcessing;
     imgProc.toneMappingEnabled = true;
-    imgProc.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
+    imgProc.toneMappingType = BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;
     imgProc.contrast = 1.25;
     imgProc.exposure = 1.05;
 
