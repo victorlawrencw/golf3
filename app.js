@@ -74,6 +74,7 @@ let pointerObserver = null;
 let ballCollisionObserver = null;
 let gravity = new BABYLON.Vector3(0, -10, 0);
 const tempPos = new BABYLON.Vector3();
+let distfr = 0;
 
 
 const color1 = new BABYLON.Color3(0.0, 1.0, 0.1);//green
@@ -197,8 +198,8 @@ var createScene = async function () {
     engine.enableOfflineSupport = false;
     //engine.setHardwareScalingLevel(isMobile ? 2.0 : Math.max(0.75, 1 / window.devicePixelRatio));//high res test
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-engine.setHardwareScalingLevel(1 / dpr);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    engine.setHardwareScalingLevel(1 / dpr);
 
     const phs = { mass: golfballmass, restitution: 0.1, friction: 40 }; //Almost the mass of a real golf
 
@@ -287,7 +288,7 @@ engine.setHardwareScalingLevel(1 / dpr);
 
     const freecam = new BABYLON.FreeCamera('free cam', BABYLON.Vector3.Zero(), scene);
 
-    
+
     const pipeline = new BABYLON.DefaultRenderingPipeline("miniaturePipeline", true, scene, [freecam]);
 
     pipeline.depthOfFieldEnabled = true;
@@ -298,6 +299,7 @@ engine.setHardwareScalingLevel(1 / dpr);
     pipeline.samples = 4;
     pipeline.fxaaEnabled = true;
 
+    pipeline.imageProcessing.imageProcessingConfiguration = new BABYLON.ImageProcessingConfiguration();
     pipeline.imageProcessingEnabled = true;
     const imgProc = pipeline.imageProcessing;
     imgProc.toneMappingEnabled = true;
@@ -482,7 +484,7 @@ engine.setHardwareScalingLevel(1 / dpr);
     horizonplaner.isPickable = false;
 
     const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
-    pureColorMat.diffuseColor = new BABYLON.Color3(0.0, 0.013, 0.1);//BEST COLOR POSSIBLE
+    pureColorMat.diffuseColor = new BABYLON.Color3(0.01, 0.05, 0.32);//BEST COLOR POSSIBLE
     pureColorMat.specularColor = new BABYLON.Color3(0, 0, 0);
     pureColorMat.ambientColor = new BABYLON.Color3(0.031, 0.05, 0.26);
     pureColorMat.emissiveColor = new BABYLON.Color3(0.3375, 0.3375, 0.75);
@@ -698,7 +700,7 @@ engine.setHardwareScalingLevel(1 / dpr);
 
     //load default course :)
     if (courseloc == undefined) { courseloc = 'https://golf3.onrender.com/boredApes.glb/' }
-  
+
     if (courseloc.indexOf('/') > -1) {
         var rooturl = courseloc.slice(0, courseloc.lastIndexOf('/'));
         var filename = courseloc.slice(courseloc.lastIndexOf('/') + 1);
@@ -1368,7 +1370,7 @@ engine.setHardwareScalingLevel(1 / dpr);
             startsize = startbbx;
 
             //realputter.scaling.setAll(startbbx * 20);//set imported putter size
-            
+
             xyz = 0;
             let bbxz;
             if (bbx > bbz) {
@@ -1397,17 +1399,17 @@ engine.setHardwareScalingLevel(1 / dpr);
 
             if (gM('ball') == null) {
 
-            //set the size and height once!!!!
-            realputterh = setSize(realputter, 'y', startbbx * 18);
-            pivotNode.setParent(spect);
-            pivotNode.position = new BABYLON.Vector3(0, realputterh, 0);
+                //set the size and height once!!!!
+                realputterh = setSize(realputter, 'y', startbbx * 18);
+                pivotNode.setParent(spect);
+                pivotNode.position = new BABYLON.Vector3(0, realputterh, 0);
 
-            realputter.setParent(pivotNode);
-            realputter.position = new BABYLON.Vector3(0, realputterh - (startbbx * 2), 0); // Adjust Y if the mesh origin is at its center vs bottom
+                realputter.setParent(pivotNode);
+                realputter.position = new BABYLON.Vector3(0, realputterh - (startbbx * 2), 0); // Adjust Y if the mesh origin is at its center vs bottom
 
-            realputter.rotation = new BABYLON.Vector3(Math.PI, 0, 0);
+                realputter.rotation = new BABYLON.Vector3(Math.PI, 0, 0);
 
-            setSize(voxelBALL, 'y', startbbx);//set imported ball size
+                setSize(voxelBALL, 'y', startbbx);//set imported ball size
 
                 switch (gshape) {
                     case null:
@@ -1813,6 +1815,8 @@ engine.setHardwareScalingLevel(1 / dpr);
                     scene.onBeforeRenderObservable.addOnce(() => {
                         if (ball && ball.physicsBody) {
                             ball.physicsBody.disablePreStep = false;
+                            ball.getAbsolutePosition().subtract(gM('end').getAbsolutePosition()).length().toFixed(2);
+                            disball.innerHTML = distfr + ' units<br><sup> to hole</sup>'
                         }
                     });
 
@@ -1965,7 +1969,6 @@ engine.setHardwareScalingLevel(1 / dpr);
         let frameCounter = 0;
         let fctemp = 0;
         let isEND = false;
-        let distfr = 0;
 
 
         const havokRayResult = new BABYLON.PhysicsRaycastResult();
@@ -2186,7 +2189,7 @@ engine.setHardwareScalingLevel(1 / dpr);
                     if (resetalready == false) {
                         setTimeout(
                             function () {
-                              ball.physicsBody.disablePreStep = true;
+                                ball.physicsBody.disablePreStep = true;
                                 ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
                                 ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
 
@@ -2205,7 +2208,7 @@ engine.setHardwareScalingLevel(1 / dpr);
                                                 camera.lockedTarget = ball;
                                                 spsMesh.isVisible = true;
                                                 animswitch = 0;
-                                          ball.physicsBody.disablePreStep = false;
+                                                ball.physicsBody.disablePreStep = false;
                                                 stoppedx = false;
                                                 resetalready = false;
                                                 if (putted == "Boxes") {
@@ -2547,7 +2550,7 @@ engine.setHardwareScalingLevel(1 / dpr);
                         //Use the xtrr to also calculate hit point, high power will hit lower on the ball for more range[3.8max]
                         hitheight = (xtrrx / 4) * (startbbx * 0.75);//the lowest it can hit is center-bottom of the ball; 0.something
 
-                        nupper = curveAroundMid(xtrrx) * 0.1*addup;
+                        nupper = curveAroundMid(xtrrx) * 0.1 * addup;
                     }
                     else {
                         nupper = curveAroundMid(xtrrx) * (xtrrx / 4) * addup;
@@ -3004,13 +3007,13 @@ engine.setHardwareScalingLevel(1 / dpr);
 
 
         //if (ball && ball.physicsBody && startloc) {
-            ball.physicsBody.disablePreStep = true;
-            ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
-            ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
-            ball.position = startloc;
-            ball.isVisible = true;
-            camera.lockedTarget = ball;
-            ball.physicsBody.disablePreStep = false;
+        ball.physicsBody.disablePreStep = true;
+        ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
+        ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
+        ball.position = startloc;
+        ball.isVisible = true;
+        camera.lockedTarget = ball;
+        ball.physicsBody.disablePreStep = false;
         //}
 
         taggedM.length = 0
