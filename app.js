@@ -2118,46 +2118,53 @@ var createScene = async function () {
 
             }
             else if (isEND == true && xyz == 0 && kicked != 0) {
-                setTimeout(() => {
-                    let chp = state.get('checkpoint');
-                    const exp = genExplosion(new BABYLON.Vector3(chp.x, chp.y, chp.z), scene);
-                    exp.scaling.multiplyInPlace(new BABYLON.Vector3(3, 3, 3)); //BIGGER EXPLOSION
-                }, 500);
+                //VERIFY AGAIN
+                if (ball.intersectsMesh(endx, true) == false) {
+                    //do nothing at all
+                }
 
-                //USER WIN
+                else {
+                    setTimeout(() => {
+                        let chp = state.get('checkpoint');
+                        const exp = genExplosion(new BABYLON.Vector3(chp.x, chp.y, chp.z), scene);
+                        exp.scaling.multiplyInPlace(new BABYLON.Vector3(3, 3, 3)); //BIGGER EXPLOSION
+                    }, 500);
 
-                //Calculate finish time
-                const stt = parseInt(sessionStorage.getItem('start time'));
-                const endtime = ((Date.now() - stt) / 1000).toFixed(2);
+                    //USER WIN
 
-                setTimeout(() => {
-                    music.setVolume(1);
-                    ge('losewinin').innerHTML = "YOU WIN";
-                    ge('losewinin').style.color = "var(--green)";
-                    ge("won").style.display = "flex";
-                    camera.useAutoRotationBehavior = true;
+                    //Calculate finish time
+                    const stt = parseInt(sessionStorage.getItem('start time'));
+                    const endtime = ((Date.now() - stt) / 1000).toFixed(2);
 
-
-                    ge('wintime').innerHTML = 'Time :- ' + endtime + ' seconds';
-
-                    xyz = 1;
-
-                    //ask if user wants to replay or go to menu to load a new course
+                    setTimeout(() => {
+                        music.setVolume(1);
+                        ge('losewinin').innerHTML = "YOU WIN";
+                        ge('losewinin').style.color = "var(--green)";
+                        ge("won").style.display = "flex";
+                        camera.useAutoRotationBehavior = true;
 
 
-                    //Save to SERVER if user is logged in!
-                    if (Parse.User.current()) {
-                        const levels = Parse.Object.extend("record");
-                        const lve = new levels();
-                        lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'won' }).then((levels) => {
-                            console.log('saved info');
-                        },
-                            (error) => {
-                                console.log(error)
-                            }
-                        );
-                    }
-                }, 2000)
+                        ge('wintime').innerHTML = 'Time :- ' + endtime + ' seconds';
+
+                        xyz = 1;
+
+                        //ask if user wants to replay or go to menu to load a new course
+
+
+                        //Save to SERVER if user is logged in!
+                        if (Parse.User.current()) {
+                            const levels = Parse.Object.extend("record");
+                            const lve = new levels();
+                            lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'won' }).then((levels) => {
+                                console.log('saved info');
+                            },
+                                (error) => {
+                                    console.log(error)
+                                }
+                            );
+                        }
+                    }, 2000)
+                }
             }
             else {
                 //Break the funtion if its already a win or a loss
