@@ -1,10 +1,3 @@
-/**
- * Determines the state (0, 1, or 2) for each of the 5 boxes.
- * @param {number} farthestBoxPos - Current axis position of the farthest box (index 4).
- * @param {number} minThreshold   - Axis position where State 1 begins.
- * @param {number} maxThreshold   - Axis position where State 2 (final state) is reached.
- * @returns {number[]} Array of 5 states [nearest ... farthest]
- */
 //////
 /////
 /////
@@ -76,6 +69,7 @@ let gravity = new BABYLON.Vector3(0, -10, 0);
 const tempPos = new BABYLON.Vector3();
 let distfr = 'Loading?';
 let disball = ge('disball');
+let actt = false;
 
 
 const color1 = new BABYLON.Color3(0.0, 1.0, 0.1);//green
@@ -1889,13 +1883,12 @@ var createScene = async function () {
         labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
         //pivotNode.setParent(puttzz[1]);//IT SHOULD FOLLOW THE LAST PUTT WHEN MOVING, SO PUTT IS THE PARENT
 
-        var actt = false;
 
 
 
         ball.physicsBody.setLinearVelocity(new BABYLON.Vector3(0, 0, 0));
-        ball.physicsBody.linearDamping = 15;
-        ball.physicsBody.angularDamping = 15;
+        ball.physicsBody.linearDamping = 5;
+        ball.physicsBody.angularDamping = 5;
 
 
         {
