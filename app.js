@@ -2191,7 +2191,7 @@ var createScene = async function () {
                     if (resetalready == false) {
                         setTimeout(
                             function () {
-                                ball.physicsBody.disablePreStep = true;
+                                //ball.physicsBody.disablePreStep = true;
                                 ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
                                 ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
 
@@ -2210,7 +2210,7 @@ var createScene = async function () {
                                                 camera.lockedTarget = ball;
                                                 spsMesh.isVisible = true;
                                                 animswitch = 0;
-                                                ball.physicsBody.disablePreStep = false;
+                                                //ball.physicsBody.disablePreStep = false;
                                                 stoppedx = false;
                                                 resetalready = false;
                                                 if (putted == "Boxes") {
@@ -2654,7 +2654,7 @@ var createScene = async function () {
 
                     //position_disk.isVisible = false;
                     inmat.alpha = 0;
-                    if (putted == 'Boxes') pulser.isVisible = true;
+                    if (putted == 'Boxes' && scene.activeCamera == camera) pulser.isVisible = true;
                     //removed code here
                 }
             }
