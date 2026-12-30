@@ -525,9 +525,6 @@ var createScene = async function () {
     pureColorMat.specularPower = 0;
     waterground.material = pureColorMat*/
 
-    const waterWavePlugin = new WaterWavePlugin(waterWaveMat, 300 / (isMobile ? 12 : 25));
-    waterground.material = waterWaveMat;
-
 
     const pureColorMat = new BABYLON.StandardMaterial("waveMat", scene);
     pureColorMat.diffuseColor = new BABYLON.Color3(0.0075, 0.0388, 0.25);//BEST COLOR POSSIBLE
@@ -538,8 +535,10 @@ var createScene = async function () {
     horizonplaner.material = pureColorMat
 
     // Clone pureColorMat for the animated water so horizonplaner stays flat
-    //const waterWaveMat = pureColorMat.clone("waterWaveMat");
-    //const waterWavePlugin = new WaterWavePlugin(waterWaveMat);
+    const waterWaveMat = pureColorMat.clone("waterWaveMat");
+
+    const waterWavePlugin = new WaterWavePlugin(waterWaveMat, 300 / (isMobile ? 12 : 25));
+    waterground.material = waterWaveMat;
 
     ge('lighth').onclick = changelight;
     ge('lightbtn').onclick = changelight;
