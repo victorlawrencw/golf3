@@ -2068,7 +2068,7 @@ var createScene = async function () {
 
 
             if (kicked != 0 && getkicks == 0 && isEND == false && t_v < 0.05 && xyz == 0) {
-                xyz = 1;
+
                 //USER LOST
 
                 //verify loss again!
@@ -2076,6 +2076,7 @@ var createScene = async function () {
                     //do nothing at all
                 }
                 else {
+                    xyz = 1;
                     setTimeout(() => {
                         const exp = genExplosion(ball.getAbsolutePosition(), scene);
                         exp.scaling.multiplyInPlace(new BABYLON.Vector3(1.4, 1.4, 1.4)); //BIGGER EXPLOSION
@@ -2124,6 +2125,7 @@ var createScene = async function () {
                 }
 
                 else {
+                    xyz = 1;
                     setTimeout(() => {
                         let chp = state.get('checkpoint');
                         const exp = genExplosion(new BABYLON.Vector3(chp.x, chp.y, chp.z), scene);
@@ -2145,8 +2147,6 @@ var createScene = async function () {
 
 
                         ge('wintime').innerHTML = 'Time :- ' + endtime + ' seconds';
-
-                        xyz = 1;
 
                         //ask if user wants to replay or go to menu to load a new course
 
