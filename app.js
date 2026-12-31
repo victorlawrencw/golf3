@@ -1137,6 +1137,7 @@ var createScene = async function () {
 
         const factor = targetSize / currentSize;
         mesh.scaling.scaleInPlace(factor);
+        mesh.computeWorldMatrix(true);
         return mesh.getBoundingInfo().boundingBox.extendSizeWorld.y * 2
     }
 
@@ -1366,6 +1367,7 @@ var createScene = async function () {
 
 
             realputter.setParent(null);
+            realputter.scaling.setAll(1)
             realputter.rotation.set(0, 0, 0);
             realputter.position.set(0, 0, 0);
 
@@ -2192,7 +2194,7 @@ var createScene = async function () {
             prevBallPos.copyFrom(ball.getAbsolutePosition());
 
 
-            if (kicked != 0 && getkicks == 0 && isEND == false && t_v < 0.05 && xyz == 0) {
+            if (kicked != 0 && getkicks == 0 && isEND == false && stoppedx === true && xyz == 0) {
 
                 //USER LOST
 
@@ -2361,7 +2363,7 @@ var createScene = async function () {
                         )
                     }
                 }
-                else if (t_v < 0.05 && actt == false) {
+                else if (t_v < 0.03 && actt == false) {
                     if (!stoppedx) {
                         enablepuller();
                         stoppedx = true;
@@ -2370,13 +2372,13 @@ var createScene = async function () {
                         //aimHelper.setPoints([startlinex, new BABYLON.Vector3(0, 0, -0.4)]);
                     }
                 }
-                else if (t_v > 0.07) {
+                else if (t_v > 0.03) {
                     if (stoppedx == true) {
                         disablepuller();
                     }
                     stoppedx = false;
                 }
-                if (t_v < 4 && t_v > 0.1) {
+                if (t_v < 4 && t_v > 0.05) {
                     //slows the ball more when it is slow -- so it doesnt take ages to stop
                     ball.physicsBody.getAngularVelocityToRef(tempAngVel);
                     tempAngVel.scaleInPlace(0.85);
@@ -2621,7 +2623,7 @@ var createScene = async function () {
             const pullLen = pullDelta.length();
             if (pullLen > 0.0001) {
                 const clampedLen = BABYLON.Scalar.Clamp(pullLen, 0.01, 9);
-                pullDelta.scaleToRef((clampedLen / pullLen) * 0.5, strr);
+                pullDelta.scaleToRef((clampedLen / pullLen) * 0.4, strr);
             } else {
                 strr.set(0, 0, 0);
             }
@@ -3118,6 +3120,7 @@ var createScene = async function () {
         resetalready = false;
         animswitch = 0;
 
+        ge('infoblock').innerHTML = '';
         state.set('kicks', initialkicks);
         for (let i = 0; i < initialkicks; i++) {
             let dud = document.createElement('button');
