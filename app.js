@@ -1486,6 +1486,7 @@ var createScene = async function () {
 
                 if (!isRELOAD) {
                     pivotNode.setParent(null);
+                    pivotNode.position = new BABYLON.Vector3(0, 1.5, 0);
                     //create a new realputter from its hidden clone.. clone the clone and do the thing!
                     realputter.dispose();
 
