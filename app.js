@@ -546,7 +546,7 @@ var createScene = async function () {
 
 
     function changelight() {
-        let newlight = toggler('lighting', lightrange);
+        let newlight = toggler(ls.getItem('lighting'), lightrange);
         ls.setItem('lighting', newlight);
         lightingx = newlight;
 
