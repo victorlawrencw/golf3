@@ -640,13 +640,13 @@ var createScene = async function () {
     voxelBALL.isPickable = false;
 
     const realputterx = await BABYLON.SceneLoader.ImportMeshAsync("mesh", "https://golf3.onrender.com/assets/", "golfputter.glb", scene);
-    const realputter = realputterx.meshes[1];
+    let realputter = realputterx.meshes[1];
     realputter.isPickable = false;
     realputter.setParent(null);
     realputterx.meshes[0].dispose();
     shadowGenerator.addShadowCaster(realputter);
 
-    realputter.rotation = new BABYLON.Vector3.Zero();
+    realputter.rotation = BABYLON.Vector3.Zero();
     realputter.rotationQuaternion = null;
     realputter.computeWorldMatrix(true);
 
@@ -659,6 +659,8 @@ var createScene = async function () {
     const pivotNode = new BABYLON.TransformNode('pivotp', scene);
     pivotNode.position = new BABYLON.Vector3(0, 1.5, 0);//just a little to the top
     realputter.setEnabled(false);
+
+    let tempClone = realputter.clone('putter');
 
 
 
@@ -1275,6 +1277,11 @@ var createScene = async function () {
         ge("pauseb").disabled = true;
         ge("captureb").disabled = true;
 
+        if (!isRELOAD && loadtype == 'file') {
+            initialkicks = 3;
+            resetGameState(3)
+        }
+
         //still dont understand why I did this, removed their parent, and set positions to their own positions???
         /*if (courseloc == 'https://golf3.onrender.com/boredApes.glb/') {
             for (var rt = 0; rt < task.loadedMeshes.length; rt++) {
@@ -1366,21 +1373,18 @@ var createScene = async function () {
             snapcam.upperRadiusLimit = bbxz + (bbxz * 0.25);
 
 
-            realputter.setParent(null);
-            realputter.scaling.setAll(1)
-            realputter.rotation.set(0, 0, 0);
-            realputter.position.set(0, 0, 0);
-
-            realputterh = setSize(realputter, 'y', startbbx * 18);
-
-            pivotNode.setParent(spect);
-            pivotNode.position = new BABYLON.Vector3(0, realputterh, startbbx * 2);
-
-            realputter.setParent(pivotNode);
-            realputter.position = new BABYLON.Vector3(0, realputterh - (startbbx * 2), 0);
-            realputter.rotation = new BABYLON.Vector3(Math.PI, 0, 0);
-
             if (gM('ball') == null) {
+                realputter.rotation.set(0, 0, 0);
+                realputter.position.set(0, 0, 0);
+
+                realputterh = setSize(realputter, 'y', startbbx * 18);
+
+                pivotNode.setParent(spect);
+                pivotNode.position = new BABYLON.Vector3(0, realputterh, startbbx * 2);
+
+                realputter.setParent(pivotNode);
+                realputter.position = new BABYLON.Vector3(0, realputterh - (startbbx * 2), 0);
+                realputter.rotation = new BABYLON.Vector3(Math.PI, 0, 0);
 
                 setSize(voxelBALL, 'y', startbbx);//set imported ball size
 
@@ -1478,7 +1482,29 @@ var createScene = async function () {
                 ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
                 ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
                 ball.isVisible = true;
-                camera.lockedTarget = ball
+                camera.lockedTarget = ball;
+
+                if (!isRELOAD) {
+                    pivotNode.setParent(null);
+                    //create a new realputter from its hidden clone.. clone the clone and do the thing!
+                    realputter.dispose();
+
+                    realputter = tempClone.clone();//becomes the new real putter
+
+                    realputter.rotation.set(0, 0, 0);
+                    realputter.position.set(0, 0, 0);
+
+                    realputterh = setSize(realputter, 'y', startbbx * 18);
+
+                    pivotNode.setParent(spect);
+                    pivotNode.position = new BABYLON.Vector3(0, realputterh, startbbx * 2);
+
+                    realputter.setParent(pivotNode);
+                    realputter.position = new BABYLON.Vector3(0, realputterh - (startbbx * 2), 0);
+                    realputter.rotation = new BABYLON.Vector3(Math.PI, 0, 0);
+
+                    setSize(voxelBALL, 'y', startbbx);//set imported ball size
+                }
             }
             //scene.debugLayer.show();
 
@@ -2879,7 +2905,8 @@ var createScene = async function () {
     document.getElementById("urlinput").onsubmit = async function (e) {
         e.preventDefault();
         initialkicks = 3;
-        resetGameState();
+        isRELOAD = false;
+        resetGameState(4);
         await urlOpener();
     }
 
@@ -3111,8 +3138,8 @@ var createScene = async function () {
     document.addEventListener('keyup', (key) => { if (key.code == 'Space') { isHolding = false; hitheight = 0 } })
 
 
-    function resetGameState() {
-        isRELOAD = true;
+    function resetGameState(xs) {
+        if (!xs) isRELOAD = true;
         //Reset win/loss and movement flags
         xyz = 0;
         kicked = 0;
