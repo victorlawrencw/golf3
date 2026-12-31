@@ -661,6 +661,7 @@ var createScene = async function () {
     realputter.setEnabled(false);
 
     let tempClone = realputter.clone('putter');
+    tempClone.setEnabled(false);
 
 
 
@@ -1491,6 +1492,7 @@ var createScene = async function () {
                     realputter.dispose();
 
                     realputter = tempClone.clone('realputter');//becomes the new real putter
+                    realputter.setEnabled(false);
 
                     realputter.rotation.set(0, 0, 0);
                     realputter.position.set(0, 0, 0);
