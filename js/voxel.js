@@ -804,7 +804,7 @@ function genBoxes(scene, shadowGenerator) {
     invish.isVisible = false;
     invish.isPickable = false;
 
-    const box = BABYLON.MeshBuilder.CreateBox("box", { width: 0.9, height: 1.5, depth: 0.9 }, scene);
+    const box = BABYLON.MeshBuilder.CreateBox("box", { width: 0.9, height: 4, depth: 0.9 }, scene);
     box.setPivotMatrix(BABYLON.Matrix.Translation(0, 0.5, 0), false);
 
     box.parent = invish;

@@ -72,6 +72,7 @@ let disball = ge('disball');
 let actt = false;
 let dyCamera = false;
 const t_score = 500;
+let waterhit = false;
 
 
 const color1 = new BABYLON.Color3(0.0, 1.0, 0.1);//green
@@ -543,9 +544,6 @@ var createScene = async function () {
     ge('lighth').onclick = changelight;
     ge('lightbtn').onclick = changelight;
 
-    ge('ball').onclick = changedball;
-    ge('resetball').onclick = resetBALL;
-
 
     function changelight() {
         let newlight = toggler('lighting', lightrange);
@@ -855,8 +853,8 @@ var createScene = async function () {
     boxMat.specularColor = new BABYLON.Color3(0, 0, 0);
     spsMesh.material = boxMat;
 
-    const maxDistance = 1.2; // Maximum distance from emitter before resetting
-    const emitSpeed = 0.015; // Slow speed keeps dispersion gentle
+    const maxDistance = 1.2;
+    const emitSpeed = 0.03;
 
 
     // 3. Helper function to spawn/reset a particle under the sphere
@@ -882,6 +880,7 @@ var createScene = async function () {
         particle.scaling.setAll(1);
 
         if (hitANY) particle.color = new BABYLON.Color3(0.6, 0.43, 0.41);
+        //else if(waterhit) particle.color = new BABYLON.Color3(1, 1, 1);
         else particle.color = new BABYLON.Color3(1, 1, 1);
     };
 
@@ -1040,79 +1039,6 @@ var createScene = async function () {
         );
     }
 
-    function resetBALL() {
-        let resetpos = state.get('checkpoint');
-        ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
-        ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
-
-        ball.position.x = resetpos.x;
-        ball.position.y = resetpos.y;
-        ball.position.z = resetpos.z;
-
-        stoppedx = false
-
-        //labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
-        showToast('Ball reset', 1, 3000);
-        spect.position.copyFrom(ball.getAbsolutePosition());
-        /*tempPos.set(resetpos.x, resetpos.y, resetpos.z);
-        spect.position.copyFrom(ball.getAbsolutePosition())*/
-    }
-
-    function changedball() {
-        let newBall = toggler(ge('xyzz').innerHTML, shapez);
-        ge('xyzz').innerHTML = newBall;
-        ls.setItem('golf_shape', newBall);
-        gshape = newBall;
-
-        //change the ball in the scene itself
-        //First discard the existing ball
-        let oldballpos = ball.getAbsolutePosition()
-        ball.physicsBody.disablePreStep = true;
-        if (gshape != 'Voxel') {
-            if (ball.physicsBody) {
-                if (ball.physicsBody.shape) {
-                    ball.physicsBody.shape.dispose();
-                }
-                ball.physicsBody.dispose();
-                ball.physicsBody = null;
-            }
-            ball.dispose()
-        }
-        else {
-            voxelBALL.isVisible = false
-        }
-
-        //now we create a new one
-        switch (gshape) {
-            case null:
-                ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: startbbx, subdivisions: 4, flat: true }, scene);
-                new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
-                break;
-            case "Box":
-                ball = BABYLON.MeshBuilder.CreateBox("ball", { size: startbbx }, scene);
-                new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.BOX, phs, scene);
-                break;
-            case "Cylinder":
-                ball = BABYLON.MeshBuilder.CreateCylinder("ball", { diameter: startbbx, tessellation: 3, height: (startbbx * 0.2) }, scene);
-                new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.CYLINDER, phs, scene);
-                break;
-            case "Sphere":
-                ball = BABYLON.MeshBuilder.CreateGoldberg("ball", { size: startbbx }, scene);
-                new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
-                break;
-            case "Voxel":
-                voxelBALL.isVisible = true;
-                ball = voxelBALL;
-                new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
-                break;
-        }
-
-        ball.setAbsolutePosition(oldballpos);
-
-        ball.physicsBody.disablePreStep = false;
-        //then position it at the position last one was removed
-        resetBALL()
-    }
 
     function tension(val, lastbox) {
         //4 is the limit... the value is a float
@@ -1959,6 +1885,8 @@ var createScene = async function () {
 
         ge('putt').onclick = changedputt;
         ge('puth').onclick = changedputt;
+        ge('resetball').onclick = resetBALL;
+        ge('ball').onclick = changedball;
 
         function changedputt() {
 
@@ -2005,6 +1933,83 @@ var createScene = async function () {
                     puttzz[pn].isVisible = false;
                 }
             }
+        }
+
+
+        function resetBALL() {
+            let resetpos = state.get('checkpoint');
+            disablepuller();
+            ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
+            ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
+
+            ball.position.x = resetpos.x;
+            ball.position.y = resetpos.y;
+            ball.position.z = resetpos.z;
+
+            enablepuller();
+
+            //labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
+            showToast('Ball reset', 1, 3000);
+            spect.position.copyFrom(ball.getAbsolutePosition());
+            /*tempPos.set(resetpos.x, resetpos.y, resetpos.z);
+            spect.position.copyFrom(ball.getAbsolutePosition())*/
+        }
+
+
+        function changedball() {
+            let newBall = toggler(ge('xyzz').innerHTML, shapez);
+            ge('xyzz').innerHTML = newBall;
+            ls.setItem('golf_shape', newBall);
+            gshape = newBall;
+
+            //change the ball in the scene itself
+            //First discard the existing ball
+            let oldballpos = ball.getAbsolutePosition()
+            ball.physicsBody.disablePreStep = true;
+            if (gshape != 'Voxel') {
+                if (ball.physicsBody) {
+                    if (ball.physicsBody.shape) {
+                        ball.physicsBody.shape.dispose();
+                    }
+                    ball.physicsBody.dispose();
+                    ball.physicsBody = null;
+                }
+                ball.dispose()
+            }
+            else {
+                voxelBALL.isVisible = false
+            }
+
+            //now we create a new one
+            switch (gshape) {
+                case null:
+                    ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: startbbx, subdivisions: 4, flat: true }, scene);
+                    new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
+                    break;
+                case "Box":
+                    ball = BABYLON.MeshBuilder.CreateBox("ball", { size: startbbx }, scene);
+                    new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.BOX, phs, scene);
+                    break;
+                case "Cylinder":
+                    ball = BABYLON.MeshBuilder.CreateCylinder("ball", { diameter: startbbx, tessellation: 3, height: (startbbx * 0.2) }, scene);
+                    new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.CYLINDER, phs, scene);
+                    break;
+                case "Sphere":
+                    ball = BABYLON.MeshBuilder.CreateGoldberg("ball", { size: startbbx }, scene);
+                    new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
+                    break;
+                case "Voxel":
+                    voxelBALL.isVisible = true;
+                    ball = voxelBALL;
+                    new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
+                    break;
+            }
+
+            ball.setAbsolutePosition(oldballpos);
+
+            ball.physicsBody.disablePreStep = false;
+            //then position it at the position last one was removed
+            resetBALL()
         }
 
         ge('graphicsbtn').onclick = function () {
@@ -2278,6 +2283,7 @@ var createScene = async function () {
                     if (resetalready == false) {
                         setTimeout(
                             function () {
+                                disablepuller()
                                 //ball.physicsBody.disablePreStep = true;
                                 ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
                                 ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
@@ -2298,7 +2304,7 @@ var createScene = async function () {
                                                 spsMesh.isVisible = true;
                                                 animswitch = 0;
                                                 //ball.physicsBody.disablePreStep = false;
-                                                stoppedx = false;
+                                                enablepuller();
                                                 resetalready = false;
                                                 if (putted == "Boxes") {
                                                     if (spect.isVisible == false) { position_disk.isVisible = false; spect.isVisible = true; pulser.isVisible = false; }
@@ -2316,54 +2322,7 @@ var createScene = async function () {
                 }
                 else if (t_v < 0.05 && actt == false) {
                     if (!stoppedx) {
-                        // Snap residual micro-movement to a clean stop
-                        ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
-                        ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
-
-                        genBoxTrail(0);
-                        readytoplay.play();
-                        scene.getPhysicsEngine().setSubTimeStep(1000 / 30);
-
-                        const abspos = ball.getAbsolutePosition();
-                        labelPlane.position.copyFrom(abspos).addInPlaceFromFloats(0, 1.5, 0);
-                        pulling_disk.position.set(abspos.x, abspos.y - 0.1, abspos.z);
-                        spect.position.copyFrom(abspos);
-
-                        binfo.innerHTML = 'v = 0m/s';
-                        angvel.innerHTML = 'w = 0m/s';
-
-                        tempPos.copyFrom(ball.getAbsolutePosition());
-
-                        if (hitANY) {
-                            if (putted == "Classic") {
-                                if (!position_disk.isVisible) {
-                                    labelPlane.setEnabled(true);
-                                    updateImpulse('0');
-                                    position_disk.isVisible = true;
-                                }
-                                position_disk.scaling.setAll(1);
-                                inmat.alpha = 1;
-                            } else if (putted == "Boxes") {
-                                if (!pulser.isVisible && scene.activeCamera == camera) {
-                                    if (playbutt.disabled == true) pulser.isVisible = false;
-                                    else pulser.isVisible = true;
-                                }
-                            } else if (putted == 'Fill') {
-                                if (!position_disk.isVisible) position_disk.isVisible = true;
-                                fillMat.setFloat("fill", 0.0);
-                            } else if (putted == "Standard") {
-                                labelPlane.setEnabled(true);
-                                updateImpulse('0');
-                                pivotNode.position.z = startbbx * 2;
-                            }
-                        }
-                        if (!pulling_disk.isEnabled()) {
-                            pulling_disk.setEnabled(true);
-                        }
-                        if (distfr < 5) {
-                            camera.lowerRadiusLimit = 2;
-                        }
-                        else { camera.lowerRadiusLimit = 7 }
+                        enablepuller();
                         stoppedx = true;
 
                         //aimHelper.isVisible = true;
@@ -2372,22 +2331,8 @@ var createScene = async function () {
                 }
                 else if (t_v > 0.07) {
                     if (stoppedx == true) {
-                        disball.innerHTML = distfr.toFixed(2) + ' units<br><sup> to hole</sup>';
-                        genBoxTrail(1, ball.getAbsolutePosition());
-                        inpointer.isVisible = false;
-
-                        if (pulling_disk.isEnabled() == true) {
-                            pulling_disk.setEnabled(false);
-                            position_disk.isVisible = false;
-                        }
-
-                        if (putted == 'Boxes') {
-                            for (var pn = 0; pn < 5; pn++) {
-                                puttzz[pn].isVisible = false;
-                            }
-                        }
-                        aimHelper.isVisible = false;
-                    }//1 means enable spsmesh, just run once here
+                        disablepuller();
+                    }
                     stoppedx = false;
                 }
                 if (t_v < 4 && t_v > 0.1) {
@@ -2430,6 +2375,75 @@ var createScene = async function () {
         });
 
 
+        function enablepuller() {
+            // Snap residual micro-movement to a clean stop
+            ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
+            ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
+
+            genBoxTrail(0);
+            readytoplay.play();
+            scene.getPhysicsEngine().setSubTimeStep(1000 / 30);
+
+            const abspos = ball.getAbsolutePosition();
+            labelPlane.position.copyFrom(abspos).addInPlaceFromFloats(0, 1.5, 0);
+            pulling_disk.position.set(abspos.x, abspos.y - 0.1, abspos.z);
+            spect.position.copyFrom(abspos);
+
+            binfo.innerHTML = 'v = 0m/s';
+            angvel.innerHTML = 'w = 0m/s';
+
+            tempPos.copyFrom(ball.getAbsolutePosition());
+
+            if (hitANY) {
+                if (putted == "Classic") {
+                    if (!position_disk.isVisible) {
+                        labelPlane.setEnabled(true);
+                        updateImpulse('0');
+                        position_disk.isVisible = true;
+                    }
+                    position_disk.scaling.setAll(1);
+                    inmat.alpha = 1;
+                } else if (putted == "Boxes") {
+                    if (!pulser.isVisible && scene.activeCamera == camera) {
+                        if (playbutt.disabled == true) pulser.isVisible = false;
+                        else pulser.isVisible = true;
+                    }
+                } else if (putted == 'Fill') {
+                    if (!position_disk.isVisible) position_disk.isVisible = true;
+                    fillMat.setFloat("fill", 0.0);
+                } else if (putted == "Standard") {
+                    labelPlane.setEnabled(true);
+                    updateImpulse('0');
+                    pivotNode.position.z = startbbx * 2;
+                }
+            }
+            if (!pulling_disk.isEnabled()) {
+                pulling_disk.setEnabled(true);
+            }
+            if (distfr < 5) {
+                camera.lowerRadiusLimit = 2;
+            }
+            else { camera.lowerRadiusLimit = 7 }
+        }
+
+        function disablepuller() {
+
+            disball.innerHTML = distfr.toFixed(2) + ' units<br><sup> to hole</sup>';
+            genBoxTrail(1, ball.getAbsolutePosition());
+            inpointer.isVisible = false;
+
+            if (pulling_disk.isEnabled() == true) {
+                pulling_disk.setEnabled(false);
+                position_disk.isVisible = false;
+            }
+
+            if (putted == 'Boxes') {
+                for (var pn = 0; pn < 5; pn++) {
+                    puttzz[pn].isVisible = false;
+                }
+            }
+            aimHelper.isVisible = false;
+        }
 
         let nupper = 0;
         let scaleup = 0;
@@ -2566,7 +2580,7 @@ var createScene = async function () {
             const pullLen = pullDelta.length();
             if (pullLen > 0.0001) {
                 const clampedLen = BABYLON.Scalar.Clamp(pullLen, 0.01, 9);
-                pullDelta.scaleToRef((clampedLen / pullLen)*0.5, strr);
+                pullDelta.scaleToRef((clampedLen / pullLen) * 0.5, strr);
             } else {
                 strr.set(0, 0, 0);
             }
