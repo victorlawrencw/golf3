@@ -1364,17 +1364,21 @@ var createScene = async function () {
             snapcam.lowerRadiusLimit = bbxz - (bbxz * 0.25);
             snapcam.upperRadiusLimit = bbxz + (bbxz * 0.25);
 
+
+            realputter.setParent(null);
+            realputter.rotation.set(0, 0, 0);
+            realputter.position.set(0, 0, 0);
+
+            realputterh = setSize(realputter, 'y', startbbx * 18);
+
+            pivotNode.setParent(spect);
+            pivotNode.position = new BABYLON.Vector3(0, realputterh, startbbx * 2);
+
+            realputter.setParent(pivotNode);
+            realputter.position = new BABYLON.Vector3(0, realputterh - (startbbx * 2), 0);
+            realputter.rotation = new BABYLON.Vector3(Math.PI, 0, 0);
+
             if (gM('ball') == null) {
-
-                //set the size and height once!!!!
-                realputterh = setSize(realputter, 'y', startbbx * 18);
-                pivotNode.setParent(spect);
-                pivotNode.position = new BABYLON.Vector3(0, realputterh, 0);
-
-                realputter.setParent(pivotNode);
-                realputter.position = new BABYLON.Vector3(0, realputterh - (startbbx * 2), 0); // Adjust Y if the mesh origin is at its center vs bottom
-
-                realputter.rotation = new BABYLON.Vector3(Math.PI, 0, 0);
 
                 setSize(voxelBALL, 'y', startbbx);//set imported ball size
 
@@ -1429,12 +1433,50 @@ var createScene = async function () {
                 await fullreset();
                 importedmeshes = [];
 
-                /*ball.physicsBody.disablePreStep = true;
+                ball.physicsBody.disablePreStep = true;
+                ball.rotationQuaternion = null;
+                ball.rotation.set(0, 0, 0);
+                ball.scaling.setAll(1);
+
+                const targetY = (gshape === "Cylinder") ? (startbbx * 0.3) : startbbx;
+                setSize(ball, 'y', targetY);
+
+                if (ball.physicsBody.shape) {
+                    ball.physicsBody.shape.dispose();
+                }
+
+                let newShape;
+                if (gshape === "Box") {
+                    newShape = new BABYLON.PhysicsShapeBox(
+                        BABYLON.Vector3.Zero(),
+                        BABYLON.Quaternion.Identity(),
+                        new BABYLON.Vector3(startbbx, startbbx, startbbx),
+                        scene
+                    );
+                } else if (gshape === "Cylinder") {
+                    newShape = new BABYLON.PhysicsShapeCylinder(
+                        new BABYLON.Vector3(0, -(startbbx * 0.15), 0),
+                        new BABYLON.Vector3(0, (startbbx * 0.15), 0),
+                        startbbx / 2,
+                        scene
+                    );
+                } else {
+                    newShape = new BABYLON.PhysicsShapeSphere(
+                        BABYLON.Vector3.Zero(),
+                        startbbx / 2,
+                        scene
+                    );
+                }
+
+                newShape.material = phs;
+                ball.physicsBody.shape = newShape;
+
+                // 3. Re-position at the new start location
                 ball.position.copyFrom(startloc);
                 ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
                 ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
                 ball.isVisible = true;
-                camera.lockedTarget = ball;*/
+                camera.lockedTarget = ball
             }
             //scene.debugLayer.show();
 
