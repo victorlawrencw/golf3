@@ -1490,7 +1490,7 @@ var createScene = async function () {
                     //create a new realputter from its hidden clone.. clone the clone and do the thing!
                     realputter.dispose();
 
-                    realputter = tempClone.clone();//becomes the new real putter
+                    realputter = tempClone.clone('realputter');//becomes the new real putter
 
                     realputter.rotation.set(0, 0, 0);
                     realputter.position.set(0, 0, 0);
@@ -1503,6 +1503,8 @@ var createScene = async function () {
                     realputter.setParent(pivotNode);
                     realputter.position = new BABYLON.Vector3(0, realputterh - (startbbx * 2), 0);
                     realputter.rotation = new BABYLON.Vector3(Math.PI, 0, 0);
+
+                    shadowGenerator.addShadowCaster(realputter);
 
                     setSize(voxelBALL, 'y', startbbx);//set imported ball size
                 }
