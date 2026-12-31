@@ -1265,7 +1265,6 @@ var createScene = async function () {
 
 
     assetsManager.onTaskSuccessObservable.add(async function (task) {
-        realputter.setParent(null);
         //disable ball physics for a while
         scene.physicsEnabled = false;
         const bwhite = BABYLON.Color3.White();
@@ -3087,6 +3086,12 @@ var createScene = async function () {
 
         sessionStorage.setItem('start time', Date.now());
         ge('kicked').innerHTML = 'played 0 times';
+
+        torad = 0;
+        if (scene && pivotNode) {
+            scene.stopAnimation(pivotNode);
+            pivotNode.rotation.x = 0;
+        }
 
 
         //if (ball && ball.physicsBody && startloc) {
