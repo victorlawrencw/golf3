@@ -75,7 +75,8 @@ const t_score = 500;
 let waterhit = false;
 let timed = false;
 let tick = false;
-
+let timeup = false;
+let timeset;
 
 const color1 = new BABYLON.Color3(0.0, 1.0, 0.1);//green
 const color2 = new BABYLON.Color3(1.0, 0.9, 0.0);//yellow
@@ -88,8 +89,8 @@ const golfballmass = 0.07;
 let musicA;
 
 //this loads sound... hopefully an be called outside the whole function
-function setTime(x) {
-    let x = x;
+function setTime(y) {
+    let x = y;
     let timeQ = 0;
     timed = true;
     if (x) {
@@ -98,9 +99,10 @@ function setTime(x) {
         state.set('timed', timeQ)
     }
     else {
-        timeQ = Number(Math.random().toFixed(1)) * 10000 * 60;
+        const randomMinutes = Number((Math.random() * 2.5 + 0.5).toFixed(1));
+        timeQ = randomMinutes * 60 * 1000;
         state.set('timed', timeQ);
-        x = timeQ / 1000;
+        x = randomMinutes;
     }
     showToast('Complete the course in ' + x.toString() + 'minutes', 2, 2000)
 }
@@ -2169,14 +2171,12 @@ var createScene = async function () {
         let pickedval;
         let grR = isMobile ? 1.4 : 1.0;
         let nupperadd = new BABYLON.Vector3();
-        let timeset;
 
 
         if (timed) {
             //countdown
             timeset = state.get('timed') + Date.now();
         }
-        let timeup = false
 
         const waterbounds = water.getBoundingInfo().boundingBox.extendSizeWorld.y + water.getAbsolutePosition().y;//outermost top of the 
 
@@ -2199,7 +2199,7 @@ var createScene = async function () {
                 //countdown, starts when tick is true at play button
                 //if saved time =>set time
                 let diff = timeset - Date.now();
-                if (diff <= timeset) {
+                if (diff <= 0) {
                     timeup = true;
                     tick = false;
                 }
@@ -2288,6 +2288,7 @@ var createScene = async function () {
                         }
 
                         showToast('YOU LOST, BRO!', 2, 5000);
+                        ge("gameMenu").style.display = "none";
                         ge("won").style.display = "flex";
                         //Calculate finish time
                         const stt = parseInt(sessionStorage.getItem('start time'));
@@ -3051,7 +3052,17 @@ var createScene = async function () {
     }
 
     function finishedsetup() {
-        if (isRELOAD == true) {if(timed) loader.click(); return }
+        if (isRELOAD) {
+            isRELOAD = false;
+            if (timed && state.get('timed')) {
+                timeup = false;
+                timeset = state.get('timed') + Date.now();
+                tick = true;
+            }//starts ticking straight after reload is done completely
+            if (loader) loader.click();
+
+            return
+        }
 
         const nrn = random_name;
         //WHEN THE WHOLE SCENE HAS BEEN SET COMPLETELY
@@ -3149,12 +3160,12 @@ var createScene = async function () {
 
             }
         }
-        else {
+        else if (loadtype == 'url' && !isRELOAD) {
+            //will use later
 
         }
         if (loader) loader.click()
         if (ge('titlecard').style.display != 'none') ge('titlecard').style.display = 'none';
-        if(isRELOAD) tick = true//starts ticking straight after reload is done completely
     }
 
 
@@ -3349,10 +3360,12 @@ var createScene = async function () {
         ge('menu').style.opacity = '1';
         ge('menu').style.pointerEvents = 'auto';
 
-        resetGameState();
+        resetGameState(4);
 
         timed = false;//resets timer when you go back to main menu
-        if (!state.get('timed')) state.set('timed', null);
+        tick = false;
+        timeup = false;
+        state.set('timed', null)
 
         if (loadtype === 'url') {
             urlOpener(courseloc);
