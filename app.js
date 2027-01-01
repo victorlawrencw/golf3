@@ -2148,6 +2148,7 @@ var createScene = async function () {
         const endx = gM("end");
         const playbutt = ge("play");
         const wonEl = ge('won');
+        const cttt = ge('timecounter');
         let frameCounter = 0;
         let fctemp = 0;
         let isEND = false;
@@ -2199,11 +2200,13 @@ var createScene = async function () {
                 //countdown, starts when tick is true at play button
                 //if saved time =>set time
                 let diff = timeset - Date.now();
+                
                 if (diff <= 0) {
                     timeup = true;
                     tick = false;
+                    cttt.innerHTML = '00:00';
                 }
-                else { timeup = false }
+                else { timeup = false; if (++frameCounter % 4 === 0) {cttt.innerHTML = String((diff/1000)/60).padStart(2, '0') + ':' + String((diff/1000)%60).padStart(2, '0')} }
             }
 
             if (++frameCounter % 4 === 0) {
@@ -3054,10 +3057,12 @@ var createScene = async function () {
     function finishedsetup() {
         if (isRELOAD) {
             isRELOAD = false;
-            if (timed && state.get('timed')) {
+            const tmd = state.get('timed');
+            if (timed && tmd) {
                 timeup = false;
-                timeset = state.get('timed') + Date.now();
+                timeset = tmd + Date.now();
                 tick = true;
+                ge('timecounter').innerHTML = String((tmd/1000)/60).padStart(2, '0') + ':' + String((tmd/1000)%60).padStart(2, '0');
             }//starts ticking straight after reload is done completely
             if (loader) loader.click();
 
@@ -3202,6 +3207,7 @@ var createScene = async function () {
         animswitch = 0;
 
         ge('infoblock').innerHTML = '';
+        ge('timecounter').innerHTML = '';
         state.set('kicks', initialkicks);
 
         for (let i = 0; i < initialkicks; i++) {

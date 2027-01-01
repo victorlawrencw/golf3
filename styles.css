@@ -509,6 +509,12 @@ button{cursor: pointer;}
 #timer span:hover{
     background-color: rgba(20, 20, 20, 0.19);
 }
+#timecounter{
+    line-height: 50px;
+    width: 100px;
+    font-family: dd;
+    font-size: 20px;
+}
 #replacer{display: none;}
 #large-importer{width: 210px; height: 210px; margin: 45px;}
 #large-importer::-webkit-input-placeholder, #large-importer::-moz-placeholder{visibility: hidden; display: none;}
