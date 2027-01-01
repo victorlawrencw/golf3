@@ -3,7 +3,7 @@
 /////
 
 ///////////////OFFICIAL SHIPPED GAME VERSION, COMPLETE WITH MUSIC AND SOUNDS//////////////// WILL MAKE MORE DESTRUCTIBLES LATER
-
+////////ADDING TIMED MODE FOR RUSH FUN..... HONESTLY LIL KIDS THESE DAYS JUST EANT THE DOPAMIN HIT SO......
 /////
 /////
 //////
@@ -73,6 +73,8 @@ let actt = false;
 let dyCamera = false;
 const t_score = 500;
 let waterhit = false;
+let timed = false;
+let tick = false;
 
 
 const color1 = new BABYLON.Color3(0.0, 1.0, 0.1);//green
@@ -86,6 +88,22 @@ const golfballmass = 0.07;
 let musicA;
 
 //this loads sound... hopefully an be called outside the whole function
+function setTime(x) {
+    let x = x;
+    let timeQ = 0;
+    timed = true;
+    if (x) {
+        //set given time. only allows minutes
+        timeQ = x * 60 * 1000;//to milliseconds
+        state.set('timed', timeQ)
+    }
+    else {
+        timeQ = Number(Math.random().toFixed(1)) * 10000 * 60;
+        state.set('timed', timeQ);
+        x = timeQ / 1000;
+    }
+    showToast('Complete the course in ' + x.toString() + 'minutes', 2, 2000)
+}
 
 if (Parse.User.current()) {
     //if we have user logged in
@@ -975,9 +993,9 @@ var createScene = async function () {
         if (dyCamera) {
             //dynamic motion to camera -- should also work simply, when te ball moves
             if (ball && (camera.radius != distfr * 2 && camera.radius != 10) && stoppedx == false) {
-                //capture ball motion
+                //capture ball motion and multiply its velocity by 2... which becomes its new radius... simple really
                 if (distfr < 5) camera.radius = distfr * 2;
-                else camera.radius = 10
+                else camera.radius = 10;
             }
         }
 
@@ -2151,8 +2169,14 @@ var createScene = async function () {
         let pickedval;
         let grR = isMobile ? 1.4 : 1.0;
         let nupperadd = new BABYLON.Vector3();
+        let timeset;
 
 
+        if (timed) {
+            //countdown
+            timeset = state.get('timed') + Date.now();
+        }
+        let timeup = false
 
         const waterbounds = water.getBoundingInfo().boundingBox.extendSizeWorld.y + water.getAbsolutePosition().y;//outermost top of the 
 
@@ -2170,6 +2194,17 @@ var createScene = async function () {
             let t_v = bv.length();
             const newVEL = 'v = ' + (t_v).toFixed(2) + 'm/s';
             const newANG = 'w = ' + (avl.length()).toFixed(2) + 'm/s';
+
+            if (tick) {
+                //countdown, starts when tick is true at play button
+                //if saved time =>set time
+                let diff = timeset - Date.now();
+                if (diff <= timeset) {
+                    timeup = true;
+                    tick = false;
+                }
+                else { timeup = false }
+            }
 
             if (++frameCounter % 4 === 0) {
                 binfo.innerHTML = newVEL;
@@ -2225,12 +2260,12 @@ var createScene = async function () {
             prevBallPos.copyFrom(ball.getAbsolutePosition());
 
 
-            if (kicked != 0 && getkicks == 0 && isEND == false && stoppedx === true && xyz == 0) {
+            if ((kicked != 0 && getkicks == 0 && isEND == false && stoppedx === true && xyz == 0) || timeup == true) {
 
                 //USER LOST
 
                 //verify loss again!
-                if (ball.intersectsMesh(endx, true) == true) {
+                if (ball.intersectsMesh(endx, true) == true && timeup == false) {
                     //do nothing at all
                 }
                 else {
@@ -2284,6 +2319,7 @@ var createScene = async function () {
                 }
 
                 else {
+                    tick = false;//you won bro, now it stops ticking
                     xyz = 1;
                     setTimeout(() => {
                         let chp = state.get('checkpoint');
@@ -3015,7 +3051,7 @@ var createScene = async function () {
     }
 
     function finishedsetup() {
-        if (isRELOAD == true) { loader.click(); return }
+        if (isRELOAD == true) {if(timed) loader.click(); return }
 
         const nrn = random_name;
         //WHEN THE WHOLE SCENE HAS BEEN SET COMPLETELY
@@ -3118,6 +3154,7 @@ var createScene = async function () {
         }
         if (loader) loader.click()
         if (ge('titlecard').style.display != 'none') ge('titlecard').style.display = 'none';
+        if(isRELOAD) tick = true//starts ticking straight after reload is done completely
     }
 
 
@@ -3146,6 +3183,7 @@ var createScene = async function () {
     function resetGameState(xs) {
         if (!xs) isRELOAD = true;
         //Reset win/loss and movement flags
+        //timer doesnt reset unless you go back to menu and try playing again
         xyz = 0;
         kicked = 0;
         stoppedx = false;
@@ -3154,6 +3192,7 @@ var createScene = async function () {
 
         ge('infoblock').innerHTML = '';
         state.set('kicks', initialkicks);
+
         for (let i = 0; i < initialkicks; i++) {
             let dud = document.createElement('button');
             dud.className = 'buttons duds';
@@ -3192,13 +3231,22 @@ var createScene = async function () {
             ge('ingamemenu').style.display = 'flex'
         }, 200);
         music.setVolume(0.7);
-        sessionStorage.setItem('start time', Date.now());
+
         //transition the rotation speed.
         let auttr = setInterval(function () {
             if (camera.autoRotationBehavior.idleRotationSpeed <= 0) { camera.autoRotationBehavior.idleRotationSpeed = 0.1; camera.useAutoRotationBehavior = false; clearInterval(auttr); return }
 
             camera.autoRotationBehavior.idleRotationSpeed -= 0.005;
-        }, 20)
+        }, 20);
+
+        sessionStorage.setItem('start time', Date.now());
+
+        //get if any time was set
+        if (timed) {
+            showToast('TIME STARTS NOW', 1, 1000);
+            timeset = state.get('timed') + Date.now();
+            tick = true
+        }
     }
 
     ge('replaycl').onclick = function () {
@@ -3302,6 +3350,9 @@ var createScene = async function () {
         ge('menu').style.pointerEvents = 'auto';
 
         resetGameState();
+
+        timed = false;//resets timer when you go back to main menu
+        if (!state.get('timed')) state.set('timed', null);
 
         if (loadtype === 'url') {
             urlOpener(courseloc);

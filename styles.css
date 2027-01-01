@@ -135,7 +135,7 @@ html, body {
 .buttons:active, #info-btn:active  {
     box-shadow:0 0 0px 2px var(--white), inset 0px 2px 4px 1px rgba(25,25,25, 0.3);
 }
-.buttons:active svg, #logger:active div{
+.buttons:active svg, .buttons:active img, #logger:active div{
     margin-top:4px; transform:scale(0.995);
 }
 .buttons:active div{margin-top:4px; transform:scale(0.995);}
@@ -153,6 +153,17 @@ html, body {
     float:right;
     background-color:var(--pink);
     margin-right:10px;
+}
+#timer-btn{
+    position: fixed;
+    width:60px;
+    height:60px;
+    float:left;
+    background-color:var(--pink);
+    left:10px;
+    top: 70px;
+    border-radius: 20px;
+    z-index: 5;
 }
 #import-btn{
     width:60px;
@@ -221,7 +232,7 @@ html, body {
     width: 300px;
     height: 100px;
 }
-#import, #courses, #donate, #info, #settings{display:none}	  
+#import, #courses, #donate, #info, #settings, #timerh{display:none}	  
 
 .floaters{
     position:absolute;
@@ -470,6 +481,33 @@ button{cursor: pointer;}
     background-color:var(--white);
     margin-left:10px;
     overflow: clip;
+}
+#timer{
+    display: flex;
+    width:300px;
+    background-color:var(--white);
+    border-radius: 20px;
+    position: fixed;
+    width: 90px;
+    height: 50px;
+    flex-direction: row;
+    overflow: hidden;
+}
+#timer span{
+    width: 20px;
+    height: 20px;
+    text-align: center;
+    align-items: center;
+    line-height: 20px;
+    font-family: ddt;
+    font-size: 13px;
+    background: transparent;
+}
+#timer span:active{
+    background-color: rgba(20, 20, 20, 0.309);
+}
+#timer span:hover{
+    background-color: rgba(20, 20, 20, 0.19);
 }
 #replacer{display: none;}
 #large-importer{width: 210px; height: 210px; margin: 45px;}
@@ -1193,6 +1231,7 @@ flex-wrap: nowrap;
 }
 .tabs, .floaters{
     padding-top: 0;
+    z-index: 6;
 }
 .slashr{
     width: 113px;
