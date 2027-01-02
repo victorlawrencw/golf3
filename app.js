@@ -1434,8 +1434,8 @@ var createScene = async function () {
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                         break;
                     case "Voxel":
-                        voxelBALL.isVisible = true;
                         ball = voxelBALL;
+                        ball.isVisible = true;
                         ball.scaling.setAll(startbbx);
                         ball.position.copyFrom(startloc);
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
@@ -2696,7 +2696,7 @@ var createScene = async function () {
         }
 
 
-        let xtrr = 0;
+        let xtrrx = 0;
 
 
         //NORMALIZE PICKER POSITION.
@@ -2731,7 +2731,7 @@ var createScene = async function () {
                 strr.set(0, 0, 0);
             }
 
-            let xtrrx = strr.length();
+            xtrrx = strr.length();
 
             if (pickResult.hit) {
                 if (distance <= 5) {
