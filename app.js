@@ -655,10 +655,23 @@ var createScene = async function () {
     const loaded = await BABYLON.SceneLoader.ImportMeshAsync("mesh", "https://golf3.onrender.com/assets/", "nomatball.glb", scene);
     const voxelBALL = loaded.meshes[1];
     voxelBALL.setParent(null)
-    loaded.meshes[0].dispose()
+    loaded.meshes[0].dispose();
+    voxelBALL.material = ballmat;
+
+
+    voxelBALL.computeWorldMatrix(true);
+    const vBounds = voxelBALL.getBoundingInfo().boundingBox;
+    voxelBALL.bakeTransformIntoVertices(
+        BABYLON.Matrix.Translation(-vBounds.center.x, -vBounds.center.y, -vBounds.center.z)
+    );
+    voxelBALL.refreshBoundingInfo();
+
+    setSize(voxelBALL, 'y', 1);
+    voxelBALL.bakeCurrentTransformIntoVertices();
+    voxelBALL.scaling.setAll(1);
+
     voxelBALL.isVisible = false;
     voxelBALL.isPickable = false;
-
     const voxb = voxelBALL.clone('voxelball');
 
     const realputterx = await BABYLON.SceneLoader.ImportMeshAsync("mesh", "https://golf3.onrender.com/assets/", "golfputter.glb", scene);
@@ -1290,6 +1303,92 @@ var createScene = async function () {
 
 
 
+    function onBallCollision(collision) {
+        const colvalue = typeof collision.impulse === "number"
+            ? collision.impulse
+            : collision.impulse?.length() ?? 0;
+
+        if (collision.collidedAgainst?.transformNode?.name?.toLowerCase().includes('course')) {
+            if (colvalue > 2) {
+                ball.outlineWidth = 0.09;
+                impactx.volume = Math.min(colvalue / 15, 1.0);
+                impactx.play();
+                setTimeout(() => { if (ball) ball.outlineWidth = 0.05; }, 80);
+            }
+        }
+    }
+
+    function spawnOrUpdateBall(position) {
+        if (ball) {
+            if (ball.physicsBody) {
+                if (ballCollisionObserver) {
+                    ball.physicsBody.getCollisionObservable().remove(ballCollisionObserver);
+                    ballCollisionObserver = null;
+                }
+                if (ball.physicsBody.shape) {
+                    ball.physicsBody.shape.dispose();
+                }
+                ball.physicsBody.dispose();
+            }
+            nol.removeSelection(ball);
+            ball.dispose();
+            ball = null;
+        }
+
+        switch (gshape) {
+            case "Box":
+                ball = BABYLON.MeshBuilder.CreateBox("ball", { size: startbbx }, scene);
+                new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.BOX, phs, scene);
+                break;
+            case "Cylinder":
+                ball = BABYLON.MeshBuilder.CreateCylinder("ball", {
+                    diameter: startbbx,
+                    tessellation: 3,
+                    height: startbbx * 0.3
+                }, scene);
+                new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.CYLINDER, phs, scene);
+                break;
+            case "Sphere":
+                ball = BABYLON.MeshBuilder.CreateGoldberg("ball", { size: startbbx }, scene);
+                new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
+                break;
+            case "Voxel":
+                ball = voxelBALL.clone("ball");
+                ball.scaling.setAll(startbbx);
+                ball.isVisible = true;
+                new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
+                break;
+            default: // null / IcoSphere
+                ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", {
+                    radius: startbbx / 2,
+                    subdivisions: 4,
+                    flat: true
+                }, scene);
+                new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
+                break;
+        }
+
+        ball.position.copyFrom(position);
+        ball.physicsBody.disablePreStep = true;
+        ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
+        ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
+        ball.physicsBody.linearDamping = 5;
+        ball.physicsBody.angularDamping = 5;
+
+        ball.material = ballmat;
+        ball.checkCollisions = true;
+        ball.isPickable = false;
+        shadowGenerator.addShadowCaster(ball);
+        nol.addSelection(ball);
+        camera.lockedTarget = ball;
+
+        ball.physicsBody.setCollisionCallbackEnabled(true);
+        ballCollisionObserver = ball.physicsBody.getCollisionObservable().add(onBallCollision);
+    }
+
+
+
+
     assetsManager.onTaskSuccessObservable.add(async function (task) {
         //disable ball physics for a while
         scene.physicsEnabled = false;
@@ -1434,9 +1533,8 @@ var createScene = async function () {
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                         break;
                     case "Voxel":
-                        ball = voxelBALL;
+                        ball = voxelBALL.clone('voxy');
                         ball.isVisible = true;
-                        ball.scaling.setAll(startbbx);
                         ball.position.copyFrom(startloc);
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                         break;
@@ -1512,9 +1610,7 @@ var createScene = async function () {
                     pivotNode.setParent(null);
                     pivotNode.position = new BABYLON.Vector3(0, 1.5, 0);
                     //create a new realputter from its hidden clone.. clone the clone and do the thing!
-                    realputter.dispose();
-                    voxelBALL.scaling.setAll(1);
-                    setSize(voxelBALL, 'y', startbbx);////set imported ball size again
+                   spawnOrUpdateBall(startloc);
 
                     realputter = tempClone.clone('realputter');//becomes the new real putter
                     realputter.setEnabled(false);
@@ -2072,68 +2168,7 @@ var createScene = async function () {
             //change the ball in the scene itself
             //First discard the existing ball
             let oldballpos = ball.getAbsolutePosition();
-
-            /*if (gshape != 'Voxel') {
-                if (ball.physicsBody) {
-                    if (ball.physicsBody.shape) {
-                        ball.physicsBody.shape.dispose();
-                    }
-                    ball.physicsBody.dispose();
-                    ball.physicsBody = null;
-                }
-                ball.dispose()
-            }
-            else {
-                voxelBALL.isVisible = false
-            }*/
-
-
-            if (ball.physicsBody) {
-                if (ballCollisionObserver) {
-                    ball.physicsBody.getCollisionObservable().remove(ballCollisionObserver);
-                }
-                ball.physicsBody.dispose();
-            }
-            nol.removeSelection(ball);
-            ball.dispose();
-
-            //now we create a new one
-            switch (gshape) {
-                case null:
-                    ball = BABYLON.MeshBuilder.CreateIcoSphere("ball", { radius: startbbx, subdivisions: 4, flat: true }, scene);
-                    new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
-                    break;
-                case "Box":
-                    ball = BABYLON.MeshBuilder.CreateBox("ball", { size: startbbx }, scene);
-                    new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.BOX, phs, scene);
-                    break;
-                case "Cylinder":
-                    ball = BABYLON.MeshBuilder.CreateCylinder("ball", { diameter: startbbx, tessellation: 3, height: (startbbx * 0.2) }, scene);
-                    new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.CYLINDER, phs, scene);
-                    break;
-                case "Sphere":
-                    ball = BABYLON.MeshBuilder.CreateGoldberg("ball", { size: startbbx }, scene);
-                    new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
-                    break;
-                case "Voxel":
-                    ball = voxelBALL.clone("ball");
-                    ball.isVisible = true;
-                    new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
-                    break;
-            }
-
-            ball.material = ballmat;
-            ball.isPickable = false;
-            ball.checkCollisions = true;
-            shadowGenerator.addShadowCaster(ball);
-            nol.addSelection(ball);
-            camera.lockedTarget = ball;
-
-            ball.physicsBody.linearDamping = 5;
-            ball.physicsBody.angularDamping = 5;
-            ball.physicsBody.setCollisionCallbackEnabled(true);
-
-            ball.setAbsolutePosition(oldballpos);
+            spawnOrUpdateBall(oldballpos);
 
             //then position it at the position last one was removed
             resetBALL()
