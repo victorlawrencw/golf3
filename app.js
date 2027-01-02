@@ -77,6 +77,7 @@ let timed = false;
 let tick = false;
 let timeup = false;
 let timeset;
+let xtrrx = 0;
 
 const color1 = new BABYLON.Color3(0.0, 1.0, 0.1);//green
 const color2 = new BABYLON.Color3(1.0, 0.9, 0.0);//yellow
@@ -320,7 +321,7 @@ var createScene = async function () {
     pipeline.bloomThreshold = 0.9;
     pipeline.bloomWeight = 0.35;
     pipeline.bloomKernel = 64;
-    pipeline.bloomScale = 0.2;
+    pipeline.bloomScale = 0.1;
 
     pipeline.grainEnabled = true;
     pipeline.grain.intensity = 2;
@@ -389,7 +390,7 @@ var createScene = async function () {
     scene.activeCamera = camera;
 
     if (graphicz === 'High Fidelity') {
-        pipeline.bloomScale = 0.1;
+        pipeline.bloomScale = 0.05;
         pipeline.samples = 3;
         pipeline.addCamera(camera);
         pipeline.addCamera(snapcam);
@@ -1107,7 +1108,7 @@ var createScene = async function () {
         }
         else if (putted == "Classic") {
             //I forgot what classic is again...
-            let impval = strr.length();
+            let impval = xtrrx;
             updateImpulse(impval.toFixed(2), val);
         }
         else if (putted == "Fill") {
@@ -1131,7 +1132,7 @@ var createScene = async function () {
         }
         else if (putted == "Standard") {
             //will put something here later
-            let impval = strr.length();
+            let impval = xtrrx;
             updateImpulse(impval.toFixed(2), val);
         }
     }
@@ -1281,7 +1282,7 @@ var createScene = async function () {
             camera.detachControl(canvas)
             freecam.attachControl(canvas, true);
             freecam.target = gM('ball').getAbsolutePosition();
-            pipeline.bloomScale = 0.2;
+            pipeline.bloomScale = 0.1;
 
             pipeline.addCamera(freecam);
             showToast('Wander your eyes', 1, 2000);
@@ -1292,7 +1293,7 @@ var createScene = async function () {
             showToast('Gaze upon thy ball!', 1, 2000);
             if (putted == 'Boxes') { pulser.isVisible = true }
             pipeline.removeCamera(freecam);
-            pipeline.bloomScale = 0.1;
+            pipeline.bloomScale = 0.05;
             scene.activeCamera = camera;
             freecam.detachControl(canvas)
             camera.attachControl(canvas, true);
@@ -2186,7 +2187,7 @@ var createScene = async function () {
             pipeline.removeCamera(freecam);
 
             if (graphicz === 'High Fidelity') {
-                pipeline.bloomScale = 0.1;
+                pipeline.bloomScale = 0.05;
                 pipeline.samples = 3;
                 pipeline.addCamera(camera);
                 pipeline.addCamera(snapcam);
@@ -2202,7 +2203,7 @@ var createScene = async function () {
 
             // Re-attach freecam if the user is currently in free-look mode
             if (scene.activeCamera === freecam) {
-                pipeline.bloomScale = 0.2;
+                pipeline.bloomScale = 0.1;
                 pipeline.samples = 4;
                 pipeline.addCamera(freecam);
             }
@@ -2729,8 +2730,6 @@ var createScene = async function () {
         }
 
 
-        let xtrrx = 0;
-
 
         //NORMALIZE PICKER POSITION.
         function mousemovef(pickResult) {
@@ -2759,7 +2758,7 @@ var createScene = async function () {
             const pullLen = pullDelta.length();
             if (pullLen > 0.0001) {
                 const clampedLen = BABYLON.Scalar.Clamp(pullLen, 0.01, 9);
-                pullDelta.scaleToRef((clampedLen / pullLen) * 0.4, strr);
+                pullDelta.scaleToRef((clampedLen / pullLen) * Math.max(0.2, Math.pow((clampedLen - 0.01) / 8.99, 2)*2), strr);
             } else {
                 strr.set(0, 0, 0);
             }
