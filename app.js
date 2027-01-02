@@ -1405,7 +1405,8 @@ var createScene = async function () {
                 pivotNode.position = new BABYLON.Vector3(0, realputterh, 0);
 
                 realputter.setParent(pivotNode);
-                realputter.position = new BABYLON.Vector3(0, realputterh - (startbbx * 2), 0); // Adjust Y if the mesh origin is at its center vs bottom
+                realputter.position = new BABYLON.Vector3(0, -realputterh - (startbbx / 2), 0); // Adjust Y if the mesh origin is at its center vs bottom
+
 
                 realputter.rotation = new BABYLON.Vector3(Math.PI, 0, 0);
 
@@ -1524,7 +1525,8 @@ var createScene = async function () {
                     pivotNode.position = new BABYLON.Vector3(0, realputterh, 0);
 
                     realputter.setParent(pivotNode);
-                    realputter.position = new BABYLON.Vector3(0, realputterh - (startbbx * 2), 0); // Adjust Y if the mesh origin is at its center vs bottom
+                    realputter.position = new BABYLON.Vector3(0, -realputterh - (startbbx / 2), 0); // Adjust Y if the mesh origin is at its center vs bottom
+
 
                     realputter.rotation = new BABYLON.Vector3(Math.PI, 0, 0);
 
