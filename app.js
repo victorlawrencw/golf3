@@ -2512,7 +2512,7 @@ var createScene = async function () {
                         )
                     }
                 }
-                else if (t_v < 0.01 && actt == false) {
+                else if (t_v < 0.001 && actt == false) {
                     if (!stoppedx) {
                         enablepuller();
                         stoppedx = true;
@@ -2613,12 +2613,6 @@ var createScene = async function () {
             if (!pulling_disk.isEnabled()) {
                 pulling_disk.setEnabled(true);
             }
-            if (distfr < 8) {
-                camera.lowerRadiusLimit = 3;
-            }
-            else {
-                camera.lowerRadiusLimit = 6;
-            }
         }
 
         function disablepuller() {
@@ -2636,6 +2630,9 @@ var createScene = async function () {
                 }
             }
             aimHelper.isVisible = false;
+            if (distfr < 8) {
+                camera.lowerRadiusLimit = 3;
+            }
         }
 
         let nupper = 0;
@@ -3307,7 +3304,7 @@ var createScene = async function () {
         ball.physicsBody.disablePreStep = true;
         ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
         ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
-        ball.position = startloc;
+        ball.setAbsolutePosition(startloc);
         ball.isVisible = true;
         camera.lockedTarget = ball;
         ball.physicsBody.disablePreStep = false;
