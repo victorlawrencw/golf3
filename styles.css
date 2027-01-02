@@ -1104,6 +1104,10 @@ flex-wrap: nowrap;
 .ingame svg, .ingame img{
     pointer-events: all;
 }
+#timer-btn:hover img{
+    filter: drop-shadow(0px 5px 0px #000000)
+    drop-shadow(0px 2px 0px #09e8e8);
+}
 #resetball{
     margin-left: auto;
     margin-right: 20px;
