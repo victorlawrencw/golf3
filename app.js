@@ -849,6 +849,7 @@ var createScene = async function () {
     labelPlane.material = dytextmat;
     labelPlane.setEnabled(false);
     labelPlane.renderingGroupId = 2;
+    labelPlane.isPickable = false;
     //scene.setRenderingAutoClearDepthStencil(1, false, false, false);
 
     labelPlane.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL;
@@ -1011,7 +1012,7 @@ var createScene = async function () {
         if (spsMesh.isEnabled() == true) { SPS.setParticles() }
         if (dyCamera) {
             //dynamic motion to camera -- should also work simply, when te ball moves
-            if (ball && (camera.radius != distfr * 2 && camera.radius != 10) && stoppedx == false) {
+            //if (ball && camera.radius != distfr * 2 && stoppedx == false) {
                 if (dyCamera && ball && !stoppedx) {
                     const targetRadius = distfr < 5 ? Math.max(distfr, 1.5) * 2 : 10;
                     camera.radius = BABYLON.Scalar.Lerp(camera.radius, targetRadius, 0.05 * dt);
@@ -1021,9 +1022,9 @@ var createScene = async function () {
                     camera.beta = BABYLON.Scalar.Lerp(camera.beta, targetBeta, 0.05 * dt);
                 }
                 //capture distance from hole and multiply its distance by 2... which becomes its new radius... simple really
-                if (distfr < 5) camera.radius = Math.max(distfr, 1.5) * 2;
-                else camera.radius = 10;
-            }
+                //if (distfr < 5) camera.radius = Math.max(distfr, 1.5) * 2;
+                //else camera.radius = 10;
+            //}
         }
 
         gll.isEnabled = camera.isInFrustum(sun) || scene.activeCamera !== camera;
