@@ -1329,7 +1329,6 @@ var createScene = async function () {
                 }
                 ball.physicsBody.dispose();
             }
-            nol.removeSelection(ball);
             ball.dispose();
             ball = null;
         }
@@ -2502,7 +2501,7 @@ var createScene = async function () {
                         )
                     }
                 }
-                else if (t_v < 0.03 && actt == false) {
+                else if (t_v < 0.01 && actt == false) {
                     if (!stoppedx) {
                         enablepuller();
                         stoppedx = true;
