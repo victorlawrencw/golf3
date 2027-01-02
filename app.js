@@ -666,9 +666,8 @@ var createScene = async function () {
     );
     voxelBALL.refreshBoundingInfo();
 
-    setSize(voxelBALL, 'y', 1);
-    voxelBALL.bakeCurrentTransformIntoVertices();
-    voxelBALL.scaling.setAll(1);
+    //voxelBALL.bakeCurrentTransformIntoVertices();
+    //voxelBALL.scaling.setAll(1);
 
     voxelBALL.isVisible = false;
     voxelBALL.isPickable = false;
@@ -1533,7 +1532,7 @@ var createScene = async function () {
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                         break;
                     case "Voxel":
-                        ball = voxelBALL.clone('voxy');
+                        ball = voxelBALL.clone('ball');
                         ball.isVisible = true;
                         ball.position.copyFrom(startloc);
                         new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
