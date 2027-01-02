@@ -659,6 +659,8 @@ var createScene = async function () {
     voxelBALL.isVisible = false;
     voxelBALL.isPickable = false;
 
+    const voxb = voxelBALL.clone('voxelball');
+
     const realputterx = await BABYLON.SceneLoader.ImportMeshAsync("mesh", "https://golf3.onrender.com/assets/", "golfputter.glb", scene);
     let realputter = realputterx.meshes[1];
     realputter.isPickable = false;
@@ -1395,16 +1397,14 @@ var createScene = async function () {
 
 
             if (gM('ball') == null) {
-                realputter.rotation.set(0, 0, 0);
-                realputter.position.set(0, 0, 0);
-
+                //set the size and height once!!!!
                 realputterh = setSize(realputter, 'y', startbbx * 18);
-
                 pivotNode.setParent(spect);
-                pivotNode.position = new BABYLON.Vector3(0, realputterh, startbbx * 2);
+                pivotNode.position = new BABYLON.Vector3(0, realputterh, 0);
 
                 realputter.setParent(pivotNode);
-                realputter.position = new BABYLON.Vector3(0, realputterh - (startbbx * 2), 0);
+                realputter.position = new BABYLON.Vector3(0, realputterh - (startbbx * 2), 0); // Adjust Y if the mesh origin is at its center vs bottom
+
                 realputter.rotation = new BABYLON.Vector3(Math.PI, 0, 0);
 
                 setSize(voxelBALL, 'y', startbbx);//set imported ball size
@@ -1510,20 +1510,19 @@ var createScene = async function () {
                     pivotNode.position = new BABYLON.Vector3(0, 1.5, 0);
                     //create a new realputter from its hidden clone.. clone the clone and do the thing!
                     realputter.dispose();
+                    voxelBALL.scaling.setAll(1);
+                    setSize(voxelBALL, 'y', startbbx);////set imported ball size again
 
                     realputter = tempClone.clone('realputter');//becomes the new real putter
                     realputter.setEnabled(false);
 
-                    realputter.rotation.set(0, 0, 0);
-                    realputter.position.set(0, 0, 0);
-
                     realputterh = setSize(realputter, 'y', startbbx * 18);
-
                     pivotNode.setParent(spect);
-                    pivotNode.position = new BABYLON.Vector3(0, realputterh, startbbx * 2);
+                    pivotNode.position = new BABYLON.Vector3(0, realputterh, 0);
 
                     realputter.setParent(pivotNode);
-                    realputter.position = new BABYLON.Vector3(0, realputterh - (startbbx * 2), 0);
+                    realputter.position = new BABYLON.Vector3(0, realputterh - (startbbx * 2), 0); // Adjust Y if the mesh origin is at its center vs bottom
+
                     realputter.rotation = new BABYLON.Vector3(Math.PI, 0, 0);
 
                     shadowGenerator.addShadowCaster(realputter);
@@ -2200,13 +2199,13 @@ var createScene = async function () {
                 //countdown, starts when tick is true at play button
                 //if saved time =>set time
                 let diff = timeset - Date.now();
-                
+
                 if (diff <= 0) {
                     timeup = true;
                     tick = false;
                     cttt.innerHTML = '00:00';
                 }
-                else { timeup = false; if (++frameCounter % 4 === 0) {cttt.innerHTML = String((diff/1000)/60).padStart(2, '0') + ':' + String((diff/1000)%60).padStart(2, '0')} }
+                else { timeup = false; if (++frameCounter % 4 === 0) { cttt.innerHTML = String((diff / 1000) / 60).padStart(2, '0') + ':' + String((diff / 1000) % 60).padStart(2, '0') } }
             }
 
             if (++frameCounter % 4 === 0) {
@@ -3062,7 +3061,7 @@ var createScene = async function () {
                 timeup = false;
                 timeset = tmd + Date.now();
                 tick = true;
-                ge('timecounter').innerHTML = String((tmd/1000)/60).padStart(2, '0') + ':' + String((tmd/1000)%60).padStart(2, '0');
+                ge('timecounter').innerHTML = String((tmd / 1000) / 60).padStart(2, '0') + ':' + String((tmd / 1000) % 60).padStart(2, '0');
             }//starts ticking straight after reload is done completely
             if (loader) loader.click();
 
