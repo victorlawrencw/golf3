@@ -1095,7 +1095,7 @@ var createScene = async function () {
         }
         else if (putted == "Classic") {
             //I forgot what classic is again...
-            let impval = (BABYLON.Vector3.Clamp(ball.position.subtract(gM('inpointer').getAbsolutePosition()).multiply(new BABYLON.Vector3(1, 0, 1)), 0.01, 9)).length();
+            let impval = strr.length();
             updateImpulse(impval.toFixed(2), val);
         }
         else if (putted == "Fill") {
@@ -1119,7 +1119,7 @@ var createScene = async function () {
         }
         else if (putted == "Standard") {
             //will put something here later
-            let impval = (BABYLON.Vector3.Clamp(ball.position.subtract(gM('inpointer').getAbsolutePosition()).multiply(new BABYLON.Vector3(1, 0, 1)), 0.01, 9)).length();
+            let impval = strr.length();
             updateImpulse(impval.toFixed(2), val);
         }
     }
@@ -1957,7 +1957,8 @@ var createScene = async function () {
 
 
 
-        pulling_disk.position = ball.getAbsolutePosition();
+        const absposf = ball.getAbsolutePosition();
+        pulling_disk.position.set(absposf.x, absposf.y - (startbbx / 2), absposf.z);
         labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
         //pivotNode.setParent(puttzz[1]);//IT SHOULD FOLLOW THE LAST PUTT WHEN MOVING, SO PUTT IS THE PARENT
 
@@ -2037,12 +2038,19 @@ var createScene = async function () {
         function resetBALL() {
             let resetpos = state.get('checkpoint');
             disablepuller();
+            ball.physicsBody.disablePreStep = true;
             ball.physicsBody.setLinearVelocity(BABYLON.Vector3.Zero());
             ball.physicsBody.setAngularVelocity(BABYLON.Vector3.Zero());
 
-            ball.position.x = resetpos.x;
-            ball.position.y = resetpos.y;
-            ball.position.z = resetpos.z;
+            ball.position.set(resetpos.x, resetpos.y, resetpos.z);
+            ball.computeWorldMatrix(true);
+
+            scene.onBeforeRenderObservable.addOnce(() => {
+                if (ball && ball.physicsBody) {
+                    ball.physicsBody.disablePreStep = false;
+                }
+            });
+
 
             enablepuller();
 
@@ -2062,9 +2070,9 @@ var createScene = async function () {
 
             //change the ball in the scene itself
             //First discard the existing ball
-            let oldballpos = ball.getAbsolutePosition()
-            ball.physicsBody.disablePreStep = true;
-            if (gshape != 'Voxel') {
+            let oldballpos = ball.getAbsolutePosition();
+
+            /*if (gshape != 'Voxel') {
                 if (ball.physicsBody) {
                     if (ball.physicsBody.shape) {
                         ball.physicsBody.shape.dispose();
@@ -2076,7 +2084,17 @@ var createScene = async function () {
             }
             else {
                 voxelBALL.isVisible = false
+            }*/
+
+
+            if (ball.physicsBody) {
+                if (ballCollisionObserver) {
+                    ball.physicsBody.getCollisionObservable().remove(ballCollisionObserver);
+                }
+                ball.physicsBody.dispose();
             }
+            nol.removeSelection(ball);
+            ball.dispose();
 
             //now we create a new one
             switch (gshape) {
@@ -2097,15 +2115,25 @@ var createScene = async function () {
                     new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                     break;
                 case "Voxel":
-                    voxelBALL.isVisible = true;
-                    ball = voxelBALL;
+                    ball = voxelBALL.clone("ball");
+                    ball.isVisible = true;
                     new BABYLON.PhysicsAggregate(ball, BABYLON.PhysicsShapeType.SPHERE, phs, scene);
                     break;
             }
 
+            ball.material = ballmat;
+            ball.isPickable = false;
+            ball.checkCollisions = true;
+            shadowGenerator.addShadowCaster(ball);
+            nol.addSelection(ball);
+            camera.lockedTarget = ball;
+
+            ball.physicsBody.linearDamping = 5;
+            ball.physicsBody.angularDamping = 5;
+            ball.physicsBody.setCollisionCallbackEnabled(true);
+
             ball.setAbsolutePosition(oldballpos);
 
-            ball.physicsBody.disablePreStep = false;
             //then position it at the position last one was removed
             resetBALL()
         }
@@ -2358,7 +2386,7 @@ var createScene = async function () {
                         if (Parse.User.current()) {
                             const levels = Parse.Object.extend("record");
                             const lve = new levels();
-                            lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'won', score: 500 }).then((levels) => {
+                            lve.save({ creator: userusername, time: endtime, strikes: getkicks, stat: 'won', score: '500' }).then((levels) => {
                                 console.log('saved info');
                             },
                                 (error) => {
@@ -2452,6 +2480,7 @@ var createScene = async function () {
                     if (stoppedx == true) {
                         disablepuller();
                     }
+                    if (frameCounter % 4 === 0) { disball.innerHTML = distfr.toFixed(2) + ' units<br><sup> to hole</sup>' }
                     stoppedx = false;
                 }
                 if (t_v < 4 && t_v > 0.05) {
@@ -2505,7 +2534,7 @@ var createScene = async function () {
 
             const abspos = ball.getAbsolutePosition();
             labelPlane.position.copyFrom(abspos).addInPlaceFromFloats(0, 1.5, 0);
-            pulling_disk.position.set(abspos.x, abspos.y - 0.1, abspos.z);
+            pulling_disk.position.set(abspos.x, abspos.y - (startbbx / 2), abspos.z);
             spect.position.copyFrom(abspos);
 
             binfo.innerHTML = 'v = 0m/s';
@@ -2546,8 +2575,6 @@ var createScene = async function () {
         }
 
         function disablepuller() {
-
-            disball.innerHTML = distfr.toFixed(2) + ' units<br><sup> to hole</sup>';
             genBoxTrail(1, ball.getAbsolutePosition());
             inpointer.isVisible = false;
 
@@ -2694,7 +2721,6 @@ var createScene = async function () {
 
             ball.position.subtractToRef(xtrr, pullDelta);
             pullDelta.multiplyInPlace(flatMask);
-            //BABYLON.Vector3.ClampToRef(pullDelta, 0.01, 9, strr);
 
             const pullLen = pullDelta.length();
             if (pullLen > 0.0001) {
@@ -2704,10 +2730,10 @@ var createScene = async function () {
                 strr.set(0, 0, 0);
             }
 
-            xtrrx = strr.length();
+            let xtrrx = strr.length();
 
             if (pickResult.hit) {
-                if (distance <= 4) {
+                if (distance <= 5) {
 
                     if (putted == "Classic") {
                         //THIS WHOLE SECTION NEEDS A REVAMP -- REVAMPED
@@ -2985,7 +3011,7 @@ var createScene = async function () {
         courseloc = urldata;
 
         loader = showToast("", 3, 100000, function () { });
-        loader.innerHTML = "URL Loading";
+        if (!isRELOAD) loader.innerHTML = "URL Loading...";
     }
 
     async function fullreset() {
