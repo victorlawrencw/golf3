@@ -1959,7 +1959,7 @@ var createScene = async function () {
 
         const absposf = ball.getAbsolutePosition();
         pulling_disk.position.set(absposf.x, absposf.y - (startbbx / 2), absposf.z);
-        labelPlane.position = ball.getAbsolutePosition().add(new BABYLON.Vector3(0, 1.5, 0));
+        labelPlane.position = absposf.add(new BABYLON.Vector3(0, 1.5, 0));
         //pivotNode.setParent(puttzz[1]);//IT SHOULD FOLLOW THE LAST PUTT WHEN MOVING, SO PUTT IS THE PARENT
 
 
