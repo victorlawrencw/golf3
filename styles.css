@@ -133,7 +133,7 @@ html, body {
 .iconz{transition:margin-top 0.05s, transform 0.05s;}
 
 .buttons:active, #info-btn:active  {
-    box-shadow:0 0 0px 2px var(--white), inset 0px 2px 4px 1px rgba(25,25,25, 0.3);
+    box-shadow:0 0 0px 2px var(--white), inset 0px 2px 0px 2px rgba(25,25,25, 0.3);
 }
 .buttons:active svg, .buttons:active img, #logger:active div{
     margin-top:4px; transform:scale(0.995);
@@ -238,7 +238,42 @@ html, body {
     z-index:10;
     box-shadow:0 0 0px 2px var(--white);
 }
+#alertscreen{
+    display:none;
+    width: 100%;
+    height:100%;
+    position: fixed;
+    z-index: 1000;
+    top: 0;
+    left: 0;
+    background-color: rgba(42, 42, 42, 0.307);
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    flex-flow: column;
+    font-size: 20px;
+    font-family: ddt;
+}
 
+#message{
+    display: flex;
+    flex-flow: column;
+    background-color: white;
+    min-width: 300px;
+    min-height: auto;
+    vertical-align: middle;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap:20px;
+    padding: 10px;
+}
+#msg{
+    margin-bottom: 10px;
+}
+#closealert:active{
+    color: var(--pink);
+}
 #donate {width:calc(100% - 20px); max-width:400px; left:10px; position:absolute; bottom:0; background:var(--white);}
 #donate p{vertical-align:middle; text-align:center;}
 
@@ -483,7 +518,7 @@ button{cursor: pointer;}
 #timer{
     display: flex;
     background-color:var(--white);
-    border-radius: 20px;
+    border-radius: 30px;
     position: fixed;
     height: 50px;
     flex-direction: row;
@@ -1080,26 +1115,31 @@ flex-wrap: nowrap;
 .xy img{
     width: 50px;
     height: 50px;
-    transition:margin-top 0.08s, filter 0.08s;
-    filter: drop-shadow(0px 0px 0px #000000)
+    transition:transform 0.08s, filter 0.08s ease;
+    filter: drop-shadow(0px 0px 0px transparent)
     drop-shadow(0px 5px 0px #000000);
-}
-.xy:active img{
-    filter: drop-shadow(0px 0px 0px #000000)
-    drop-shadow(0px 2px 0px #000000);
-    margin-top: 6px;
+    will-change: filter;
 }
 #fullscreen:hover img{
     filter: drop-shadow(0px 5px 0px #000000)
-    drop-shadow(0px 2px 0px #1ed236);
+    drop-shadow(0px 3px 0px #1ed236);
 }
 #resetball:hover img{
     filter: drop-shadow(0px 5px 0px #000000)
-    drop-shadow(0px 2px 0px #e80909);
+    drop-shadow(0px 3px 0px #e80909);
 }
 #showinfo:hover img{
     filter: drop-shadow(0px 5px 0px #000000)
-    drop-shadow(0px 2px 0px #e8bf09);
+    drop-shadow(0px 3px 0px #e8bf09);
+}
+#captureb:hover img{
+    filter: drop-shadow(0px 5px 0px #000000)
+    drop-shadow(0px 3px 0px #9a09e8);
+}
+.xy:active img{
+    filter: drop-shadow(0px 0px 0px transparent)
+    drop-shadow(0px -5px 0px #000000) !important;
+    transform: translateY(5px);
 }
 .ingame svg, .ingame img{
     pointer-events: all;
@@ -1107,10 +1147,6 @@ flex-wrap: nowrap;
 #timer-btn:hover img{
     filter: drop-shadow(0px 5px 0px #000000)
     drop-shadow(0px 2px 0px var(--blue));
-}
-#captureb:hover img{
-    filter: drop-shadow(0px 5px 0px #000000)
-    drop-shadow(0px 2px 0px #9a09e8);
 }
 #resetball{
     margin-left: auto;

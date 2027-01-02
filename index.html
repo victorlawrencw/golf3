@@ -117,7 +117,7 @@
 			dB = ls.getItem("dB"),
 			sskit = ls.getItem("shader_skit"),
 			lightingx = ls.getItem('lighting'),
-			graphicz = ls.getItem('graphics')
+			graphicz = ls.getItem('graphics');
 
 		{
 			//SOUND
@@ -157,6 +157,20 @@
 
 		let morgan;
 
+
+		
+		function checkiffirsttime(checking) {
+			let chk = ls.getItem(checking.id);
+			if (chk) {
+				//not first time
+				return false
+			}
+			else {
+				ls.setItem(checking, 'true');
+				return true
+			}
+		}
+
 		function switchtabs(tab) {
 			for (let yu = 0; yu < document.getElementsByClassName("tabs").length; yu++) {
 				if (document.getElementsByClassName("tabs")[yu].id == tab) {
@@ -172,28 +186,37 @@
 
 		}
 		setInterval(isitoutside, 10);
+
+
+		function ale(checked) {
+			let msg;
+			let buttid = checked.id;
+			switch (buttid) {
+				case buttid == 'timer-btn':
+					msg = '<span style="color: var(--pink)">RUSH CHALLENGE <br></span>Aim, shoot and score to complete the course in the time chosen</span>'
+					ge('message').innerHTML = msg;
+					break;
+			}
+		}
 	</script>
 
 
 
 	<!--IN-GAME MENU(JUST A SIMPLE PAUSE BUTTON AND CAMERA SNAP BUTTON IS OKAY)-->
-	<div id="ingamemenu" style="display: none;">
+	<div id="ingamemenu">
 		<!---DEPTH OF FIELD EFFECT SINCE THE IN ENGINE ONE WILL TAKE A WHILE-->
 		<div class="edge-blur top"></div>
 		<div class="edge-blur bottom"></div>
 
 		<div id="topp" class="panels">
-			<button id="pauseb" class="buttons ingame" title="Pause">
-				<svg class="iconz" version="1.1" id="Capa_1" x="0px" y="0px" width="35px" height="45px"
-					fill="var(--white)" fill-opacity="1.0" stroke="var(--black)" stroke-width="25px"
-					stroke-opacity="1.0" viewBox="0 0 384 512" enable-background="new 0 0 720 1440"
-					xml:space="preserve">
-					<path d="M272 63.1l-32 0c-26.51 0-48 21.49-48 47.1v288c0 26.51 21.49 48 48 48L272 448c26.51 0 48-21.49 48-48v-288C320 85.49 298.5 63.1 272 63.1zM80 63.1l-32 0c-26.51 0-48 21.49-48 48v288C0 426.5 21.49 448 48 448l32 0c26.51 0 48-21.49 48-48v-288C128 85.49 106.5 63.1 80 63.1z" />
-				</svg>
+			<button id="pauseb" class="buttons ingame" style="padding-left: 5px;" title="Pause">
+				<img src="svgs/pausebtn.svg" alt="" class="iconz" width="40px" height="40px">
 			</button>
-			<button class="ingame xy" id='captureb' title="Capture Scene"><img src="svgs/better camera.svg" alt="" style="width: 60px; height: 60px;"></button>
+			<button class="ingame xy" id='captureb' title="Capture Scene"><img src="svgs/better camera.svg" alt=""
+					style="width: 60px; height: 60px;"></button>
 			<div id="timecounter"></div>
-			<button id="resetball" class="ingame xy" title="Reset Ball"><img src="svgs/ball_reset2.svg" alt=""></button>
+			<button id="resetball" class="ingame xy" title="Reset Ball"><img src="svgs/ball_reset2.svg" alt=""
+					style="width: 52px;"></button>
 		</div>
 
 		<div id="bottomp" class="panels">
@@ -215,7 +238,7 @@
 		</div>
 	</div>
 
-	<div id="titlecard" style="flex-flow:Column wrap; gap:5px">
+	<div id="titlecard" style="flex-flow:Column wrap; gap:5px;">
 		<svg version="1.1" id="tclogo" x="0px" y="0px" width="100px" height="50px" viewBox="0 5 800 400"
 			enable-background="new 0 0 720 1440" xml:space="preserve">
 			<defs></defs>
@@ -242,6 +265,7 @@
 		</svg>
 		<div id="insplogo" style="font-family:ddt; font-size:18px;">Inspired by Mathais Elgaard [Fancade]</div>
 	</div>
+
 	<div id="menu">
 
 		<div id="top">
@@ -296,9 +320,9 @@
 			</button>
 
 			<button title="Timed mode"
-				onclick="switchtabs('timerh'); showToast('Make the hole before the time runs out', 2, 2000)"
+				onclick="switchtabs('timerh'); let ft = checkiffirsttime(this); if(ft==true){ale(this)} showToast('Make the hole before the time runs out', 2, 2000)"
 				id="timer-btn" class="xy">
-				<img src="svgs/timed.svg">
+				<img style="width: 52px;" src="svgs/timed.svg">
 			</button>
 		</div>
 
@@ -587,6 +611,17 @@
 			</div>
 			<div style="gap:30px"><button class="alte" onclick="doit()"></button><button class="alte"
 					onclick="cancel()">CANCEL</button></div>
+		</div>
+	</div>
+
+	<div id="alertscreen">
+		<div style="position: fixed; height:100%; width:100%; top:0; left:0;"
+			onclick="ge('alertscreen').style.display = 'none'; ge('msg').innerHTML = ''"></div>
+		<div id="message" class="floaters"><span id="msg" style="max-width: 300px; text-align: left;">
+			<div id="msg"></div>
+				<button id="closealert" class="actionxx"
+					style="border:none; border:2px solid #000000; height: 60px; width:120px"
+					onclick="ge('alertscreen').style.display = 'none'; ge('msg').innerHTML = ''">OK</button>
 		</div>
 	</div>
 
