@@ -274,6 +274,8 @@ var createScene = async function () {
     camera.lowerHeightOffsetLimit = 1;
     camera.upperHeightOffsetLimit = 20;
     camera.attachControl(canvas, true);
+    camera.checkCollisions = true;
+    camera.collisionRadius = new BABYLON.Vector3(0.5, 0.5, 0.5);
     camera.upperRadiusLimit = 13;
     camera.lowerRadiusLimit = 7;
     camera.useAutoRotationBehavior = true;
@@ -1010,7 +1012,15 @@ var createScene = async function () {
         if (dyCamera) {
             //dynamic motion to camera -- should also work simply, when te ball moves
             if (ball && (camera.radius != distfr * 2 && camera.radius != 10) && stoppedx == false) {
-                //capture ball motion and multiply its velocity by 2... which becomes its new radius... simple really
+                if (dyCamera && ball && !stoppedx) {
+                    const targetRadius = distfr < 5 ? Math.max(distfr, 1.5) * 2 : 10;
+                    camera.radius = BABYLON.Scalar.Lerp(camera.radius, targetRadius, 0.05 * dt);
+
+                    const closeness = distfr < 5 ? 1 - (Math.max(distfr, 1.5) - 1.5) / 3.5 : 0;
+                    const targetBeta = BABYLON.Scalar.Lerp(1.0, 1.25, closeness);
+                    camera.beta = BABYLON.Scalar.Lerp(camera.beta, targetBeta, 0.05 * dt);
+                }
+                //capture distance from hole and multiply its distance by 2... which becomes its new radius... simple really
                 if (distfr < 5) camera.radius = Math.max(distfr, 1.5) * 2;
                 else camera.radius = 10;
             }
@@ -1486,8 +1496,8 @@ var createScene = async function () {
             horizonplaner.freezeWorldMatrix();
 
             //camera.radius = bbxz;
-            camera.lowerBetaLimit = 0.05;
-            camera.upperBetaLimit = Math.PI / 3;
+            camera.lowerBetaLimit = 0.02;
+            camera.upperBetaLimit = Math.PI / 2.7;
 
             snapcam.radius = bbxz;
             snapcam.lowerRadiusLimit = bbxz - (bbxz * 0.25);
@@ -1609,7 +1619,7 @@ var createScene = async function () {
                     pivotNode.setParent(null);
                     pivotNode.position = new BABYLON.Vector3(0, 1.5, 0);
                     //create a new realputter from its hidden clone.. clone the clone and do the thing!
-                   spawnOrUpdateBall(startloc);
+                    spawnOrUpdateBall(startloc);
 
                     realputter = tempClone.clone('realputter');//becomes the new real putter
                     realputter.setEnabled(false);
@@ -2603,10 +2613,12 @@ var createScene = async function () {
             if (!pulling_disk.isEnabled()) {
                 pulling_disk.setEnabled(true);
             }
-            if (distfr < 5) {
+            if (distfr < 8) {
                 camera.lowerRadiusLimit = 3;
             }
-            else { camera.lowerRadiusLimit = 7 }
+            else {
+                camera.lowerRadiusLimit = 6;
+            }
         }
 
         function disablepuller() {
@@ -2758,7 +2770,7 @@ var createScene = async function () {
             const pullLen = pullDelta.length();
             if (pullLen > 0.0001) {
                 const clampedLen = BABYLON.Scalar.Clamp(pullLen, 0.01, 9);
-                pullDelta.scaleToRef((clampedLen / pullLen) * Math.max(0.2, Math.pow((clampedLen - 0.01) / 8.99, 2)*2), strr);
+                pullDelta.scaleToRef((clampedLen / pullLen) * Math.max(0.2, Math.pow((clampedLen - 0.01) / 8.99, 2) * 2), strr);
             } else {
                 strr.set(0, 0, 0);
             }
@@ -3423,7 +3435,7 @@ var createScene = async function () {
 
     ge('homer').onclick = GoHome;
     ge('homer2').onclick = GoHome;
-    
+
     function GoHome() {
         ge('won').style.display = 'none';
         ge('ingamemenu').style.display = 'none';
