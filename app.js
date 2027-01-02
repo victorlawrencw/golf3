@@ -1397,6 +1397,8 @@ var createScene = async function () {
 
 
             if (gM('ball') == null) {
+                pivotNode.setParent(null);
+                realputter.setParent(null);
                 //set the size and height once!!!!
                 realputterh = setSize(realputter, 'y', startbbx * 18);
                 pivotNode.setParent(spect);
@@ -1515,6 +1517,7 @@ var createScene = async function () {
 
                     realputter = tempClone.clone('realputter');//becomes the new real putter
                     realputter.setEnabled(false);
+                    realputter.setParent(null);
 
                     realputterh = setSize(realputter, 'y', startbbx * 18);
                     pivotNode.setParent(spect);
