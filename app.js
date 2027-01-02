@@ -318,9 +318,9 @@ var createScene = async function () {
     imgProc.vignetteColor = new BABYLON.Color4(0.05, 0.02, 0.1, 0);
 
     pipeline.bloomEnabled = true;
-    pipeline.bloomThreshold = 0.9;
-    pipeline.bloomWeight = 0.35;
-    pipeline.bloomKernel = 64;
+    pipeline.bloomThreshold = 0.95;
+    pipeline.bloomWeight = 0.1;
+    pipeline.bloomKernel = 32;
     pipeline.bloomScale = 0.1;
 
     pipeline.grainEnabled = true;
@@ -1011,7 +1011,7 @@ var createScene = async function () {
             //dynamic motion to camera -- should also work simply, when te ball moves
             if (ball && (camera.radius != distfr * 2 && camera.radius != 10) && stoppedx == false) {
                 //capture ball motion and multiply its velocity by 2... which becomes its new radius... simple really
-                if (distfr < 5) camera.radius = distfr * 2;
+                if (distfr < 5) camera.radius = Math.max(distfr, 1.5) * 2;
                 else camera.radius = 10;
             }
         }
@@ -2604,7 +2604,7 @@ var createScene = async function () {
                 pulling_disk.setEnabled(true);
             }
             if (distfr < 5) {
-                camera.lowerRadiusLimit = 2;
+                camera.lowerRadiusLimit = 3;
             }
             else { camera.lowerRadiusLimit = 7 }
         }
@@ -3421,7 +3421,10 @@ var createScene = async function () {
         }
     }
 
-    ge('homer').onclick = function () {
+    ge('homer').onclick = GoHome;
+    ge('homer2').onclick = GoHome;
+    
+    function GoHome() {
         ge('won').style.display = 'none';
         ge('ingamemenu').style.display = 'none';
         ge('gameMenu').style.display = 'none';
